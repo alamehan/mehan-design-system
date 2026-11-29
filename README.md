@@ -36,6 +36,7 @@ Teams building modern digital products often get stuck between two painful choic
 | **Open the full interactive Studio offline without internet** | Download and double-click **[`STUDIO.html`](./STUDIO.html)** |
 | **Turn an app idea into a working prototype inside Claude, Gemini, or ChatGPT** | Open Studio → click **`Copy AI Kit`** *(or copy [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md))* |
 | **Standardize another Design System (HRIS, PM, SaaS) on this same architecture** | Read the step-by-step **[Replication Playbook](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** |
+| **Pair this UI system with portable AI agent playbooks (`SKILL.md`)** | Visit **[Mehan Skills](https://github.com/alamehan/mehan-skills)** *(or [Open Live Studio](https://alamehan.github.io/mehan-skills/))* · **[Portfolio](https://alamehan.github.io/)** |
 
 ---
 
@@ -131,6 +132,7 @@ Run `pnpm install && pnpm verify` *(or double-click [`scripts/verify-windows.cmd
 - **Pinned Core Stability (`@astryxdesign/core ~0.7.17`):** Versions are pinned intentionally so upstream updates never unexpectedly shift focus behavior or styling; upgrades are tested explicitly via `pnpm verify`.
 - **Zero Forked Core Primitives:** Standard controls (`Button`, `Dialog`, `Selector`, `Table`, `Tabs`) stay 100% native Meta Astryx primitives styled through official theme slots (`createMehanTheme.ts`).
 - **Separate Sibling Systems for Distinct Domains:** Mehan is crafted for modern SaaS apps, creative studios, and AI workspaces. To standardize high-density enterprise systems with distinct domain widgets (such as **HRIS**, **Project Management**, or **ERP**), follow **[`docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** alongside [`AGENTS.md`](./AGENTS.md) and [`CLAUDE.md`](./CLAUDE.md).
+- **Companion AI Agent Playbooks:** Pair Mehan Design System with **[Mehan Skills](https://github.com/alamehan/mehan-skills)** ([Live Studio](https://alamehan.github.io/mehan-skills/)) — portable single-file `SKILL.md` playbooks built on this same Porcelain SaaS foundation.
 
 </details>
 

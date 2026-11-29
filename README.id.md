@@ -36,6 +36,7 @@ Saat membangun aplikasi digital modern, banyak tim terjebak di antara dua piliha
 | **Membuka aplikasi Studio secara penuh tanpa koneksi internet** | Unduh lalu klik dua kali file **[`STUDIO.html`](./STUDIO.html)** |
 | **Mengubah ide aplikasi menjadi prototipe jadi lewat chat Claude, Gemini, atau ChatGPT** | Buka Studio → klik **`Salin AI Kit`** *(atau salin isi [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md))* |
 | **Membangun Design System lain (HRIS, PM, SaaS) dengan standar mesin serupa** | Baca panduan lengkap **[Replication Playbook](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** |
+| **Memadukan sistem UI ini dengan playbook satu-file untuk agen AI (`SKILL.md`)** | Kunjungi **[Mehan Skills](https://github.com/alamehan/mehan-skills)** *(atau [Buka Live Studio](https://alamehan.github.io/mehan-skills/))* · **[Portfolio](https://alamehan.github.io/)** |
 
 ---
 
@@ -131,6 +132,7 @@ Jalankan `pnpm install && pnpm verify` *(atau klik dua kali [`scripts/verify-win
 - **Versi Mesin Dikunci Aman (`@astryxdesign/core ~0.7.17`):** Versi dikunci sengaja agar pembaruan luar tidak pernah mengubah perilaku fokus keyboard atau tampilan secara diam-diam; pembaruan diuji terukur lewat `pnpm verify`.
 - **Komponen Inti Tetap Murni:** Komponen dasar (`Button`, `Dialog`, `Selector`, `Table`, `Tabs`) tetap menggunakan komponen asli Meta Astryx yang diatur lewat jalur tema resmi (`createMehanTheme.ts`).
 - **Pisahkan Repo untuk Karakter Industri yang Berbeda:** Mehan dirancang untuk aplikasi SaaS modern, studio kreatif, dan ruang kerja AI. Untuk sistem perusahaan padat data seperti **HRIS**, **Project Management**, atau **ERP**, ikuti panduan langkah demi langkah di **[`docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** bersama [`AGENTS.md`](./AGENTS.md) dan [`CLAUDE.md`](./CLAUDE.md).
+- **Playbook Agen AI Pendamping:** Padukan Mehan Design System dengan **[Mehan Skills](https://github.com/alamehan/mehan-skills)** ([Live Studio](https://alamehan.github.io/mehan-skills/)) — kumpulan playbook `SKILL.md` satu-file yang dibangun di atas fondasi Porcelain SaaS yang sama.
 
 </details>
 
