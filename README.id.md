@@ -10,11 +10,12 @@
     &nbsp;&nbsp;·&nbsp;&nbsp;
     <a href="https://alamehan.github.io/mehan-design-system/"><strong>✨ Buka Live Studio</strong></a> ·
     <a href="./STUDIO.html">STUDIO.html Offline</a> ·
+    <a href="https://alamehan.github.io/">Portfolio</a> ·
     <a href="./LICENSE">Lisensi MIT</a>
   </p>
 </div>
 
-> 🎨 Design system UI & UX yang aksesibel dan taktil di atas Meta Astryx — 12 tema hidup & ekspor 1-klik ke React, HTML, AI & Figma — crafted by @alamehan
+> 🎨 Design system UI & UX aksesibel dan taktil di atas Meta Astryx — 12 tema hidup & ekspor 1-klik ke React, HTML, AI & Figma — crafted by @alamehan
 >
 > `design-system` `ui-components` `design-tokens` `react` `tailwindcss` `wcag` `figma` `ai-ready`
 
@@ -24,29 +25,28 @@
 
 Saat membangun aplikasi digital modern, banyak tim terjebak di antara dua pilihan sulit: menghabiskan berbulan-bulan merakit tombol, menu dropdown, dan jendela dialog dari nol — yang tampak cantik di gambar desain tetapi sering bermasalah saat dipakai lewat keyboard, layar HP, atau mode gelap — atau memakai komponen instan yang terasa kaku, dingin, dan seragam dengan produk lain.
 
-**Mehan Design System** mengambil langkah yang jauh lebih cerdas dan penuh dedikasi. Di balik layar, Mehan berdiri di atas **[Meta Astryx](https://astryx.atmeta.com)** — mesin komponen open-source milik Meta yang sudah teruji — sehingga keandalan fungsi dan aksesibilitasnya langsung beres sejak hari pertama. Di atas fondasi kokoh itu, **100% sentuhan Product Design dan Engineering** dicurahkan pada *bagaimana produk terasa saat disentuh manusia*: permukaan porselen yang jernih dan taktil, tombol 3D yang mantap ditekan, ukuran yang selaras di semua komponen, 12 suasana warna siap pakai, serta panduan penulisan UX 2 bahasa (`ID`/`EN`) yang membumi.
+**Mehan Design System** mengambil langkah yang jauh lebih cerdas dan penuh dedikasi. Di balik layar, Mehan berdiri di atas **[Meta Astryx](https://astryx.atmeta.com)** — mesin komponen open-source milik Meta yang sudah teruji — sehingga keandalan fungsi dan aksesibilitasnya langsung beres sejak hari pertama. Di atas fondasi kokoh itu, **100% sentuhan Product Design dan Engineering** dicurahkan pada *bagaimana produk terasa saat disentuh manusia*: permukaan porselen yang jernih dan taktil, tombol 3D yang mantap ditekan, ukuran yang selaras di semua komponen, 12 suasana warna siap pakai, serta panduan penulisan UX dua bahasa (Indonesia dan Inggris) yang membumi.
 
 ---
 
-## Langsung Coba Sekarang (Tanpa Instalasi)
+## Langsung Coba Sekarang
 
 | Apa yang ingin kamu lakukan | Buka bagian ini |
 |---|---|
 | **Menjelajahi 12 tema visual, komponen interaktif & contoh halaman utuh** | Kunjungi **[alamehan.github.io/mehan-design-system](https://alamehan.github.io/mehan-design-system/)** |
-| **Membuka aplikasi Studio secara penuh tanpa koneksi internet** | Unduh lalu klik dua kali file **[`STUDIO.html`](./STUDIO.html)** |
-| **Mengubah ide aplikasi menjadi prototipe jadi lewat chat Claude, Gemini, atau ChatGPT** | Buka Studio → klik **`Salin AI Kit`** *(atau salin isi [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md))* |
-| **Membangun Design System lain (HRIS, PM, SaaS) dengan standar mesin serupa** | Baca panduan lengkap **[Replication Playbook](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** |
-| **Memadukan sistem UI ini dengan playbook satu-file untuk agen AI (`SKILL.md`)** | Kunjungi **[Mehan Skills](https://github.com/alamehan/mehan-skills)** *(atau [Buka Live Studio](https://alamehan.github.io/mehan-skills/))* · **[Portfolio](https://alamehan.github.io/)** |
+| **Membuka aplikasi Studio secara penuh tanpa koneksi internet** | Unduh lalu klik dua kali **[STUDIO.html](./STUDIO.html)** |
+| **Mengubah ide aplikasi menjadi prototipe jadi lewat chat Claude, Gemini, atau ChatGPT** | Buka Studio → klik **Salin AI Kit** *(atau buka [MEHAN-AI-PROTOTYPE-KIT.md](./release/MEHAN-AI-PROTOTYPE-KIT.md))* |
+| **Memadukan sistem UI ini dengan playbook AI siap pakai atau mereplikasi arsitekturnya** | Kunjungi **[Mehan Skills Studio](https://alamehan.github.io/mehan-skills/)** ([GitHub](https://github.com/alamehan/mehan-skills)) · **[Replication Playbook](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** |
 
 ---
 
 ## Keunggulan Utama
 
-- **12 Suasana Visual Siap Pakai & Nyaman Dibaca:** Dimulai dari *Porcelain SaaS* yang jernih (`Bricolage Grotesque` + `Figtree` + `Geist Mono`), serta bisa berpindah satu klik ke *Confectionery* yang hangat, *Kyoto Matcha* yang teduh, hingga *Obsidian Linear* — otomatis terjaga kontrasnya di mode Terang maupun Gelap.
+- **12 Suasana Visual Siap Pakai & Nyaman Dibaca:** Dimulai dari *Porcelain SaaS* yang jernih (Bricolage Grotesque, Figtree, dan Geist Mono), serta bisa berpindah satu klik ke *Confectionery* yang hangat, *Kyoto Matcha* yang teduh, hingga *Obsidian Linear* — otomatis terjaga kontrasnya di mode Terang maupun Gelap.
 - **Proporsi Rapi & Seragam di Semua Kontrol:** Tombol, kolom input, pilihan dropdown, tab segmen, hingga kontrol kustom memiliki tinggi, lengkung sudut, dan ukuran huruf yang selaras sehingga antarmuka selalu terlihat tenang dan presisi.
 - **Komponen Ruang Kerja & Alat Kreatif Siap Pakai:** Selain komponen dasar, tersedia tata letak aplikasi multi-panel, kanvas kerja interaktif, grafik data, pemilih warna & gradasi, editor kode/markdown, serta penyimpan draf formulir otomatis.
-- **Racik Langsung, Pakai di Mana Saja:** Sesuaikan warna merek, koleksi font open-source bawaan, dan kelengkungan sudut langsung di **`Theme Editor`**, lalu ekspor dalam satu klik ke **React / Tailwind**, **HTML Murni**, **Chat AI**, maupun **Figma**.
-- **Panduan UX & Bahasa Antarmuka yang Manusiawi:** Dilengkapi 12 bab panduan praktis (`ID`/`EN`) untuk merancang alur halaman yang tidak membingungkan, pesan error yang membantu, dan kalimat tombol yang jelas.
+- **Racik Langsung, Pakai di Mana Saja:** Sesuaikan warna merek, koleksi font open-source bawaan, dan kelengkungan sudut langsung di **Theme Editor**, lalu ekspor dalam satu klik ke **React / Tailwind**, **HTML Murni**, **Chat AI**, maupun **Figma**.
+- **Panduan UX & Bahasa Antarmuka yang Manusiawi:** Dilengkapi 12 bab panduan praktis dua bahasa untuk merancang alur halaman yang tidak membingungkan, pesan error yang membantu, dan kalimat tombol yang jelas.
 
 ---
 
@@ -138,4 +138,4 @@ Jalankan `pnpm install && pnpm verify` *(atau klik dua kali [`scripts/verify-win
 
 ---
 
-Dirancang dan dibangun sepenuh hati oleh **[M. Raihan Rafiiful Allaam (`@alamehan`)](https://alamehan.github.io)** — *Product Designer & Product Engineer*. Dirilis di bawah [Lisensi MIT](./LICENSE) (lihat [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)).
+Dirancang dan dibangun sepenuh hati oleh **[M. Raihan Rafiiful Allaam (@alamehan)](https://alamehan.github.io)** — *Product Designer & Product Engineer*. Dirilis di bawah [Lisensi MIT](./LICENSE) (lihat [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)).

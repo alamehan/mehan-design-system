@@ -10,6 +10,7 @@
     &nbsp;&nbsp;·&nbsp;&nbsp;
     <a href="https://alamehan.github.io/mehan-design-system/"><strong>✨ Open Live Studio</strong></a> ·
     <a href="./STUDIO.html">Offline STUDIO.html</a> ·
+    <a href="https://alamehan.github.io/">Portfolio</a> ·
     <a href="./LICENSE">MIT License</a>
   </p>
 </div>
@@ -24,29 +25,28 @@
 
 Teams building modern digital products often get stuck between two painful choices: spend months building basic buttons, dropdowns, and dialogs from scratch — which look fine in static mockups yet break on keyboard focus, mobile screens, or dark mode — or adopt a generic component kit that feels cold, flat, and identical to everything else.
 
-**Mehan Design System** takes a smarter, craft-driven path. Underneath, it stands directly on **[Meta Astryx](https://astryx.atmeta.com)** — Meta's proven open-source component foundation — so reliability and keyboard accessibility work out of the box from day one. On top of that rock-solid engine, **100% of original Product Design and Engineering care** goes into *how a product actually feels to humans*: crisp architectural porcelain surfaces, satisfying tactile buttons, harmonious sizing across every control, 12 ready-made visual moods, and clear bilingual (`EN`/`ID`) UX writing guidance.
+**Mehan Design System** takes a smarter, craft-driven path. Underneath, it stands directly on **[Meta Astryx](https://astryx.atmeta.com)** — Meta's proven open-source component foundation — so reliability and keyboard accessibility work out of the box from day one. On top of that rock-solid engine, **100% of original Product Design and Engineering care** goes into *how a product actually feels to humans*: crisp architectural porcelain surfaces, satisfying tactile buttons, harmonious sizing across every control, 12 ready-made visual moods, and clear bilingual (English and Indonesian) UX writing guidance.
 
 ---
 
-## Try It Right Now (No Setup Needed)
+## Try It Right Now
 
 | What you want to do | Where to go |
 |---|---|
 | **Explore all 12 visual moods, live components & sample app screens** | Visit **[alamehan.github.io/mehan-design-system](https://alamehan.github.io/mehan-design-system/)** |
-| **Open the full interactive Studio offline without internet** | Download and double-click **[`STUDIO.html`](./STUDIO.html)** |
-| **Turn an app idea into a working prototype inside Claude, Gemini, or ChatGPT** | Open Studio → click **`Copy AI Kit`** *(or copy [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md))* |
-| **Standardize another Design System (HRIS, PM, SaaS) on this same architecture** | Read the step-by-step **[Replication Playbook](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** |
-| **Pair this UI system with portable AI agent playbooks (`SKILL.md`)** | Visit **[Mehan Skills](https://github.com/alamehan/mehan-skills)** *(or [Open Live Studio](https://alamehan.github.io/mehan-skills/))* · **[Portfolio](https://alamehan.github.io/)** |
+| **Open the full interactive Studio offline without internet** | Download and double-click **[STUDIO.html](./STUDIO.html)** |
+| **Turn an app idea into a working prototype inside Claude, Gemini, or ChatGPT** | Open Studio → click **Copy AI Kit** *(or open [MEHAN-AI-PROTOTYPE-KIT.md](./release/MEHAN-AI-PROTOTYPE-KIT.md))* |
+| **Pair this UI system with ready-made AI playbooks or replicate its architecture** | Visit **[Mehan Skills Studio](https://alamehan.github.io/mehan-skills/)** ([GitHub](https://github.com/alamehan/mehan-skills)) · **[Replication Playbook](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** |
 
 ---
 
 ## Highlights
 
-- **12 Ready-Made Visual Moods with Automatic Readability:** Starts with crisp *Porcelain SaaS* (`Bricolage Grotesque` + `Figtree` + `Geist Mono`) and switches in one click to warm *Confectionery*, calm *Kyoto Matcha*, or sleek *Obsidian Linear* — balanced automatically in both Light and Dark modes.
+- **12 Ready-Made Visual Moods with Automatic Readability:** Starts with crisp *Porcelain SaaS* (Bricolage Grotesque, Figtree, and Geist Mono) and switches in one click to warm *Confectionery*, calm *Kyoto Matcha*, or sleek *Obsidian Linear* — balanced automatically in both Light and Dark modes.
 - **Consistent Proportions Across Every Control:** Buttons, inputs, dropdowns, segmented tabs, and custom creative controls share unified heights, corner curves, and text sizes so screens always look calm and aligned.
 - **Real Workspace & Creative Building Blocks:** Beyond everyday forms and tables, Mehan includes multi-panel app layouts, interactive stages, charts, color & gradient pickers, code/markdown editors, and auto-saved form drafts.
-- **Tune Live, Use Anywhere:** Customize colors, bundled open-source fonts, and corner roundness right inside the live **`Theme Editor`**, then export in one click to **React / Tailwind**, **Vanilla HTML**, **AI Chats**, or **Figma**.
-- **Human-First UX & Interface Writing Guide:** Includes a practical 12-chapter bilingual (`EN`/`ID`) guide covering calm layouts, helpful error recovery, and clear button copy for both designers and AI coding agents.
+- **Tune Live, Use Anywhere:** Customize colors, bundled open-source fonts, and corner roundness right inside the live **Theme Editor**, then export in one click to **React / Tailwind**, **Vanilla HTML**, **AI Chats**, or **Figma**.
+- **Human-First UX & Interface Writing Guide:** Includes a practical 12-chapter bilingual guide covering calm layouts, helpful error recovery, and clear button copy for both designers and AI coding assistants.
 
 ---
 
@@ -138,4 +138,4 @@ Run `pnpm install && pnpm verify` *(or double-click [`scripts/verify-windows.cmd
 
 ---
 
-Designed and built with care by **[M. Raihan Rafiiful Allaam (`@alamehan`)](https://alamehan.github.io)** — *Product Designer & Product Engineer*. Released under the [MIT License](./LICENSE) (see [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)).
+Designed and built with care by **[M. Raihan Rafiiful Allaam (@alamehan)](https://alamehan.github.io)** — *Product Designer & Product Engineer*. Released under the [MIT License](./LICENSE) (see [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)).
