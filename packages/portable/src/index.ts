@@ -4,6 +4,13 @@ export {
   type MehanAstryxCatalogProp,
 } from './astryx-catalog.generated';
 export {
+  MEHAN_BUNDLED_FONT_FAMILIES,
+  generatePortableFontsCss,
+  type BundledFontFaceSlice,
+  type BundledFontFamilyMeta,
+  type GeneratePortableFontsCssOptions,
+} from './fonts';
+export {
   MEHAN_PORTABLE_RUNTIME_JS,
   generateAiPrototypeKit,
   generateOfflineAiPrototypeKit,

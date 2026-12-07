@@ -59,20 +59,21 @@ Saat membangun aplikasi digital modern, banyak tim terjebak di antara dua piliha
 Pasang mesin dasar Meta Astryx dari `npm` bersama paket rilis Mehan dari repositori ini:
 
 ```bash
-pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx-1.0.0.tgz"
+pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx-1.1.0.tgz"
 pnpm add -D @astryxdesign/cli@~0.7.17 && pnpm exec astryx init --features agents
 ```
 
-Atau buat otomatis file `src/mehan.css` dan `src/MehanProvider.tsx` dari JSON tema hasil ekspor Studio:
+Atau buat otomatis file `src/mehan.css`, `src/MehanProvider.tsx`, dan aturan AI `.agents/rules/mehan-design-system.md` dari JSON tema hasil ekspor Studio (lalu periksa kepatuhan kapan saja lewat `node ./bin/mehan.mjs doctor`):
 
 ```bash
 node ./bin/mehan.mjs init ./my-app --from mehan-porcelain-theme.json --github
+node ./bin/mehan.mjs doctor ./my-app
 ```
 
 ### 2. Prototipe Chat AI, Vanilla HTML, Vue, Svelte, atau Figma (Tanpa Bundler)
-Ambil langsung file mandiri siap pakai dari folder [`release/`](./release) (atau ekspor versi bertema kustommu lewat Studio):
-- **AI Prototype Kit Satu Prompt (Mesin Asli):** [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md) + [`mehan-astryx-cdn.html`](./release/mehan-astryx-cdn.html) — menghasilkan aplikasi satu file `.html` dengan komponen asli `@astryxdesign/core` + `@mehan/astryx` lewat runtime `/cdn/` (gunakan opsi `--offline` pada `bin/mehan.mjs ai-kit` untuk versi CSS `.mh-*` tanpa internet)
-- **CSS & JS Mandiri Tanpa React:** [`mehan-portable.css`](./release/mehan-portable.css) + [`mehan-portable.js`](./release/mehan-portable.js)
+Ambil langsung file mandiri siap pakai dari folder [`release/`](./release) (atau pasang otomatis ke `./mehan/` lewat `node ./bin/mehan.mjs init ./my-site --portable`):
+- **AI Prototype Kit Satu Prompt:** [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md) + [`mehan-astryx-cdn.html`](./release/mehan-astryx-cdn.html) untuk aplikasi `<script type="text/tsx">` bermesin asli, atau [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) (`--offline`) untuk aplikasi HTML/CSS satu-file tanpa jaringan internet
+- **CSS, Font Offline & JS Mandiri Tanpa React:** [`mehan-fonts.css`](./release/mehan-fonts.css) + [`mehan-portable.css`](./release/mehan-portable.css) + [`mehan-portable.js`](./release/mehan-portable.js)
 - **Token Desain W3C Figma:** [`mehan-tokens.w3c.json`](./release/mehan-tokens.w3c.json)
 
 </details>
@@ -116,9 +117,9 @@ flowchart LR
 | [`packages/astryx`](./packages/astryx) | `@mehan/astryx` — Penyedia tema resmi Meta Astryx (`createMehanTheme`), tema siap pakai, komponen ruang kerja & kreatif, runtime hooks, font offline WOFF2, dan dokumentasi AI agent. |
 | [`packages/portable`](./packages/portable) | `@mehan/portable` — Generator CSS mandiri `.mh-*`, runtime JS ringan, pembuat AI Prototype Kit, dan starter HTML tanpa bundler. |
 | [`apps/studio`](./apps/studio) | `@mehan/studio` — Aplikasi Studio interaktif (`ID`/`EN`) yang tertata dalam `components/`, `views/`, `catalog/`, `templates/`, dan `theme-editor/`. |
-| [`bin/mehan.mjs`](./bin/mehan.mjs) | CLI lintas sistem operasi untuk inisialisasi proyek & ekspor token (`init`, `tokens`, `ai-kit`, `set-scope`). |
+| [`bin/mehan.mjs`](./bin/mehan.mjs) | CLI lintas sistem operasi untuk inisialisasi proyek, pemeriksaan kepatuhan & ekspor token (`init`, `doctor`, `tokens`, `ai-kit`, `set-scope`). |
 | [`scripts/`](./scripts) | Orkestrator rilis [`pack-release.mjs`](./scripts/pack-release.mjs) serta skrip jalan pintas satu klik untuk Windows (`.cmd`) dan macOS/Linux (`.command`). |
-| [`release/`](./release) | Paket siap pasang (`mehan-dna-1.0.0.tgz`, `mehan-astryx-1.0.0.tgz`, `mehan-portable-1.0.0.tgz`), CSS/JS Portable, AI Kit, HTML CDN, dan token W3C. |
+| [`release/`](./release) | Paket siap pasang (`mehan-dna-1.1.0.tgz`, `mehan-astryx-1.1.0.tgz`, `mehan-portable-1.1.0.tgz`), CSS/Font/JS Portable, AI Kits, HTML CDN, dan token W3C. |
 | [`docs/`](./docs) | **[`DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** — Cetak biru lengkap membangun Design System saudara. |
 | [`tests/`](./tests) | [`tests/unit/`](./tests/unit) (tes matematika warna, CLI & kerapian repo via Vitest) dan [`tests/e2e/`](./tests/e2e) (tes visual browser & aksesibilitas `axe` via Playwright). |
 

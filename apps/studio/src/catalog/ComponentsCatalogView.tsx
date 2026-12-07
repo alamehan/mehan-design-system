@@ -2,15 +2,16 @@ import React, {useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
   Badge,
   Button,
-  EmptyState,
   HStack,
   Heading,
   SegmentedControl,
   SegmentedControlItem,
+  Selector,
   Stack,
   Text,
   TextInput,
 } from '@astryxdesign/core';
+import {MehanEmptyState, useMehanViewport} from '@mehan/astryx';
 import {Search} from 'lucide-react';
 import type {StudioCopy} from '../i18n';
 import {scrollPaneToTopIfBelow, type StudioLang} from '../studioState';
@@ -45,6 +46,7 @@ export function ComponentsCatalogView({
   searchInputRef,
 }: ComponentsCatalogViewProps) {
   const isId = lang === 'id';
+  const {isMobile} = useMehanViewport();
   // Start focused on 'Layout' (Pillar I · Structure & Wayfinding)
   const [selectedCategory, setSelectedCategory] = useState<
     OfficialAstryxCategory | 'all'
@@ -183,31 +185,59 @@ export function ComponentsCatalogView({
           />
         </div>
 
-        <div className="mh-seg-scroll">
-          <SegmentedControl
-            label="Filter by package"
-            size="sm"
-            value={pkgFilter}
-            onChange={v => setPkgFilter(v as 'all' | 'core' | 'mehan')}
-          >
-            <SegmentedControlItem
-              value="all"
-              label={isId ? `Semua (${allSpecimens.length})` : `All (${allSpecimens.length})`}
+        {isMobile ? (
+          <div style={{flex: '1 1 200px', minWidth: 0}}>
+            <Selector
+              label="Filter by package"
+              isLabelHidden
+              size="sm"
+              placement="below"
+              value={pkgFilter}
+              onChange={v => setPkgFilter((v ?? 'all') as 'all' | 'core' | 'mehan')}
+              options={[
+                {
+                  value: 'all',
+                  label: isId
+                    ? `Semua (${allSpecimens.length})`
+                    : `All (${allSpecimens.length})`,
+                },
+                {value: 'core', label: `Core (${coreCount})`},
+                {
+                  value: 'mehan',
+                  label: isId
+                    ? `Ekstensi Mehan (${mehanCount})`
+                    : `Mehan extensions (${mehanCount})`,
+                },
+              ]}
             />
-            <SegmentedControlItem
-              value="core"
-              label={`Core (${coreCount})`}
-            />
-            <SegmentedControlItem
-              value="mehan"
-              label={
-                isId
-                  ? `Ekstensi Mehan (${mehanCount})`
-                  : `Mehan extensions (${mehanCount})`
-              }
-            />
-          </SegmentedControl>
-        </div>
+          </div>
+        ) : (
+          <div className="mh-seg-scroll">
+            <SegmentedControl
+              label="Filter by package"
+              size="sm"
+              value={pkgFilter}
+              onChange={v => setPkgFilter(v as 'all' | 'core' | 'mehan')}
+            >
+              <SegmentedControlItem
+                value="all"
+                label={isId ? `Semua (${allSpecimens.length})` : `All (${allSpecimens.length})`}
+              />
+              <SegmentedControlItem
+                value="core"
+                label={`Core (${coreCount})`}
+              />
+              <SegmentedControlItem
+                value="mehan"
+                label={
+                  isId
+                    ? `Ekstensi Mehan (${mehanCount})`
+                    : `Mehan extensions (${mehanCount})`
+                }
+              />
+            </SegmentedControl>
+          </div>
+        )}
       </HStack>
 
       {/* Sticky 4-Pillar, 12-Category Sidebar + Adaptive Specimen Grid */}
@@ -269,8 +299,8 @@ export function ComponentsCatalogView({
 
         <Stack gap={6}>
           {visibleCategories.length === 0 ? (
-            <EmptyState
-              icon={<Search size={24} />}
+            <MehanEmptyState
+              scene="atlas"
               title={
                 isId
                   ? 'Komponen tidak ditemukan'
@@ -278,20 +308,16 @@ export function ComponentsCatalogView({
               }
               description={
                 isId
-                  ? 'Gunakan kata kunci lain atau bersihkan filter pencarian.'
-                  : 'Try another search term or clear the active filter.'
+                  ? 'Gunakan kata kunci lain atau bersihkan filter pencarian aktif.'
+                  : 'Try another search term or clear the active package filter.'
               }
-              actions={
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  label={isId ? 'Reset pencarian' : 'Clear search'}
-                  onClick={() => {
-                    setQuery('');
-                    setPkgFilter('all');
-                  }}
-                />
-              }
+              primaryAction={{
+                label: isId ? 'Reset pencarian' : 'Clear search',
+                onAction: () => {
+                  setQuery('');
+                  setPkgFilter('all');
+                },
+              }}
             />
           ) : (
             visibleCategories.map(cat => {

@@ -31,12 +31,16 @@ import {
   useToast,
 } from '@astryxdesign/core';
 import {
+  ChoiceTiles,
   ErrorSummary,
   InlineConfirm,
   InlineMessage,
+  MehanEmptyState,
   MiddleTruncate,
   PrecisionSlider,
+  VisualTile,
   formatShortcutKeys,
+  useMehanViewport,
 } from '@mehan/astryx';
 import {
   formatBytes,
@@ -190,6 +194,8 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
   const [u5Reduced, setU5Reduced] = useState<string>('standard');
   const [u6Locale, setU6Locale] = useState<string>('id-ID');
   const [u6AmountIdx, setU6AmountIdx] = useState(0);
+  const [u3ChoiceMode, setU3ChoiceMode] = useState<string>('split');
+  const {isMobile} = useMehanViewport();
 
   const u3IsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u3Email.trim());
   const u3ShowError = u3Touched && u3Email.trim().length > 0 && !u3IsValid;
@@ -1589,6 +1595,30 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
                         }
                       />
                     )}
+
+                    <ChoiceTiles
+                      label={
+                        isId
+                          ? 'Pilihan visual tenang (monokrom saat diam -> aksen saat terpilih)'
+                          : 'Calm visual choices (neutral at rest -> accent when chosen)'
+                      }
+                      columns={2}
+                      density="compact"
+                      value={u3ChoiceMode}
+                      onChange={setU3ChoiceMode}
+                      options={[
+                        {
+                          value: 'split',
+                          label: isId ? 'Panel terpisah' : 'Split workbench',
+                          visual: <VisualTile preset="split" />,
+                        },
+                        {
+                          value: 'canvas',
+                          label: isId ? 'Kanvas penuh' : 'Canvas stage',
+                          visual: <VisualTile preset="canvas" />,
+                        },
+                      ]}
+                    />
                   </div>
 
                   <div className="studio-ux-box">
@@ -1690,20 +1720,38 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
                   </Heading>
                 </Stack>
 
-                <div className="mh-seg-scroll">
-                  <SegmentedControl
+                {isMobile ? (
+                  <Selector
                     label="Simulate system state"
+                    isLabelHidden
                     size="sm"
+                    placement="below"
                     value={simState}
-                    onChange={setSimState}
-                  >
-                    <SegmentedControlItem value="invalid" label="1. Validation" />
-                    <SegmentedControlItem value="loading" label="2. Loading" />
-                    <SegmentedControlItem value="empty" label="3. Empty" />
-                    <SegmentedControlItem value="error" label="4. Error" />
-                    <SegmentedControlItem value="destructive" label="5. Destructive" />
-                  </SegmentedControl>
-                </div>
+                    onChange={v => setSimState(v ?? 'invalid')}
+                    options={[
+                      {value: 'invalid', label: '1. Validation'},
+                      {value: 'loading', label: '2. Loading'},
+                      {value: 'empty', label: '3. Empty'},
+                      {value: 'error', label: '4. Error'},
+                      {value: 'destructive', label: '5. Destructive'},
+                    ]}
+                  />
+                ) : (
+                  <div className="mh-seg-scroll">
+                    <SegmentedControl
+                      label="Simulate system state"
+                      size="sm"
+                      value={simState}
+                      onChange={setSimState}
+                    >
+                      <SegmentedControlItem value="invalid" label="1. Validation" />
+                      <SegmentedControlItem value="loading" label="2. Loading" />
+                      <SegmentedControlItem value="empty" label="3. Empty" />
+                      <SegmentedControlItem value="error" label="4. Error" />
+                      <SegmentedControlItem value="destructive" label="5. Destructive" />
+                    </SegmentedControl>
+                  </div>
+                )}
 
                 <div className="studio-ux-box">
                   {simState === 'invalid' && (
@@ -1757,22 +1805,40 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
                   )}
 
                   {simState === 'empty' && (
-                    <EmptyState
-                      isCompact
-                      icon={<Inbox size={24} />}
+                    <MehanEmptyState
+                      scene="vault"
                       title={isId ? 'Belum ada kunci API' : 'No API keys yet'}
                       description={
                         isId
-                          ? 'Buat kunci API untuk menghubungkan layanan produksi dengan aman.'
-                          : 'Create an API key to authenticate your production service.'
+                          ? 'Buat kunci API baru atau muat kunci contoh untuk menguji koneksi layanan.'
+                          : 'Create an API key or load a sandbox sample to authenticate your service.'
                       }
-                      actions={
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          label={isId ? 'Buat kunci API' : 'Create API key'}
-                        />
-                      }
+                      primaryAction={{
+                        label: isId ? 'Buat kunci API' : 'Create API key',
+                        onAction: () =>
+                          showToast({
+                            type: 'info',
+                            body: isId ? 'Kunci API demo dibuat.' : 'Created demo API key.',
+                          }),
+                      }}
+                      secondaryAction={{
+                        label: isId ? 'Muat contoh' : 'Load sample',
+                        onAction: () =>
+                          showToast({
+                            type: 'info',
+                            body: isId ? 'Contoh sandbox dimuat.' : 'Loaded sandbox sample.',
+                          }),
+                        items: [
+                          {
+                            id: 'ro',
+                            label: isId ? 'Muat kunci baca-saja' : 'Load read-only sample',
+                          },
+                          {
+                            id: 'webhook',
+                            label: isId ? 'Muat kunci webhook' : 'Load webhook sample',
+                          },
+                        ],
+                      }}
                     />
                   )}
 

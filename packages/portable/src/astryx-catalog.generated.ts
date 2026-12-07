@@ -229,6 +229,92 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
     ]
   },
   {
+    "name": "ChoiceTiles",
+    "category": "Form Controls",
+    "summary": "Calm monochrome-to-primary radio tile group (`role=\"radiogroup\"`) with roving arrow keys.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "isLabelHidden",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "onChange",
+        "type": "(nextValue: string) => void",
+        "required": true
+      },
+      {
+        "name": "options",
+        "type": "readonly ChoiceTileOption[]",
+        "required": true
+      },
+      {
+        "name": "columns",
+        "type": "1 | 2 | 3 | 4 | 'auto'",
+        "required": false
+      },
+      {
+        "name": "density",
+        "type": "'standard' | 'compact'",
+        "required": false
+      },
+      {
+        "name": "isDisabled",
+        "type": "boolean",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "VisualTile",
+    "category": "Form Controls",
+    "summary": "Calm 88x44 `currentColor` schematic preview SVG that lights up in brand accent only when selected.",
+    "props": [
+      {
+        "name": "preset",
+        "type": "'split' | 'grid' | 'stack' | 'canvas' | 'cards'",
+        "required": false
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "MaterialGem",
+    "category": "Form Controls",
+    "summary": "22px 3D specular material sphere (`gloss | matte | metallic`) for finish or mood tiles.",
+    "props": [
+      {
+        "name": "color",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "finish",
+        "type": "'gloss' | 'matte' | 'metallic'",
+        "required": false
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false
+      }
+    ]
+  },
+  {
     "name": "CodeEditor",
     "category": "Form Controls",
     "summary": "Lightweight monospace code workbench with synchronized tabular line gutter, line-level diagnostics, one-click `CopyButton`, and WCAG 2.1.2 `Esc → Tab` keyboard-trap escape.",
@@ -350,6 +436,11 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
       {
         "name": "shape",
         "type": "'circle' | 'rounded'",
+        "required": false
+      },
+      {
+        "name": "showLabel",
+        "type": "boolean | 'inline' | 'stack'",
         "required": false
       },
       {
@@ -682,6 +773,80 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
     ]
   },
   {
+    "name": "EmptyScene",
+    "category": "Content",
+    "summary": "Pure floating 2.5D empty-state vignette (`viewBox=\"0 0 480 240\"`) driven by `--mehan-scene-*` tokens.",
+    "props": [
+      {
+        "name": "preset",
+        "type": "'workbench' | 'canvas' | 'document' | 'atlas' | 'media' | 'vault'",
+        "required": false
+      },
+      {
+        "name": "svg",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "MehanEmptyState",
+    "category": "Content",
+    "summary": "Two-tier (`hero` | `compact`) borderless empty state enforcing the `<= 2`-control `SplitButton` action bar law.",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "tier",
+        "type": "'hero' | 'compact'",
+        "required": false
+      },
+      {
+        "name": "scene",
+        "type": "'workbench' | 'canvas' | 'document' | 'atlas' | 'media' | 'vault'",
+        "required": false
+      },
+      {
+        "name": "customSceneSvg",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "icon",
+        "type": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "primaryAction",
+        "type": "EmptyStatePrimaryAction",
+        "required": false
+      },
+      {
+        "name": "secondaryAction",
+        "type": "EmptyStateSecondaryAction",
+        "required": false
+      },
+      {
+        "name": "actions",
+        "type": "React.ReactNode",
+        "required": false
+      }
+    ]
+  },
+  {
     "name": "ErrorSummary",
     "category": "Feedback & Status",
     "summary": "Top-of-form WCAG 3.3.1 validation summary with clickable focus-jumping links directly to each invalid input (`#fieldId`) and blame-free recovery copy.",
@@ -788,6 +953,43 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
       {
         "name": "label",
         "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "IconTile",
+    "category": "Content",
+    "summary": "Tactile 2.5D rounded emblem container (`32px..64px`) with 3D lip depth, deterministic SVG gradient scoping, and calm-at-rest topbar motion discipline.",
+    "props": [
+      {
+        "name": "svg",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg' | 'xl'",
+        "required": false
+      },
+      {
+        "name": "tone",
+        "type": "'accent' | 'surface' | 'neutral' | 'success' | 'warning' | 'danger'",
+        "required": false
+      },
+      {
+        "name": "motion",
+        "type": "'still' | 'hover' | 'loop'",
         "required": false
       }
     ]
@@ -1015,6 +1217,85 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
     ]
   },
   {
+    "name": "ModalVignette",
+    "category": "Overlay",
+    "summary": "Floating 2.5D consequence vignette (`reset | replace | restore | delete`, `viewBox=\"0 0 480 168\"`).",
+    "props": [
+      {
+        "name": "kind",
+        "type": "'reset' | 'replace' | 'restore' | 'delete'",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "ConfirmDialog",
+    "category": "Overlay",
+    "summary": "Consequence `alertdialog` built on Meta Astryx `Dialog` (`purpose=\"form\"`) with 2.5D vignette, no `X` button, and `Cancel` initial focus.",
+    "props": [
+      {
+        "name": "isOpen",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(isOpen: boolean) => void",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "actionLabel",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "cancelLabel",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "actionVariant",
+        "type": "'destructive' | 'primary'",
+        "required": false
+      },
+      {
+        "name": "kind",
+        "type": "'reset' | 'replace' | 'restore' | 'delete'",
+        "required": false
+      },
+      {
+        "name": "isActionLoading",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "isInline",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "width",
+        "type": "number | string",
+        "required": false
+      },
+      {
+        "name": "onAction",
+        "type": "() => void",
+        "required": true
+      }
+    ]
+  },
+  {
     "name": "NotificationCenter",
     "category": "Overlay",
     "summary": "Persistent inbox bell trigger with tabular unread badge opening a focus-restoring popover (`All` / `Unread` filter tabs, `Mark all read`, and calm empty state) so transient toasts never become the only record of events.",
@@ -1099,6 +1380,26 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
       {
         "name": "isDisabled",
         "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "defaultValue",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "onReset",
+        "type": "() => void",
+        "required": false
+      },
+      {
+        "name": "onCommit",
+        "type": "(committedValue: number) => void",
+        "required": false
+      },
+      {
+        "name": "layout",
+        "type": "'inline' | 'stacked'",
         "required": false
       },
       {
@@ -1354,6 +1655,85 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
       {
         "name": "menuLabel",
         "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "StudioShell",
+    "category": "Layout",
+    "summary": "Zero-outer-scroll `100dvh` flex-chain studio frame releasing automatically at `<768px` width, `<=559px` height (`200%` zoom), and print.",
+    "props": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "topbar",
+        "type": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "startRail",
+        "type": "StudioShellPaneConfig",
+        "required": false
+      },
+      {
+        "name": "endInspector",
+        "type": "StudioShellPaneConfig",
+        "required": false
+      },
+      {
+        "name": "statusBar",
+        "type": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "height",
+        "type": "number | string",
+        "required": false
+      },
+      {
+        "name": "enableShortcuts",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "PanelToggleButton",
+    "category": "Layout",
+    "summary": "Strictly neutral `variant=\"ghost\"` rail toggle button so chrome toggles never compete with primary task CTAs.",
+    "props": [
+      {
+        "name": "side",
+        "type": "'start' | 'end'",
+        "required": false
+      },
+      {
+        "name": "isOpen",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "onToggle",
+        "type": "() => void",
+        "required": true
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md'",
         "required": false
       }
     ]

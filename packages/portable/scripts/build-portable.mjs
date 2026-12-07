@@ -38,14 +38,25 @@ const cdnBaseUrl = `${homepage}/cdn`;
 
 const {
   generatePortableCss,
+  generatePortableFontsCss,
   generateAiPrototypeKit,
+  generateOfflineAiPrototypeKit,
   generateStarterCdnHtml,
   exportW3cDesignTokens,
   MEHAN_PORTABLE_RUNTIME_JS,
 } = await import(new URL('../dist/index.js', import.meta.url).href);
 
 const fullCss = generatePortableCss();
+const fontsCss = generatePortableFontsCss({
+  fontBaseUrl: './fonts',
+});
 const aiKitMd = generateAiPrototypeKit({
+  atmosphere: 'porcelain',
+  accent: 'blueberry',
+  cdnBaseUrl,
+  runtimePrefix,
+});
+const portableAiKitMd = generateOfflineAiPrototypeKit({
   atmosphere: 'porcelain',
   accent: 'blueberry',
   cdnBaseUrl,
@@ -68,6 +79,7 @@ const w3cJson = `${JSON.stringify(
 )}\n`;
 
 fs.writeFileSync(path.join(distDir, 'mehan-portable.css'), fullCss, 'utf8');
+fs.writeFileSync(path.join(distDir, 'mehan-fonts.css'), fontsCss, 'utf8');
 fs.writeFileSync(
   path.join(distDir, 'mehan-portable.js'),
   MEHAN_PORTABLE_RUNTIME_JS,
@@ -78,9 +90,26 @@ fs.writeFileSync(
   aiKitMd,
   'utf8',
 );
+fs.writeFileSync(
+  path.join(distDir, 'MEHAN-PORTABLE-AI-KIT.md'),
+  portableAiKitMd,
+  'utf8',
+);
 fs.writeFileSync(path.join(distDir, 'mehan-astryx-cdn.html'), cdnHtml, 'utf8');
 fs.writeFileSync(path.join(distDir, 'mehan-tokens.w3c.json'), w3cJson, 'utf8');
 
+const srcFontsDir = path.join(astryxDir, 'fonts');
+const distFontsDir = path.join(distDir, 'fonts');
+fs.mkdirSync(distFontsDir, {recursive: true});
+for (const entry of fs.readdirSync(srcFontsDir, {withFileTypes: true})) {
+  if (entry.isFile()) {
+    fs.copyFileSync(
+      path.join(srcFontsDir, entry.name),
+      path.join(distFontsDir, entry.name),
+    );
+  }
+}
+
 console.log(
-  '✅ @mehan/portable built CSS, runtime JS, Real-Engine AI Kit, W3C tokens, and CDN HTML in dist/.',
+  '✅ @mehan/portable built CSS, WOFF2 fonts + mehan-fonts.css, runtime JS, Real-Engine & Portable AI Kits, W3C tokens, and CDN HTML in dist/.',
 );

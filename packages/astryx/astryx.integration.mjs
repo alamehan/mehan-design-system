@@ -11,8 +11,9 @@ export default {
   },
   agentDocs: {
     append: [
-      'Mehan (@mehan/astryx) extends Meta Astryx with tactile atmospheres, OKLCH brand accents, createMehanTheme(), workspace & creative components, and ergonomic runtime hooks (useMehanShortcuts, useAutoDraft, useMehanViewport).',
-      'Read Mehan guides before building UIs: `astryx docs mehan-design-rules`, `mehan-ux-complexity`, `mehan-copy-and-states`, `mehan-ergonomics-and-motion`, `mehan-forms-and-i18n`, `mehan-page-archetypes`, `mehan-runtime-hooks`.',
+      'Mehan (@mehan/astryx) extends Meta Astryx with 7-role OKLCH themes, ChoiceTiles, EmptyScene, ConfirmDialog, StudioShell, WorkspaceLayout, hooks, and @mehan/astryx/eslint.',
+      'Read guides first: `astryx docs mehan-design-rules`, `mehan-ux-complexity`, `mehan-copy-and-states`, `mehan-ergonomics-and-motion`, `mehan-forms-and-i18n`, `mehan-page-archetypes`, `mehan-runtime-hooks`.',
+      'Product Identity Lock: never embed the Studio 12-theme picker or "M" monogram in apps; build custom widgets strictly from Mehan 7-role surface tokens.',
     ],
   },
 };

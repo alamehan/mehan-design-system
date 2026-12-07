@@ -4,8 +4,10 @@ import {
   ActivityRing,
   CanvasZoomBar,
   CodeEditor,
+  ConfirmDialog,
   Gauge,
   MarkdownEditor,
+  ModalVignette,
   NotificationCenter,
   Sparkline,
   Timeline,
@@ -50,6 +52,7 @@ export function useCatalogMehanDataOverlays(): SpecimenDefinition[] {
     },
   ]);
   const [tourOpen, setTourOpen] = useState(true);
+  const [confirmSpecOpen, setConfirmSpecOpen] = useState(false);
 
   return [
     {
@@ -209,6 +212,45 @@ export function useCatalogMehanDataOverlays(): SpecimenDefinition[] {
           onChange={setMdSrc}
           minRows={4}
         />
+      ),
+    },
+    {
+      id: 'modal-vignette',
+      name: 'ModalVignette & ConfirmDialog',
+      category: 'Overlay',
+      pkg: 'mehan',
+      summaryEn:
+        'Role-based consequence alertdialog with a floating 2.5D top vignette (reset, replace, restore, delete), no X close button, blocked backdrop click, and Cancel auto-focus.',
+      summaryId:
+        'Dialog konfirmasi konsekuensi berilustrasi 2.5D (reset, ganti, pulihkan, hapus) tanpa tombol X, tahan klik latar luar, dan otomatis memfokuskan Batal.',
+      code: `<ConfirmDialog\n  isOpen={open}\n  onOpenChange={setOpen}\n  kind="replace"\n  title="Replace current canvas?"\n  description="Unsaved layer edits will be overwritten by the imported template."\n  actionLabel="Replace canvas"\n  onAction={applyTemplate}\n/>`,
+      render: () => (
+        <Stack gap={2} style={{width: '100%'}}>
+          <div style={{borderRadius: 12, overflow: 'hidden', background: 'var(--mehan-tray)'}}>
+            <ModalVignette kind="replace" />
+          </div>
+          <HStack gap={2} wrap="wrap">
+            <Button
+              size="sm"
+              variant="secondary"
+              label="Open ConfirmDialog"
+              onClick={() => setConfirmSpecOpen(true)}
+            />
+          </HStack>
+          <ConfirmDialog
+            isOpen={confirmSpecOpen}
+            onOpenChange={setConfirmSpecOpen}
+            kind="replace"
+            actionVariant="primary"
+            title="Replace current canvas?"
+            description="Your active draft layers will be replaced by the selected starter template."
+            actionLabel="Replace canvas"
+            onAction={() => {
+              setConfirmSpecOpen(false);
+              showToast({type: 'info', body: 'Replaced canvas with starter template.'});
+            }}
+          />
+        </Stack>
       ),
     },
     {

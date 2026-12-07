@@ -29,7 +29,12 @@ export default {
             [
               '`useMehanShortcuts` · `usePrimaryAction` · `useRegisteredShortcuts`',
               'Law U1 (Keyboard & Layers)',
-              'IME-safe (`isComposing`), typing-aware shortcut bindings, `Mod+Enter` form/action submission inside inputs, and automatic registration into `<ShortcutSheet />`.',
+              'IME-safe (`isComposing`), typing-aware shortcut bindings with topmost-modal isolation (`scopeRef`), `Mod+Enter` submission inside inputs, and automatic registration into `<ShortcutSheet />`.',
+            ],
+            [
+              '`useNestedWheelChaining` · `handleNestedWheel`',
+              'Law U4 (Scroll Split)',
+              'Hands off vertical wheel deltas cleanly to parent scroll containers when an inline scrollable block reaches its top or bottom boundary.',
             ],
             [
               '`useMehanViewport` · `MEHAN_MEDIA_QUERIES`',
@@ -47,9 +52,9 @@ export default {
               'Cross-tab synchronized `light | dark | system` state (`useSyncExternalStore`) + inline `<head>` anti-FOUC script.',
             ],
             [
-              '`createHistoryStore` · `useHistoryStore`',
+              '`createHistoryStore` · `createBurstGate` · `useHistoryStore`',
               'Undo / Redo',
-              'Coalesced undo/redo state container preventing slider-scrub history flooding.',
+              'Coalesced undo/redo state container + idle-rotating burst keys preventing continuous slider/color-picker drag history flooding.',
             ],
             [
               '`validateFile` · `readFileText` · `pickFiles` · `downloadBlob` · `downloadJson`',

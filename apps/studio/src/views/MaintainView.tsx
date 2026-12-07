@@ -25,6 +25,7 @@ import {
 import {BookCopy, Copy, Download, FileJson, FolderGit2, PackageCheck, RefreshCw} from 'lucide-react';
 import type {StudioCopy} from '../i18n';
 import {
+  LOCAL_ASTRYX_TGZ_REL,
   buildAstryxUpgradePrompt,
   buildScopeSwitchPrompt,
   buildThemeCommitPrompt,
@@ -237,8 +238,8 @@ export function MaintainView({lang, copy, themeState, dna}: MaintainViewProps) {
             </HStack>
             <Text color="secondary">
               {isId
-                ? 'Versi saat ini terkunci aman (~0.7.17) beserta tarball lokal release/mehan-astryx-1.0.0.tgz. Gunakan prompt ini saat ingin menguji versi baru.'
-                : 'Versions are pinned (~0.7.17) alongside local release/mehan-astryx-1.0.0.tgz. Use this prompt to test newer Astryx releases safely.'}
+                ? `Versi saat ini terkunci aman (~0.7.17) beserta tarball lokal ${LOCAL_ASTRYX_TGZ_REL}. Gunakan prompt ini saat ingin menguji versi baru.`
+                : `Versions are pinned (~0.7.17) alongside local ${LOCAL_ASTRYX_TGZ_REL}. Use this prompt to test newer Astryx releases safely.`}
             </Text>
             <HStack gap={2}>
               <Button

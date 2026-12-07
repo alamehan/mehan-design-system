@@ -30,19 +30,3 @@ body {
   max-width: 100%;
   min-width: 0;
 }
-
-@media (max-width: 640px) {
-  .mehan-seg-wrap > [role='radiogroup'] {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    row-gap: 4px;
-  }
-
-  .mehan-seg-wrap > [role='radiogroup'] > [role='radio'] {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-}

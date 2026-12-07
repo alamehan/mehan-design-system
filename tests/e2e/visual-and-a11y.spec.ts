@@ -71,7 +71,7 @@ test.describe('STUDIO.html v1.0 — Offline WOFF2 Fonts, Adaptive Catalog, UX Pl
     await page.waitForTimeout(100);
 
     // Verify calm 900px Overview column, 4x3 tactile theme strip (12 themes, >=5 real WOFF2 fonts),
-    // SceneForge 2.5D diorama, and zero horizontal scrollbar in Quickstart CodeBlock!
+    // 2.5D kinetic transformation diorama, and zero horizontal scrollbar in Quickstart CodeBlock!
     const overviewAudit = await page.evaluate(() => {
       const col = document.querySelector<HTMLElement>('.mh-overview-column');
       const diorama = document.querySelector<SVGSVGElement>('.mh-sf-diorama');

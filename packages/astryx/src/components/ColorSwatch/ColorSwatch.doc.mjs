@@ -43,6 +43,12 @@ export default {
       default: "'circle'",
     },
     {
+      name: 'showLabel',
+      type: "boolean | 'inline' | 'stack'",
+      description: 'Renders a visible human-readable label beside (`inline`/`true`) or below (`stack`) the 3D swatch.',
+      default: 'false',
+    },
+    {
       name: 'isDisabled',
       type: 'boolean',
       description: 'Disables pointer and keyboard activation.',

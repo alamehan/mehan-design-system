@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Mehan × Meta Astryx — Single-HTML Executive Prototype Starter (Porcelain)</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%2228%22%20height%3D%2226%22%20rx%3D%228%22%20fill%3D%22%231445b2%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2225%22%20rx%3D%228%22%20fill%3D%22%232563eb%22%2F%3E%3Cpath%20d%3D%22M9%2020V9h3.2l3.8%206.2L19.8%209H23v11h-3v-6.1l-3.2%205.1h-1.6L12%2013.9V20H9z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E" />
+    <title>Portfolio Governance — Executive Workspace</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%2228%22%20height%3D%2226%22%20rx%3D%228%22%20fill%3D%22%231445b2%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2225%22%20rx%3D%228%22%20fill%3D%22%232563eb%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%229%22%20height%3D%2213%22%20rx%3D%223%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.92%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%228%22%20width%3D%225%22%20height%3D%227%22%20rx%3D%222.5%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.65%22%2F%3E%3Ccircle%20cx%3D%2221.5%22%20cy%3D%2218.5%22%20r%3D%222.6%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E" />
     <script>
       (function () {
         try {
@@ -32,7 +32,6 @@
         DialogHeader,
         Drawer,
         DrawerHeader,
-        EmptyState,
         Grid,
         HStack,
         Heading,
@@ -59,11 +58,14 @@
       import { Theme } from '@astryxdesign/core/theme';
       import {
         DataChart,
+        IconTile,
+        MehanEmptyState,
         MetricCard,
         createMehanTheme,
         formatCurrency,
+        useMehanViewport,
       } from '@mehan/astryx';
-      import { CheckCircle2, Clock, Moon, Plus, Sun, TrendingUp, Wallet } from 'lucide-react';
+      import { CheckCircle2, Clock, Layers, Moon, Plus, Sun, TrendingUp, Wallet } from 'lucide-react';
 
       const appTheme = createMehanTheme({
         "name": "mehan-porcelain",
@@ -98,6 +100,7 @@
         onToggleMode: () => void;
       }) {
         const showToast = useToast();
+        const { isMobile } = useMehanViewport();
         const [rows, setRows] = useState<InitiativeRow[]>(INITIAL_ROWS);
         const [query, setQuery] = useState('');
         const [statusFilter, setStatusFilter] = useState('all');
@@ -153,7 +156,7 @@
             {
               id: nextId,
               title: newTitle.trim(),
-              owner: newOwner.trim() || 'Raihan Allaam',
+              owner: newOwner.trim() || 'Nadia Kusuma',
               department: 'Product',
               budget: 32000,
               stage: 0,
@@ -177,18 +180,20 @@
                 zIndex: 30,
                 padding: '10px 20px',
                 background: 'var(--color-background-surface)',
-                borderBottom: '1px solid var(--color-border)',
+                boxShadow: '0 1px 0 var(--mehan-card-hairline)',
               }}
             >
               <div style={{ maxWidth: 1240, margin: '0 auto' }}>
                 <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
                   <HStack gap={2} vAlign="center">
+                    <IconTile size="sm" motion="hover">
+                      <Layers size={15} />
+                    </IconTile>
                     <Heading level={3}>Portfolio Governance</Heading>
-                    <Badge variant="teal" label="Porcelain · Blueberry" />
                   </HStack>
-                  <HStack gap={2} vAlign="center">
+                  <HStack gap={1.5} vAlign="center">
                     <IconButton
-                      variant="secondary"
+                      variant="ghost"
                       size="sm"
                       label={mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
                       icon={mode === 'light' ? <Moon size={15} /> : <Sun size={15} />}
@@ -279,7 +284,24 @@
                         />
                       </div>
                       <HStack gap={2} vAlign="end" wrap="wrap">
-                        <div className="mehan-seg-wrap">
+                        {isMobile ? (
+                          <div style={{ width: 156 }}>
+                            <Selector
+                              label="Status filter"
+                              isLabelHidden
+                              size="sm"
+                              placement="below"
+                              value={statusFilter}
+                              onChange={val => val && setStatusFilter(val)}
+                              options={[
+                                { value: 'all', label: 'All statuses' },
+                                { value: 'in_review', label: 'In review' },
+                                { value: 'approved', label: 'Approved' },
+                                { value: 'pending', label: 'Pending' },
+                              ]}
+                            />
+                          </div>
+                        ) : (
                           <SegmentedControl
                             label="Status filter"
                             size="sm"
@@ -291,7 +313,7 @@
                             <SegmentedControlItem value="approved" label="Approved" />
                             <SegmentedControlItem value="pending" label="Pending" />
                           </SegmentedControl>
-                        </div>
+                        )}
                         <div style={{ width: 176 }}>
                           <Selector
                             label="Department"
@@ -312,21 +334,18 @@
                     </HStack>
 
                     {filtered.length === 0 ? (
-                      <EmptyState
+                      <MehanEmptyState
+                        scene="atlas"
                         title="No matching initiatives"
                         description="Adjust your search query or reset filters to view all portfolio items."
-                        actions={
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            label="Reset filters"
-                            onClick={() => {
-                              setQuery('');
-                              setStatusFilter('all');
-                              setDeptFilter('all');
-                            }}
-                          />
-                        }
+                        primaryAction={{
+                          label: 'Reset filters',
+                          onAction: () => {
+                            setQuery('');
+                            setStatusFilter('all');
+                            setDeptFilter('all');
+                          },
+                        }}
                       />
                     ) : (
                       <div className="mehan-table-scroll">

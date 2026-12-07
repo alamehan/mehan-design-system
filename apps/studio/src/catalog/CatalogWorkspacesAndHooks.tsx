@@ -24,8 +24,10 @@ import {
   ColumnView,
   DataChart,
   InlineMessage,
+  PanelToggleButton,
   PropertyRow,
   ShortcutSheet,
+  StudioShell,
   TimelineScrubber,
   WorkspaceLayout,
   downloadJson,
@@ -106,7 +108,9 @@ const MILLER_TREE: ColumnViewNode[] = [
 export function useCatalogWorkspacesAndHooks(): SpecimenDefinition[] {
   const showToast = useToast();
 
-  // WorkspaceLayout specimen state
+  // WorkspaceLayout & StudioShell specimen state
+  const [studioRailOpen, setStudioRailOpen] = useState(true);
+  const [studioInspOpen, setStudioInspOpen] = useState(true);
   const [wsInspectorOpen, setWsInspectorOpen] = useState(true);
   const [wsService, setWsService] = useState('Edge Gateway');
 
@@ -172,6 +176,87 @@ export function useCatalogWorkspacesAndHooks(): SpecimenDefinition[] {
   );
 
   return [
+    {
+      id: 'studio-shell',
+      name: 'StudioShell & PanelToggleButton',
+      category: 'Layout',
+      pkg: 'mehan',
+      span: 'wide',
+      flush: true,
+      summaryEn:
+        'Zero-outer-scroll 100dvh flex-chain studio shell (topbar -> rails + stage -> statusBar) with ghost PanelToggleButton and automatic 200% zoom scroll release.',
+      summaryId:
+        'Kerangka studio penuh layar tanpa scroll ganda (bilah atas -> panel samping + kanvas -> bilah status) dengan PanelToggleButton netral dan pelepasan scroll otomatis.',
+      code: `<StudioShell\n  topbar={<HStack ...><PanelToggleButton side="start" isOpen={open} label="Toggle layers" onToggle={toggle} /></HStack>}\n  startRail={{title: 'Layers', isOpen: open, onOpenChange: setOpen, content: <Tree />}}\n  endInspector={{title: 'Properties', content: <Inspector />}}\n  statusBar={<Text type="supporting">60fps · Ready</Text>}\n>\n  {stage}\n</StudioShell>`,
+      render: () => (
+        <StudioShell
+          enableShortcuts={false}
+          height={240}
+          label="Embedded StudioShell specimen"
+          topbar={
+            <HStack hAlign="between" vAlign="center" gap={2} width="100%">
+              <HStack gap={1.5} vAlign="center">
+                <PanelToggleButton
+                  side="start"
+                  isOpen={studioRailOpen}
+                  label="Toggle layers panel"
+                  onToggle={() => setStudioRailOpen(prev => !prev)}
+                />
+                <Text weight="semibold">Vector Workbench</Text>
+              </HStack>
+              <PanelToggleButton
+                side="end"
+                isOpen={studioInspOpen}
+                label="Toggle inspector panel"
+                onToggle={() => setStudioInspOpen(prev => !prev)}
+              />
+            </HStack>
+          }
+          startRail={{
+            title: 'Layers',
+            width: 164,
+            isOpen: studioRailOpen,
+            onOpenChange: setStudioRailOpen,
+            content: (
+              <Stack gap={1}>
+                <Badge variant="info" label="Artboard 01" />
+                <Text type="supporting" color="secondary">
+                  min-height: 0 rail scroll
+                </Text>
+              </Stack>
+            ),
+          }}
+          endInspector={{
+            title: 'Inspector',
+            width: 176,
+            isOpen: studioInspOpen,
+            onOpenChange: setStudioInspOpen,
+            content: (
+              <Stack gap={1}>
+                <Text type="supporting" color="secondary">
+                  Morphs to Drawer on mobile
+                </Text>
+              </Stack>
+            ),
+          }}
+          statusBar={
+            <HStack hAlign="between" vAlign="center" width="100%">
+              <Text type="supporting" color="secondary">
+                100% zoom · Snap on
+              </Text>
+              <Badge variant="success" label="0px outer scroll" />
+            </HStack>
+          }
+        >
+          <Stack gap={1}>
+            <Text weight="semibold">Center Canvas Stage</Text>
+            <Text type="supporting" color="secondary">
+              Replaces fragile calc(100dvh - 56px) math with an unbroken flex chain.
+            </Text>
+          </Stack>
+        </StudioShell>
+      ),
+    },
     {
       id: 'workspace-layout',
       name: 'WorkspaceLayout',
@@ -631,7 +716,7 @@ export function useCatalogWorkspacesAndHooks(): SpecimenDefinition[] {
               size="sm"
               label="Download sample .json"
               onClick={() => {
-                downloadJson('mehan-sample.json', {provider: 'mehan', version: '1.0.0'});
+                downloadJson('mehan-sample.json', {provider: 'mehan', version: '1.1.0'});
                 showToast({type: 'info', body: 'Downloaded mehan-sample.json'});
               }}
             />

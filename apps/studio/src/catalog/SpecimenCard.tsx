@@ -142,6 +142,7 @@ export const FORM_CONTROL_SUBGROUPS: ReadonlyArray<FormControlSubgroup> = [
       'typeahead',
       'tokenizer',
       'power-search',
+      'choice-tiles',
       'switch',
       'checkbox-input',
       'checkbox-list',
@@ -199,6 +200,7 @@ export const CANONICAL_CATEGORY_SPECIMEN_IDS: Record<
 > = {
   Layout: [
     'app-shell',
+    'studio-shell',
     'workspace-layout',
     'canvas-stage',
     'layout',
@@ -263,9 +265,11 @@ export const CANONICAL_CATEGORY_SPECIMEN_IDS: Record<
     'avatar-group',
     'thumbnail',
     'icon',
+    'icon-tile',
     'timestamp',
     'timer',
     'empty-state',
+    'empty-scene',
   ],
   'Table & List': [
     'table',
@@ -300,6 +304,7 @@ export const CANONICAL_CATEGORY_SPECIMEN_IDS: Record<
   Overlay: [
     'dialog',
     'alert-dialog',
+    'modal-vignette',
     'drawer',
     'bottom-sheet',
     'popover',

@@ -51,6 +51,8 @@ export interface WorkspaceStartPaneConfig {
   mobileMode?: 'stack' | 'collapsible' | 'drawer';
   /** Accessible label for the collapse/expand toggle trigger. */
   toggleLabel?: string;
+  /** Automatically close the `<768px` mobile `Drawer` when an interactive item carrying `data-mehan-drawer-close` is activated. @default true */
+  closeMobileDrawerOnSelect?: boolean;
 }
 
 export interface WorkspaceEndPaneConfig {
@@ -302,7 +304,7 @@ export function WorkspaceLayout({
               <div className="mehan-ws-toolbar">
                 {showStartToggleInBar && (
                   <IconButton
-                    variant="secondary"
+                    variant="ghost"
                     size="sm"
                     label={toggleButtonLabel}
                     icon={
@@ -381,7 +383,23 @@ export function WorkspaceLayout({
             onOpenChange={setMobileStartDrawerOpen}
             hasDivider
           />
-          <Section padding={3}>{startPane.content}</Section>
+          <Section padding={3}>
+            <div
+              onClick={e => {
+                if (startPane.closeMobileDrawerOnSelect === false) return;
+                const target = e.target as HTMLElement | null;
+                if (
+                  target?.closest(
+                    '[data-mehan-drawer-close], [data-close-drawer="true"]',
+                  )
+                ) {
+                  setMobileStartDrawerOpen(false);
+                }
+              }}
+            >
+              {startPane.content}
+            </div>
+          </Section>
         </Drawer>
       )}
 

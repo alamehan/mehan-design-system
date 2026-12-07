@@ -19,7 +19,7 @@ import {
   Tooltip,
   useToast,
 } from '@astryxdesign/core';
-import {ColorPicker, ColorSwatch, PrecisionSlider} from '@mehan/astryx';
+import {ColorPicker, ColorSwatch, PrecisionSlider, useMehanViewport} from '@mehan/astryx';
 import {
   MEHAN_ACCENT_PRESETS,
   MEHAN_ATMOSPHERE_IDS,
@@ -172,6 +172,7 @@ export function DockedThemeEditor({
   setPresets,
 }: DockedThemeEditorProps) {
   const isId = lang === 'id';
+  const {isMobile} = useMehanViewport();
   const showToast = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -1490,47 +1491,93 @@ export function DockedThemeEditor({
               trigger={isId ? '5. Karakter Gerak & Durasi' : '5. Motion & Tempo'}
             >
               <Stack gap={2}>
-                <div className="mh-seg-scroll">
-                  <SegmentedControl
+                {isMobile ? (
+                  <Selector
                     label="Motion character"
                     size="sm"
+                    placement="below"
                     value={seed.motion}
                     onChange={v =>
                       updateSeed(
-                        {motion: v as MehanMotion},
+                        {motion: (v ?? 'expressive') as MehanMotion},
                         [],
                         ['--duration-', '--ease-'],
                       )
                     }
-                  >
-                    <SegmentedControlItem value="expressive" label="Expressive" />
-                    <SegmentedControlItem value="standard" label="Standard" />
-                    <SegmentedControlItem value="crisp" label="Crisp" />
-                    <SegmentedControlItem value="calm" label="Calm" />
-                  </SegmentedControl>
-                </div>
+                    options={[
+                      {value: 'expressive', label: 'Expressive'},
+                      {value: 'standard', label: 'Standard'},
+                      {value: 'crisp', label: 'Crisp'},
+                      {value: 'calm', label: 'Calm'},
+                    ]}
+                  />
+                ) : (
+                  <div className="mh-seg-scroll">
+                    <SegmentedControl
+                      label="Motion character"
+                      size="sm"
+                      value={seed.motion}
+                      onChange={v =>
+                        updateSeed(
+                          {motion: v as MehanMotion},
+                          [],
+                          ['--duration-', '--ease-'],
+                        )
+                      }
+                    >
+                      <SegmentedControlItem value="expressive" label="Expressive" />
+                      <SegmentedControlItem value="standard" label="Standard" />
+                      <SegmentedControlItem value="crisp" label="Crisp" />
+                      <SegmentedControlItem value="calm" label="Calm" />
+                    </SegmentedControl>
+                  </div>
+                )}
 
-                <div className="mh-seg-scroll">
-                  <SegmentedControl
+                {isMobile ? (
+                  <Selector
                     label="Duration speed multiplier"
                     size="sm"
+                    placement="below"
                     value={String(seed.durationStep)}
                     onChange={v =>
                       updateSeed(
-                        {durationStep: Number(v)},
+                        {durationStep: Number(v ?? '1')},
                         [],
                         ['--duration-'],
                       )
                     }
-                  >
-                    <SegmentedControlItem value="0.5" label="0.5×" />
-                    <SegmentedControlItem value="0.75" label="0.75×" />
-                    <SegmentedControlItem value="1" label="1×" />
-                    <SegmentedControlItem value="1.25" label="1.25×" />
-                    <SegmentedControlItem value="1.5" label="1.5×" />
-                    <SegmentedControlItem value="2" label="2×" />
-                  </SegmentedControl>
-                </div>
+                    options={[
+                      {value: '0.5', label: '0.5×'},
+                      {value: '0.75', label: '0.75×'},
+                      {value: '1', label: '1×'},
+                      {value: '1.25', label: '1.25×'},
+                      {value: '1.5', label: '1.5×'},
+                      {value: '2', label: '2×'},
+                    ]}
+                  />
+                ) : (
+                  <div className="mh-seg-scroll">
+                    <SegmentedControl
+                      label="Duration speed multiplier"
+                      size="sm"
+                      value={String(seed.durationStep)}
+                      onChange={v =>
+                        updateSeed(
+                          {durationStep: Number(v)},
+                          [],
+                          ['--duration-'],
+                        )
+                      }
+                    >
+                      <SegmentedControlItem value="0.5" label="0.5×" />
+                      <SegmentedControlItem value="0.75" label="0.75×" />
+                      <SegmentedControlItem value="1" label="1×" />
+                      <SegmentedControlItem value="1.25" label="1.25×" />
+                      <SegmentedControlItem value="1.5" label="1.5×" />
+                      <SegmentedControlItem value="2" label="2×" />
+                    </SegmentedControl>
+                  </div>
+                )}
               </Stack>
             </Collapsible>
           </Stack>

@@ -23,9 +23,13 @@ export const GITHUB_REPO_URL =
   rawRepoField.trim().length > 0
     ? rawRepoField.trim().replace(/^git\+/, '').replace(/\.git$/, '').replace(/\/$/, '')
     : 'https://github.com/alamehan/mehan-design-system';
+export const STUDIO_VERSION = rootPkg.version ?? '1.1.0';
+export const STUDIO_MINOR_VERSION = STUDIO_VERSION.split('.').slice(0, 2).join('.');
 export const STUDIO_RUNTIME_PREFIX =
   /^@([a-z0-9-]+)\//i.exec(astryxPkg.name ?? '')?.[1]?.toLowerCase() ?? 'mehan';
-export const GITHUB_ASTRYX_TGZ = `${GITHUB_REPO_URL}/raw/main/release/${STUDIO_RUNTIME_PREFIX}-astryx-${astryxPkg.version ?? '1.0.0'}.tgz`;
+export const ASTRYX_TGZ_FILENAME = `${STUDIO_RUNTIME_PREFIX}-astryx-${astryxPkg.version ?? STUDIO_VERSION}.tgz`;
+export const LOCAL_ASTRYX_TGZ_REL = `release/${ASTRYX_TGZ_FILENAME}`;
+export const GITHUB_ASTRYX_TGZ = `${GITHUB_REPO_URL}/raw/main/${LOCAL_ASTRYX_TGZ_REL}`;
 export const STUDIO_CDN_BASE_URL =
   typeof rootPkg.homepage === 'string' && rootPkg.homepage.trim().length > 0
     ? `${rootPkg.homepage.trim().replace(/\/+$/, '')}/cdn`
@@ -499,7 +503,7 @@ export function buildReactInstallSnippet(
     sourceMode === 'github'
       ? `"${GITHUB_ASTRYX_TGZ}"`
       : sourceMode === 'local'
-        ? '"../mehan-design-system/release/mehan-astryx-1.0.0.tgz"'
+        ? `"../mehan-design-system/${LOCAL_ASTRYX_TGZ_REL}"`
         : '@mehan/astryx';
   const twFlag = cssMode === 'tailwind' ? ' --tailwind' : '';
   const srcFlag =
@@ -658,7 +662,7 @@ export function buildAgentSetupPrompt(
     sourceMode === 'github'
       ? `"${GITHUB_ASTRYX_TGZ}"`
       : sourceMode === 'local'
-        ? `"../mehan-design-system/release/mehan-astryx-1.0.0.tgz"`
+        ? `"../mehan-design-system/${LOCAL_ASTRYX_TGZ_REL}"`
         : `@mehan/astryx`;
   const srcFlag =
     sourceMode === 'github'

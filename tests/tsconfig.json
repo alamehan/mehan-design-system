@@ -7,6 +7,7 @@
       "@mehan/dna": ["./packages/dna/src/index.ts"],
       "@mehan/astryx": ["./packages/astryx/src/index.ts"],
       "@mehan/astryx/dna": ["./packages/astryx/src/dna.ts"],
+      "@mehan/astryx/eslint": ["./packages/astryx/src/eslint.ts"],
       "@mehan/portable": ["./packages/portable/src/index.ts"]
     }
   },

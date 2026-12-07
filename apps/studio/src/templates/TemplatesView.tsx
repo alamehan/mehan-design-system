@@ -57,6 +57,7 @@ import {
 import {
   CanvasStage,
   CanvasZoomBar,
+  ChoiceTiles,
   ColorSwatch,
   ColumnSettingsMenu,
   CopyButton,
@@ -67,6 +68,7 @@ import {
   TimelineScrubber,
   WorkspaceLayout,
   useAutoDraft,
+  useMehanViewport,
 } from '@mehan/astryx';
 import {
   CreditCard,
@@ -1247,6 +1249,7 @@ export function TemplatesView({lang, copy}: TemplatesViewProps) {
   const dashColPlugin = useTableColumnSettings<(typeof deploymentRows)[number]>(
     dashColState.columnSettingsConfig,
   );
+  const {isMobile} = useMehanViewport();
 
   const topologyJsxSnippet = useMemo(() => {
     if (topologyMode === 'form-result') {
@@ -1279,32 +1282,52 @@ export function TemplatesView({lang, copy}: TemplatesViewProps) {
           <Text color="secondary">{copy.templates.subtitle}</Text>
         </Stack>
 
-        <div className="mh-seg-scroll">
-          <SegmentedControl
-            label="Template archetype"
-            size="sm"
-            value={templateTab}
-            onChange={setTemplateTab}
-          >
-            <SegmentedControlItem
-              value="showcase"
-              label={copy.templates.tabShowcase}
+        {isMobile ? (
+          <div style={{width: '100%'}}>
+            <ChoiceTiles
+              label="Template archetype"
+              isLabelHidden
+              columns={2}
+              density="compact"
+              value={templateTab}
+              onChange={setTemplateTab}
+              options={[
+                {value: 'showcase', label: copy.templates.tabShowcase},
+                {value: 'topologies', label: copy.templates.tabTopologies},
+                {value: 'dashboard', label: copy.templates.tabDashboard},
+                {value: 'settings', label: copy.templates.tabSettings},
+                {value: 'canvas', label: copy.templates.tabCanvas},
+              ]}
             />
-            <SegmentedControlItem
-              value="topologies"
-              label={copy.templates.tabTopologies}
-            />
-            <SegmentedControlItem
-              value="dashboard"
-              label={copy.templates.tabDashboard}
-            />
-            <SegmentedControlItem
-              value="settings"
-              label={copy.templates.tabSettings}
-            />
-            <SegmentedControlItem value="canvas" label={copy.templates.tabCanvas} />
-          </SegmentedControl>
-        </div>
+          </div>
+        ) : (
+          <div className="mh-seg-scroll">
+            <SegmentedControl
+              label="Template archetype"
+              size="sm"
+              value={templateTab}
+              onChange={setTemplateTab}
+            >
+              <SegmentedControlItem
+                value="showcase"
+                label={copy.templates.tabShowcase}
+              />
+              <SegmentedControlItem
+                value="topologies"
+                label={copy.templates.tabTopologies}
+              />
+              <SegmentedControlItem
+                value="dashboard"
+                label={copy.templates.tabDashboard}
+              />
+              <SegmentedControlItem
+                value="settings"
+                label={copy.templates.tabSettings}
+              />
+              <SegmentedControlItem value="canvas" label={copy.templates.tabCanvas} />
+            </SegmentedControl>
+          </div>
+        )}
       </Stack>
 
       {templateTab === 'showcase' && <OfficialThemeShowcase />}
@@ -1336,14 +1359,16 @@ export function TemplatesView({lang, copy}: TemplatesViewProps) {
                 />
               </HStack>
 
-              <div className="mh-seg-scroll">
-                <SegmentedControl
+              {isMobile ? (
+                <Selector
                   label="Workspace topology mode"
+                  isLabelHidden
                   size="sm"
+                  placement="below"
                   value={topologyMode}
                   onChange={v =>
                     setTopologyMode(
-                      v as
+                      (v ?? 'explorer') as
                         | 'form-result'
                         | 'workbench'
                         | 'explorer'
@@ -1351,14 +1376,39 @@ export function TemplatesView({lang, copy}: TemplatesViewProps) {
                         | 'studio',
                     )
                   }
-                >
-                  <SegmentedControlItem value="explorer" label="3-Pane Explorer" />
-                  <SegmentedControlItem value="form-result" label="Form + Result" />
-                  <SegmentedControlItem value="workbench" label="2-Pane Workbench" />
-                  <SegmentedControlItem value="collection" label="Collection + Inspector" />
-                  <SegmentedControlItem value="studio" label="Canvas Studio" />
-                </SegmentedControl>
-              </div>
+                  options={[
+                    {value: 'explorer', label: '3-Pane Explorer'},
+                    {value: 'form-result', label: 'Form + Result'},
+                    {value: 'workbench', label: '2-Pane Workbench'},
+                    {value: 'collection', label: 'Collection + Inspector'},
+                    {value: 'studio', label: 'Canvas Studio'},
+                  ]}
+                />
+              ) : (
+                <div className="mh-seg-scroll">
+                  <SegmentedControl
+                    label="Workspace topology mode"
+                    size="sm"
+                    value={topologyMode}
+                    onChange={v =>
+                      setTopologyMode(
+                        v as
+                          | 'form-result'
+                          | 'workbench'
+                          | 'explorer'
+                          | 'collection'
+                          | 'studio',
+                      )
+                    }
+                  >
+                    <SegmentedControlItem value="explorer" label="3-Pane Explorer" />
+                    <SegmentedControlItem value="form-result" label="Form + Result" />
+                    <SegmentedControlItem value="workbench" label="2-Pane Workbench" />
+                    <SegmentedControlItem value="collection" label="Collection + Inspector" />
+                    <SegmentedControlItem value="studio" label="Canvas Studio" />
+                  </SegmentedControl>
+                </div>
+              )}
 
               <WorkspaceLayout
                 enableShortcuts={false}

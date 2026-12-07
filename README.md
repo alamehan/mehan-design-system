@@ -59,20 +59,21 @@ Teams building modern digital products often get stuck between two painful choic
 Install Meta Astryx from `npm` alongside the pre-packed Mehan release tarball from this repository:
 
 ```bash
-pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx-1.0.0.tgz"
+pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx-1.1.0.tgz"
 pnpm add -D @astryxdesign/cli@~0.7.17 && pnpm exec astryx init --features agents
 ```
 
-Or scaffold `src/mehan.css` and `src/MehanProvider.tsx` automatically from any Studio JSON export:
+Or scaffold `src/mehan.css`, `src/MehanProvider.tsx`, and `.agents/rules/mehan-design-system.md` automatically from any Studio JSON export (then verify compliance anytime with `node ./bin/mehan.mjs doctor`):
 
 ```bash
 node ./bin/mehan.mjs init ./my-app --from mehan-porcelain-theme.json --github
+node ./bin/mehan.mjs doctor ./my-app
 ```
 
 ### 2. AI Chat Prototypes, Vanilla HTML, Vue, Svelte, or Figma (Zero Build Step)
-Grab prebuilt standalone files directly from [`release/`](./release) (or export customized versions with your active theme from Studio):
-- **Single-Prompt AI Prototype Kit (Real Engine):** [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md) + [`mehan-astryx-cdn.html`](./release/mehan-astryx-cdn.html) — generates single-file `.html` apps powered by authentic `@astryxdesign/core` + `@mehan/astryx` components via the hosted `/cdn/` runtime (pass `--offline` to `bin/mehan.mjs ai-kit` for air-gapped `.mh-*` CSS prototypes)
-- **Framework-Free CSS & JS:** [`mehan-portable.css`](./release/mehan-portable.css) + [`mehan-portable.js`](./release/mehan-portable.js)
+Grab prebuilt standalone files directly from [`release/`](./release) (or scaffold `./mehan/` with `node ./bin/mehan.mjs init ./my-site --portable`):
+- **Single-Prompt AI Prototype Kits:** [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md) + [`mehan-astryx-cdn.html`](./release/mehan-astryx-cdn.html) for Real-Engine `<script type="text/tsx">` apps, or [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) (`--offline`) for zero-network single-file HTML/CSS apps
+- **Framework-Free CSS, Offline Fonts & JS:** [`mehan-fonts.css`](./release/mehan-fonts.css) + [`mehan-portable.css`](./release/mehan-portable.css) + [`mehan-portable.js`](./release/mehan-portable.js)
 - **Figma W3C Design Tokens:** [`mehan-tokens.w3c.json`](./release/mehan-tokens.w3c.json)
 
 </details>
@@ -116,9 +117,9 @@ flowchart LR
 | [`packages/astryx`](./packages/astryx) | `@mehan/astryx` — Official Meta Astryx theme provider (`createMehanTheme`), prebuilt themes, workspace & creative extensions, runtime hooks, offline WOFF2 fonts, and AI agent docs. |
 | [`packages/portable`](./packages/portable) | `@mehan/portable` — Framework-free `.mh-*` CSS generator, progressive JS runtime, AI Prototype Kit generator, and single-HTML starter builder. |
 | [`apps/studio`](./apps/studio) | `@mehan/studio` — Interactive bilingual (`EN`/`ID`) Studio organized into `components/`, `views/`, `catalog/`, `templates/`, and `theme-editor/`. |
-| [`bin/mehan.mjs`](./bin/mehan.mjs) | Cross-platform project scaffolding & token CLI (`init`, `tokens`, `ai-kit`, `set-scope`). |
+| [`bin/mehan.mjs`](./bin/mehan.mjs) | Cross-platform project scaffolding, compliance doctor & token CLI (`init`, `doctor`, `tokens`, `ai-kit`, `set-scope`). |
 | [`scripts/`](./scripts) | [`pack-release.mjs`](./scripts/pack-release.mjs) release bundler plus one-click Windows (`.cmd`) and macOS/Linux (`.command`) launchers. |
-| [`release/`](./release) | Pre-packed tarballs (`mehan-dna-1.0.0.tgz`, `mehan-astryx-1.0.0.tgz`, `mehan-portable-1.0.0.tgz`), Portable CSS/JS, AI Kit, CDN HTML, and W3C tokens. |
+| [`release/`](./release) | Pre-packed tarballs (`mehan-dna-1.1.0.tgz`, `mehan-astryx-1.1.0.tgz`, `mehan-portable-1.1.0.tgz`), Portable CSS/Fonts/JS, AI Kits, CDN HTML, and W3C tokens. |
 | [`docs/`](./docs) | **[`DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** — Complete blueprint for building sibling domain design systems. |
 | [`tests/`](./tests) | [`tests/unit/`](./tests/unit) (Vitest contrast, CLI & repo-hygiene proofs) and [`tests/e2e/`](./tests/e2e) (Playwright visual & `axe` WCAG 2.2 AA suites). |
 

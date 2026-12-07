@@ -73,6 +73,42 @@ export interface CategoricalFamilyStops {
   textDark: string;
 }
 
+export interface MehanSceneTokens {
+  shadow: string;
+  cardBg: string;
+  cardSub: string;
+  cardEdge: string;
+  glassFill: string;
+  glassEdge: string;
+  accent: string;
+  accentSoft: string;
+  accentLip: string;
+  ink: string;
+}
+
+export interface MehanModeMaterials {
+  raisedGradient: string;
+  knobGradient: string;
+  cardHairline: string;
+  shadowTray: string;
+  focusRing: string;
+  selectedRing: string;
+  shadowWell: string;
+  shadowSocket: string;
+  shadowRaised: string;
+  shadowRaisedHover: string;
+  shadowPressed: string;
+  shadowCard: string;
+  shadowFloat: string;
+  shadowModal: string;
+  shadowKnob: string;
+  shadowPrimary: string;
+  shadowPrimaryHover: string;
+  shadowPrimaryPressed: string;
+  shadowDanger: string;
+  shadowDangerPressed: string;
+}
+
 export interface ResolvedMehanDna {
   name: string;
   atmosphere: MehanAtmosphere;
@@ -155,44 +191,12 @@ export interface ResolvedMehanDna {
     CategoricalFamilyStops
   >;
   materials: {
-    light: {
-      raisedGradient: string;
-      knobGradient: string;
-      cardHairline: string;
-      shadowWell: string;
-      shadowSocket: string;
-      shadowRaised: string;
-      shadowRaisedHover: string;
-      shadowPressed: string;
-      shadowCard: string;
-      shadowFloat: string;
-      shadowModal: string;
-      shadowKnob: string;
-      shadowPrimary: string;
-      shadowPrimaryHover: string;
-      shadowPrimaryPressed: string;
-      shadowDanger: string;
-      shadowDangerPressed: string;
-    };
-    dark: {
-      raisedGradient: string;
-      knobGradient: string;
-      cardHairline: string;
-      shadowWell: string;
-      shadowSocket: string;
-      shadowRaised: string;
-      shadowRaisedHover: string;
-      shadowPressed: string;
-      shadowCard: string;
-      shadowFloat: string;
-      shadowModal: string;
-      shadowKnob: string;
-      shadowPrimary: string;
-      shadowPrimaryHover: string;
-      shadowPrimaryPressed: string;
-      shadowDanger: string;
-      shadowDangerPressed: string;
-    };
+    light: MehanModeMaterials;
+    dark: MehanModeMaterials;
+  };
+  sceneTokens: {
+    light: MehanSceneTokens;
+    dark: MehanSceneTokens;
   };
 }
 
@@ -358,7 +362,7 @@ export function resolveMehanDna(options: MehanThemeOptions): ResolvedMehanDna {
     sizing: {
       controlSm: px(Math.max(24, sizeBase - 4)),
       controlMd: px(sizeBase),
-      controlLg: px(sizeBase + (options.sizeBase !== undefined ? 4 : 8)),
+      controlLg: px(sizeBase + 8),
       cardPadding: px(spacingBase * (density === 'compact' ? 3 : 4)),
       fieldGap: px(density === 'compact' ? 4 : 6),
     },
@@ -405,6 +409,9 @@ export function resolveMehanDna(options: MehanThemeOptions): ResolvedMehanDna {
         raisedGradient: `linear-gradient(180deg, ${L.raisedTop} 0%, ${L.raisedBottom} 100%)`,
         knobGradient: `radial-gradient(circle at 36% 28%, #ffffff 0%, #ffffff 38%, ${L.paper} 70%, ${mixHex(L.line, L.socket, 0.45)} 100%)`,
         cardHairline: withHexAlpha(L.ink, 0.06),
+        shadowTray: `inset 0 0 0 1px rgba(${sRgb}, 0.045)`,
+        focusRing: `0 0 0 2px ${L.paper}, 0 0 0 4px ${L.ink}`,
+        selectedRing: `0 0 0 2px ${L.surface}, 0 0 0 4px ${accent.accentLight}`,
         shadowWell: shadowWellL,
         shadowSocket: `inset 0 1px 2px rgba(${sRgb}, 0.22), inset 0 0 0 1px rgba(${sRgb}, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.90)`,
         shadowRaised: `inset 0 1px 0 #ffffff, ${secLipL}0 0 0 1px rgba(${sRgb}, 0.05), 0 ${px(1 * depth)} ${px(1 * depth)} rgba(${sRgb}, ${(0.04 * depth).toFixed(3)}), 0 ${px(2 * depth)} ${px(3 * depth)} rgba(${sRgb}, ${(0.05 * depth).toFixed(3)}), 0 ${px(6 * depth)} ${px(8 * depth)} -4px rgba(${sRgb}, ${(0.10 * depth).toFixed(3)})`,
@@ -424,6 +431,9 @@ export function resolveMehanDna(options: MehanThemeOptions): ResolvedMehanDna {
         raisedGradient: `linear-gradient(180deg, ${D.raisedTop} 0%, ${D.raisedBottom} 100%)`,
         knobGradient: `radial-gradient(circle at 36% 28%, #ffffff 0%, #f1f5f9 40%, #cbd5e1 72%, #94a3b8 100%)`,
         cardHairline: 'rgba(255, 255, 255, 0.065)',
+        shadowTray: 'inset 0 0 0 1px rgba(255, 255, 255, 0.045)',
+        focusRing: `0 0 0 2px ${D.paper}, 0 0 0 4px ${D.ink}`,
+        selectedRing: `0 0 0 2px ${D.surface}, 0 0 0 4px ${accent.accentDark}`,
         shadowWell: shadowWellD,
         shadowSocket: `inset 0 1px 2px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.14)`,
         shadowRaised: `inset 0 1px 0 rgba(255, 255, 255, 0.10), ${secLipD}0 0 0 1px rgba(255, 255, 255, 0.05), 0 ${px(1 * depth)} ${px(2 * depth)} rgba(0, 0, 0, ${(0.32 * depth).toFixed(3)}), 0 ${px(2 * depth)} ${px(4 * depth)} rgba(0, 0, 0, ${(0.28 * depth).toFixed(3)}), 0 ${px(5 * depth)} ${px(9 * depth)} -3px rgba(0, 0, 0, ${(0.40 * depth).toFixed(3)})`,
@@ -438,6 +448,32 @@ export function resolveMehanDna(options: MehanThemeOptions): ResolvedMehanDna {
         shadowPrimaryPressed: `inset 0 1px 0 rgba(255, 255, 255, 0.16), ${lipPressedInset}inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 ${px(1 * depth)} ${px(2 * depth)} rgba(0, 0, 0, 0.45)`,
         shadowDanger: `inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -2px 0 rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(248, 113, 113, 0.18), 0 1px 2px rgba(0, 0, 0, 0.35), 0 ${px(5 * depth)} ${px(10 * depth)} -4px rgba(0, 0, 0, 0.45)`,
         shadowDangerPressed: `inset 0 1px 3px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(248, 113, 113, 0.18)`,
+      },
+    },
+    sceneTokens: {
+      light: {
+        shadow: `rgba(${sRgb}, 0.08)`,
+        cardBg: L.surface,
+        cardSub: L.well,
+        cardEdge: L.line,
+        glassFill: 'rgba(255, 255, 255, 0.78)',
+        glassEdge: 'rgba(255, 255, 255, 0.94)',
+        accent: accent.accentLight,
+        accentSoft: accent.softSolidLight,
+        accentLip: accent.buttonLip,
+        ink: L.ink2,
+      },
+      dark: {
+        shadow: 'rgba(0, 0, 0, 0.38)',
+        cardBg: D.surface,
+        cardSub: D.well,
+        cardEdge: D.line,
+        glassFill: withHexAlpha(D.float, 0.78),
+        glassEdge: 'rgba(255, 255, 255, 0.14)',
+        accent: accent.accentDark,
+        accentSoft: accent.softSolidDark,
+        accentLip: accent.shade700,
+        ink: D.ink2,
       },
     },
   };

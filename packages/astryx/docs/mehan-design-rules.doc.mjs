@@ -70,6 +70,8 @@ export default {
             'Preserve Select/Listbox vs. Menu semantics: use `Selector` (`placement="below"`) for form value selection, `SegmentedControl` for 2-5 immediate mode switches, `TabList` for peer views, and `DropdownMenu` strictly for action commands.',
             'Enforce Card Boundary Containment: flex and grid children inside cards, headers, and toolbars must keep `min-width: 0; max-width: 100%; box-sizing: border-box` with wrapping action clusters so controls never bleed past card borders.',
             'Style Adaptation discipline: when adapting Mehan to a new brand atmosphere, replace the style layer systematically (tokens, typography, radius scale, lip/well physics) while keeping the experience core (WAI-ARIA semantics, focus-vs-selection separation, coarse-pointer 44px hit targets, and WCAG 2.2 AA contrast) untouched.',
+            'Product Identity Lock: never embed the Mehan Studio 12-theme switcher or an "M" letter monogram inside consumer applications. Use a custom 2.5D product emblem (`IconTile` with `size="sm"` calm at rest in topbars) and an icon-only Moon/Sun theme toggle.',
+            '7-Role Custom Component Derivation Recipe: when Step 4 genuinely requires a domain-specific widget, compose its surfaces exclusively from Mehan tokens (`--mehan-socket`, `--mehan-well`, `--mehan-paper`, `--mehan-tray`, `--color-background-card`, `--mehan-raised-grad`, `--mehan-float`), zero `1px solid` borders on default `recessed` controls, `--focus-outline-color` on `:focus-visible`, and `>= 44px` hit areas under `@media (pointer: coarse)`.',
           ],
         },
       ],

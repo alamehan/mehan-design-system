@@ -1,6 +1,5 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
-  AlertDialog,
   Badge,
   Button,
   Card,
@@ -22,6 +21,7 @@ import {
 } from '@astryxdesign/core';
 import {Theme} from '@astryxdesign/core/theme';
 import {
+  ConfirmDialog,
   ShortcutSheet,
   useHistoryStore,
   useMehanShortcuts,
@@ -64,6 +64,7 @@ import {OverviewManifesto} from './views/OverviewManifesto';
 import {StudioInfoDialog, type StudioInfoTab} from './components/StudioInfoDialog';
 import {
   STUDIO_CDN_BASE_URL,
+  STUDIO_MINOR_VERSION,
   STUDIO_RUNTIME_PREFIX,
   buildAgentSetupPrompt,
   buildReactInstallSnippet,
@@ -460,7 +461,7 @@ function StudioInner({
             <MehanLogoMark size={32} />
             <span className="studio-wordmark">Mehan Design System</span>
             <span className="studio-version-badge">
-              <Badge variant="neutral" label="v1.0" />
+              <Badge variant="neutral" label={`v${STUDIO_MINOR_VERSION}`} />
             </span>
           </div>
 
@@ -923,7 +924,7 @@ function StudioInner({
                   </Stack>
                 </section>
 
-                {/* Beat 2: 2.5D SceneForge Kinetic Diorama + Clean Distillation Spine */}
+                {/* Beat 2: 2.5D Kinetic Transformation Diorama + Clean Distillation Spine */}
                 <OverviewManifesto
                   lang={lang}
                   dna={dna}
@@ -1207,7 +1208,7 @@ function StudioInner({
         />
       </div>
 
-      {/* Tools-Factory-Style Info & Creator Modal */}
+      {/* Studio Info, Architecture & Creator Modal */}
       <StudioInfoDialog
         isOpen={infoOpen}
         onOpenChange={setInfoOpen}
@@ -1218,10 +1219,11 @@ function StudioInner({
         uxChapterCount={UX_CHAPTER_COUNT}
       />
 
-      {/* Named Destructive AlertDialog Demo */}
-      <AlertDialog
+      {/* Named Destructive Consequence ConfirmDialog Demo */}
+      <ConfirmDialog
         isOpen={confirmOpen}
         onOpenChange={setConfirmOpen}
+        kind="delete"
         title={
           isId
             ? 'Hapus kunci API "prod-gateway"?'

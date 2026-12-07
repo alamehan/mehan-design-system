@@ -1,12 +1,16 @@
 import React, {useState} from 'react';
-import {HStack, Stack, useToast} from '@astryxdesign/core';
+import {HStack, Stack, TextInput, useToast} from '@astryxdesign/core';
 import {
+  ChoiceTiles,
   DigitEntry,
   ErrorSummary,
   ImageWell,
   InlineConfirm,
   InlineMessage,
+  MaterialGem,
+  MehanEmptyState,
   Rating,
+  VisualTile,
 } from '@mehan/astryx';
 import type {SpecimenDefinition} from './SpecimenCard';
 
@@ -22,6 +26,8 @@ export function useCatalogMehanFormsFeedback(): SpecimenDefinition[] {
   const [score, setScore] = useState(4.5);
   const [artwork, setArtwork] = useState<string | null>(DEMO_ART_SVG);
   const [emailVal, setEmailVal] = useState('raihan@');
+  const [choiceLayout, setChoiceLayout] = useState('split');
+  const [choiceFinish, setChoiceFinish] = useState('porcelain');
 
   return [
     {
@@ -68,28 +74,120 @@ export function useCatalogMehanFormsFeedback(): SpecimenDefinition[] {
               },
             ]}
           />
-          <label
-            htmlFor="spec-work-email"
-            style={{display: 'flex', flexDirection: 'column', gap: 4}}>
-            <span style={{fontSize: 12, fontWeight: 600}}>Work email</span>
-            <input
-              id="spec-work-email"
-              type="email"
-              value={emailVal}
-              onChange={e => setEmailVal(e.target.value)}
-              style={{
-                height: 34,
-                padding: '0 10px',
-                borderRadius: 8,
-                border: '1.5px solid var(--color-error)',
-                background: 'var(--mehan-well)',
-                color: 'var(--color-text-primary)',
-                fontFamily: 'inherit',
-                fontSize: 13,
-              }}
-            />
-          </label>
+          <TextInput
+            id="spec-work-email"
+            label="Work email"
+            size="sm"
+            value={emailVal}
+            onChange={setEmailVal}
+            status={{
+              type: 'error',
+              message: 'Enter a valid email address, like name@company.com.',
+            }}
+          />
         </Stack>
+      ),
+    },
+    {
+      id: 'choice-tiles',
+      name: 'ChoiceTiles, VisualTile & MaterialGem',
+      category: 'Form Controls',
+      pkg: 'mehan',
+      span: 'wide',
+      summaryEn:
+        'Calm monochrome-to-primary WAI-ARIA radiogroup tiles where unselected options stay quiet neutral and only the chosen option lights up in brand accent.',
+      summaryId:
+        'Kartu pilihan visual WAI-ARIA radiogroup yang tenang saat belum dipilih dan baru menyala dengan aksen merek saat aktif terpilih.',
+      code: `<ChoiceTiles\n  label="Workspace layout"\n  value={layout}\n  onChange={setLayout}\n  columns={3}\n  options={[{value: 'split', label: 'Split view', visual: <VisualTile preset="split" />}]}\n/>`,
+      render: () => (
+        <Stack gap={2} style={{width: '100%'}}>
+          <ChoiceTiles
+            label="Workspace layout"
+            value={choiceLayout}
+            onChange={setChoiceLayout}
+            columns={3}
+            density="compact"
+            options={[
+              {
+                value: 'split',
+                label: 'Split workbench',
+                description: 'Rail + stage',
+                visual: <VisualTile preset="split" />,
+              },
+              {
+                value: 'canvas',
+                label: 'Canvas stage',
+                description: 'Live viewport',
+                visual: <VisualTile preset="canvas" />,
+              },
+              {
+                value: 'grid',
+                label: 'Card matrix',
+                description: 'Gallery grid',
+                visual: <VisualTile preset="grid" />,
+              },
+            ]}
+          />
+          <ChoiceTiles
+            label="Surface finish"
+            value={choiceFinish}
+            onChange={setChoiceFinish}
+            columns={3}
+            density="compact"
+            options={[
+              {
+                value: 'porcelain',
+                label: 'Porcelain gloss',
+                visual: <MaterialGem color="#2563eb" finish="gloss" size="sm" />,
+              },
+              {
+                value: 'stone',
+                label: 'Sandstone matte',
+                visual: <MaterialGem color="#0d9488" finish="matte" size="sm" />,
+              },
+              {
+                value: 'obsidian',
+                label: 'Titanium metallic',
+                visual: <MaterialGem color="#475569" finish="metallic" size="sm" />,
+              },
+            ]}
+          />
+        </Stack>
+      ),
+    },
+    {
+      id: 'empty-scene',
+      name: 'EmptyScene & MehanEmptyState',
+      category: 'Content',
+      pkg: 'mehan',
+      span: 'wide',
+      summaryEn:
+        'Two-tier floating 2.5D empty state (hero scene vs. compact rail tray) with zero dashed box outlines and a strict <= 2-control SplitButton action bar.',
+      summaryId:
+        'Tampilan kosong 2.5D melayang dua tingkat (panggung utama & bilah ringkas) tanpa garis putus-putus dan maksimal 2 tombol aksi teratas.',
+      code: `<MehanEmptyState\n  scene="workbench"\n  title="No active workflows yet"\n  description="Create a workflow or load a sample dataset."\n  primaryAction={{label: 'Create workflow', onAction: create}}\n  secondaryAction={{label: 'Load sample', onAction: loadDefault, items: [{id: 'q4', label: 'Load Q4 sample'}]}}\n/>`,
+      render: () => (
+        <MehanEmptyState
+          scene="workbench"
+          title="No active workflows yet"
+          description="Create your first workflow or load a starter sample to inspect live telemetry."
+          primaryAction={{
+            label: 'Create workflow',
+            onAction: () =>
+              showToast({type: 'info', body: 'Created starter workflow.'}),
+          }}
+          secondaryAction={{
+            label: 'Load sample',
+            onAction: () =>
+              showToast({type: 'info', body: 'Loaded default sample.'}),
+            onSelectItem: id =>
+              showToast({type: 'info', body: `Loaded sample: ${id}`}),
+            items: [
+              {id: 'edge-telemetry', label: 'Load edge telemetry sample'},
+              {id: 'release-pipeline', label: 'Load release pipeline sample'},
+            ],
+          }}
+        />
       ),
     },
     {

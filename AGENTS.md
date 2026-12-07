@@ -1,17 +1,36 @@
 # AGENTS.md — Universal Multi-Agent Entrypoint for Mehan Design System
 
-> **Applies to:** Claude Code ([`CLAUDE.md`](./CLAUDE.md)), Antigravity / Gemini, OpenAI Codex, Cursor, Windsurf, and any AI coding agent or maintainer working inside **`mehan-design-system`**.
-
-## 1. Session Read Order
-
-1. **[`README.md`](./README.md)** *(and **[`README.id.md`](./README.id.md)**)* — Architectural thesis (*Meta Astryx's engine × Mehan's tactile soul*), workspace map, and 60-second onboarding paths.
-2. **[`CLAUDE.md`](./CLAUDE.md)** — Monorepo responsibilities, component UX discipline, command reference, 6-gate `pnpm verify` pipeline, and **§4 Future Evolution & Auto-Sync Matrix** (what updates automatically vs. minimal touchpoints when adding components, presets, or themes).
-3. **[`packages/astryx/src/createMehanTheme.ts`](./packages/astryx/src/createMehanTheme.ts)** — Official Meta Astryx theme provider mapping perceptual OKLCH DNA (`@mehan/dna`) onto Core component slots.
-4. **[`docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** — Complete step-by-step blueprint and kickoff prompt when cloning this architecture to create sibling `@alamehan` design systems (HRIS, Project Management, Enterprise SaaS).
+> **Applies to:** Claude Code ([`CLAUDE.md`](./CLAUDE.md)), Antigravity / Gemini, OpenAI Codex, Cursor, Windsurf, and any AI coding agent either **(Mode A)** building a downstream product with Mehan Design System or **(Mode B)** maintaining `mehan-design-system` itself.
 
 ---
 
-## 2. The 5 Binding Invariants
+## Mode A · Consumer Compliance Contract (Building Apps *With* Mehan Design System)
+
+Whenever a user points you to `mehan-design-system` (or installs `@mehan/astryx` / `@mehan/portable`), follow these **10 Non-Negotiable Product Laws** across React, Vanilla HTML, Vue, Svelte, and single-HTML prototypes:
+
+1. **Product Identity Lock:** Give the product its own domain name and a sculpted multi-element geometric emblem (`<IconTile motion="hover" size="sm">` or `.mh-icon-tile[data-motion="hover"]` — calm at rest in persistent topbars). **Never** render Mehan Studio's 12-theme picker, a theme-preset badge, or a single-letter `"M"` monogram; expose only an icon-only Moon/Sun Light/Dark toggle in the header.
+2. **Zero Raw Unstyled HTML Controls & Zero Ghost Classes:** Never ship raw unstyled `<button>`, `<input>`, `<select>`, or `<textarea>` elements, and never invent ghost `.mh-*` or `.mehan-*` classes. Use `@astryxdesign/core` + `@mehan/astryx` in React (with `@mehan/astryx/eslint` enabled) or verified `.mh-*` classes in `@mehan/portable` (every non-submit HTML button must declare `type="button"`).
+3. **Authentic Typography Parity:** Load [`packages/astryx/fonts.css`](./packages/astryx/fonts.css) in React or [`release/mehan-fonts.css`](./release/mehan-fonts.css) (or `node bin/mehan.mjs init --portable --embed-fonts`) in Portable HTML so `Bricolage Grotesque`, `Figtree`, and `Geist Mono` render offline with zero Google Fonts calls.
+4. **7-Role Tactile Surface Hierarchy & Custom Widget Derivation:** Build every custom domain widget (timeline, node graph, audio deck, Kanban card) strictly from Mehan's 7 surface roles (`socket < well < paper < tray < surface < raised < float`). Group inner panels inside borderless `tray` (`var(--mehan-tray)` / `.mh-tray`) rather than white card-inside-card, keep `:focus-visible` neutral ink (`Focus != Selection`), and guarantee `>= 44px` touch targets on coarse pointers.
+5. **Spatial Shell Ergonomics (Zero `calc(100dvh - ...)`):** Use `<StudioShell>` (`.mh-studio-shell`) for full-viewport creative/IDE studios (`100dvh` zero-outer-scroll flex chain with `minHeight: 0` panes and `PanelToggleButton` `Ctrl/⌘ + \`), or `<WorkspaceLayout>` (`.mh-workspace`) for multi-pane apps, releasing outer height at `<= 560px` (`200%` zoom) and `<= 768px` mobile.
+6. **Calm Monochrome-to-Primary Visual Forms:** Use `<ChoiceTiles>` paired with `<VisualTile>` (`88×44` `currentColor` schematics) or `<MaterialGem>` (`22px` 3D spheres) — or `.mh-choice-tiles > .mh-choice` — so unselected choices stay calm neutral and only the selected `aria-checked="true"` choice lights up in brand accent.
+7. **Single-Row Segmented Controls & Mobile Sticky Ceiling (`<= 240px`):** Keep `<SegmentedControl>` (`.mh-seg`) strictly single-row (`2–4` concise items); switch `4+` or long mobile options to `<Selector placement="below">` (`.mh-select`) or `.mh-chip-row-scroll`. Never put `aria-selected` on segmented/choice buttons (`role="radio"` uses `aria-checked`), and cap sticky mobile headers/toolbars at `<= 240px`.
+8. **Two-Tier Floating 2.5D Empty States (`<= 2` Controls):** Use `<MehanEmptyState scene="workbench | canvas | document | atlas | media | vault" />` (or `.mh-empty` + `[data-mh-empty-scene]`) with **zero** stage baseplate rectangles and **zero** `1px dashed` borders (reserve dashed borders strictly for file dropzones). Limit empty-state actions to **at most 2 top-level controls**, packing extra sample presets into `<SplitButton variant="secondary">` (`.mh-split`).
+9. **Role-Based Dialog Dismissal & 2.5D Consequence Vignettes:** Standard `<Dialog>` / `<Drawer>` overlays include `X`, `Escape`, and backdrop click. Irreversible or state-replacing confirmations use `<ConfirmDialog kind="delete | reset | replace | restore" />` (`role="alertdialog"`, top `<ModalVignette>`, **no** `X` button, backdrop-click disabled, `Cancel` auto-focused, verb-first action label, and opener focus restored on close).
+10. **Automated Compliance Doctor:** Run `node bin/mehan.mjs doctor <project-dir>` (and `window.MehanPortable.audit()` in Portable HTML) before finishing any UI task.
+
+---
+
+## Mode B · Maintainer Read Order & 5 Binding Invariants (Editing `mehan-design-system`)
+
+### 1. Session Read Order
+
+1. **[`README.md`](./README.md)** *(and **[`README.id.md`](./README.id.md)**)* — Architectural thesis (*Meta Astryx's engine × Mehan's tactile soul*), workspace map, and 60-second onboarding paths.
+2. **[`CLAUDE.md`](./CLAUDE.md)** — Monorepo responsibilities, component UX discipline, command reference, 6-gate `pnpm verify` pipeline, and **§4 Future Evolution & Auto-Sync Matrix**.
+3. **[`packages/astryx/src/createMehanTheme.ts`](./packages/astryx/src/createMehanTheme.ts)** — Official Meta Astryx theme provider mapping perceptual OKLCH DNA (`@mehan/dna`) onto Core component slots.
+4. **[`docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** — Complete step-by-step blueprint and kickoff prompt when cloning this architecture to create sibling `@alamehan` design systems (HRIS, Project Management, Enterprise SaaS).
+
+### 2. The 5 Binding Invariants
 
 | Lock | Mandatory Rule |
 |---|---|

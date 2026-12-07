@@ -1,4 +1,4 @@
-import type {StudioLang} from './studioState';
+import {STUDIO_MINOR_VERSION, type StudioLang} from './studioState';
 
 export const STUDIO_COPY = {
   id: {
@@ -15,7 +15,7 @@ export const STUDIO_COPY = {
       dark: 'Mode gelap',
     },
     overview: {
-      eyebrow: 'Mehan Design System v1.0',
+      eyebrow: `Mehan Design System v${STUDIO_MINOR_VERSION}`,
       heroTitle:
         'Antarmuka taktil & aksesibel — dirancang siap rilis di Web, AI, dan Figma.',
       heroDesc:
@@ -95,7 +95,7 @@ export const STUDIO_COPY = {
       dark: 'Dark mode',
     },
     overview: {
-      eyebrow: 'Mehan Design System v1.0',
+      eyebrow: `Mehan Design System v${STUDIO_MINOR_VERSION}`,
       heroTitle:
         'Tactile, accessible UI — crafted to ship across Web, AI & Figma.',
       heroDesc:

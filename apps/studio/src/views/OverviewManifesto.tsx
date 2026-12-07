@@ -16,7 +16,7 @@ interface OverviewManifestoProps {
 }
 
 /**
- * 2.5D SceneForge (`tfscene: 1`) Kinetic Diorama:
+ * 2.5D Kinetic Transformation Diorama:
  * - Beat 1 (0%–26%): Left Flat Unstyled UI Wireframe shudders & fires Stream 1
  * - Beat 2 (20%–48%): Center Meta Astryx (</> Emerald) × Mehan Craft (❖ Rose + Live Keycap)
  *                     Forge Press pulls open in anticipation (23%), slams flush at 31%
@@ -838,7 +838,7 @@ export function OverviewManifesto({
       className="mh-effort-canvas"
       aria-labelledby="mh-effort-heading"
     >
-      {/* Part A: 300% SceneForge (tfscene: 1) 2.5D Kinetic Diorama */}
+      {/* Part A: 2.5D Kinetic Transformation Diorama */}
       <SceneForgeManifestoDiorama
         isId={isId}
         mode={mode}

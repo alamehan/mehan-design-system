@@ -27,7 +27,9 @@ export default {
           items: [
             'Reward early, punish late: never display red validation errors while the user is typing their first entry into an untouched field. Validate `onBlur` or `onSubmit`, then clear the error immediately `onChange` as soon as the input becomes valid.',
             'Guard unsaved edits (`isDirty`) before discarding or resetting forms, and display `Saved` feedback only after persistence succeeds.',
-            'Match confirmation friction to reversibility: execute immediately + `8s` `Undo` toast for reversible actions, use in-place `InlineConfirm` for local row removal, and reserve modal `AlertDialog` strictly for irreversible destruction.',
+            'Calm monochrome-to-primary visual forms: use `ChoiceTiles` paired with `VisualTile` (`88x44` `currentColor` schematics) or `MaterialGem` (`22px` 3D spheres) for 2-6 visual choices, keeping unselected tiles neutral so only the active `aria-checked="true"` choice illuminates in brand accent.',
+            'Coalesce continuous drags (`PrecisionSlider` with `defaultValue` 1-click reset and `layout="stacked"` in narrow inspectors, or `ColorPicker`) through `createBurstGate` + `createHistoryStore` so rapid scrubbing produces one clean Undo step.',
+            'Match confirmation friction to reversibility: execute immediately + `8s` `Undo` toast for reversible actions, use in-place `InlineConfirm` for local row removal, and reserve `ConfirmDialog` (`ModalVignette` + `role="alertdialog"`, no `X` button) strictly for irreversible or state-replacing consequences.',
           ],
         },
       ],
@@ -40,7 +42,7 @@ export default {
           type: 'list',
           style: 'unordered',
           items: [
-            'Indonesian and German UI strings run 30-40% longer than English (`Save` -> `Simpan perubahan`). Never hardcode fixed pixel widths on buttons, badges, or tabs; switch `SegmentedControl` to `Selector` when 3+ localized labels would wrap.',
+            'Indonesian and German UI strings run 30-40% longer than English (`Save` -> `Simpan perubahan`). Never hardcode fixed pixel widths on buttons, badges, or tabs; keep `SegmentedControl` strictly single-row (`flex-wrap: nowrap`), switching to `Selector placement="below"` or `ChoiceTiles` when 3+ localized labels would exceed narrow mobile widths.',
             'Write concise, natural Indonesian imperatives without bureaucratic pronouns (`Simpan perubahan`, `Pilih file`, `Coba lagi`), keeping established technical loanwords (`file`, `token`, `webhook`, `browser`).',
             'Format dynamic numbers, currencies, byte sizes, percentages, and relative timestamps with `@mehan/astryx/dna` memoized `Intl` helpers (`formatNumber`, `formatCurrency`, `formatBytes`, `formatPercent`, `formatRelativeTime`) paired with `tabular-nums`.',
           ],

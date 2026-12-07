@@ -1,13 +1,19 @@
-// 1 · Parametric DNA, OKLCH Color Math, W3C Tokens & Open Astryx Theme Builder
+// 1 · Parametric DNA, OKLCH Color Math, W3C Tokens, 2.5D Scenes & Open Astryx Theme Builder
 export {
+  EMPTY_SCENE_PRESET_IDS,
   MEHAN_ACCENT_PRESETS,
+  MEHAN_ATMOSPHERE_IDS,
   MEHAN_ATMOSPHERES,
+  MODAL_VIGNETTE_KINDS,
   auditMehanThemeContrast,
   buildMehanThemeConfig,
+  compileEmptyScene,
   contrastRatio,
+  createBurstGate,
   createHistoryStore,
   createMehanBaseTheme,
   createMehanTheme,
+  defaultAccentForAtmosphere,
   ensureContrast,
   exportW3cDesignTokens,
   formatBytes,
@@ -21,6 +27,10 @@ export {
   hexToOklch,
   hexToRgb,
   hexToRgbaCss,
+  inferModalVignetteKind,
+  isEmptyScenePresetId,
+  isMehanAtmosphereId,
+  isModalVignetteKind,
   isPresetAccent,
   matchesAcceptedType,
   mehanIconRegistry,
@@ -31,16 +41,26 @@ export {
   oklchToHex,
   parseLocalIsoDate,
   relativeLuminance,
+  renderEmptyScenePreset,
+  renderModalVignetteSvg,
   resolveMehanAccent,
   resolveMehanDna,
   rgbToHex,
+  scopeSceneSvg,
   suggestOklchHarmonies,
+  validateEmptyScene,
   validateFile,
+  validateIdentityIcon,
   withHexAlpha,
   type AtmosphereModeScale,
+  type BurstGate,
   type CategoricalFamilyStops,
   type ContrastAuditCheck,
+  type CraftValidationIssue,
+  type CraftValidationResult,
+  type CreateBurstGateOptions,
   type CreateHistoryStoreOptions,
+  type EmptyScenePresetId,
   type FileMetadataLike,
   type FileValidationIssueCode,
   type FileValidationResult,
@@ -56,11 +76,14 @@ export {
   type MehanContrastAuditReport,
   type MehanDensity,
   type MehanLipStyle,
+  type MehanModeMaterials,
   type MehanMotion,
   type MehanPresetAccentId,
+  type MehanSceneTokens,
   type MehanSegmentedStyle,
   type MehanThemeOptions,
   type MehanWellStyle,
+  type ModalVignetteKind,
   type OklchColor,
   type OklchHarmonies,
   type OklchShadeStop,
@@ -97,6 +120,13 @@ export {
 } from './hooks/shortcuts';
 
 export {
+  canConsumeVerticalWheel,
+  handleNestedWheel,
+  useNestedWheelChaining,
+  type WheelEventLike,
+} from './hooks/scroll';
+
+export {
   useAutoDraft,
   useUnsavedGuard,
   type DraftStorageLike,
@@ -119,6 +149,13 @@ export {
 } from './hooks/fileIo';
 
 // 3 · Structure, Workspace & Stage Extensions (Layout)
+export {
+  StudioShell,
+  PanelToggleButton,
+  type PanelToggleButtonProps,
+  type StudioShellPaneConfig,
+  type StudioShellProps,
+} from './components/StudioShell/StudioShell';
 export {
   WorkspaceLayout,
   type WorkspaceEndPaneConfig,
@@ -152,6 +189,16 @@ export {
 } from './components/CanvasZoomBar/CanvasZoomBar';
 
 // 5 · Form, Color, Spatial & Rich Editor Controls
+export {
+  ChoiceTiles,
+  MaterialGem,
+  VisualTile,
+  type ChoiceTileOption,
+  type ChoiceTilesProps,
+  type MaterialGemProps,
+  type VisualTilePreset,
+  type VisualTileProps,
+} from './components/ChoiceTiles/ChoiceTiles';
 export {
   DigitEntry,
   DigitEntry as OtpInput,
@@ -194,7 +241,22 @@ export {
   type MarkdownEditorProps,
 } from './components/MarkdownEditor/MarkdownEditor';
 
-// 6 · Content, Tables, Hierarchy & Data Visualization
+// 6 · Content, Identity Icons, Empty Scenes, Tables, Hierarchy & Data Visualization
+export {
+  IconTile,
+  type IconTileMotion,
+  type IconTileProps,
+  type IconTileSize,
+  type IconTileTone,
+} from './components/IconTile/IconTile';
+export {
+  EmptyScene,
+  MehanEmptyState,
+  type EmptySceneProps,
+  type EmptyStatePrimaryAction,
+  type EmptyStateSecondaryAction,
+  type MehanEmptyStateProps,
+} from './components/EmptyScene/EmptyScene';
 export {
   MiddleTruncate,
   type MiddleTruncateProps,
@@ -233,6 +295,12 @@ export {
 } from './components/ActivityRing/ActivityRing';
 
 // 7 · Feedback, Overlays & Theme Utilities
+export {
+  ConfirmDialog,
+  ModalVignette,
+  type ConfirmDialogProps,
+  type ModalVignetteProps,
+} from './components/ModalVignette/ModalVignette';
 export {
   InlineMessage,
   type InlineMessageProps,

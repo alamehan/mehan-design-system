@@ -61,6 +61,27 @@ export default {
       default: 'false',
     },
     {
+      name: 'defaultValue',
+      type: 'number',
+      description: 'Canonical default value enabling a 1-click reset icon when modified.',
+    },
+    {
+      name: 'onReset',
+      type: '() => void',
+      description: 'Optional reset callback; defaults to calling `onChange(defaultValue)`.',
+    },
+    {
+      name: 'onCommit',
+      type: '(committedValue: number) => void',
+      description: 'Called once when a drag releases, a keyboard step finishes, or a typed value commits.',
+    },
+    {
+      name: 'layout',
+      type: "'inline' | 'stacked'",
+      description: "Row geometry: `'inline'` 3-column or `'stacked'` 2-row for narrow side inspectors.",
+      default: "'inline'",
+    },
+    {
       name: 'onChange',
       type: '(nextValue: number) => void',
       description: 'Called when the user drags, steps with arrow keys, or commits a typed number.',

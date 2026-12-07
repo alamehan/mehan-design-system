@@ -17,14 +17,32 @@ const cdnFontsDir = path.join(cdnOutDir, 'fonts');
 
 fs.mkdirSync(cdnFontsDir, {recursive: true});
 
-// 1. Copy bundled self-hosted SIL OFL WOFF2 fonts so prototypes render 100% authentic typography with zero Google Fonts calls
+// 1. Copy bundled self-hosted SIL OFL WOFF2 fonts + license attribution files so prototypes render 100% authentic typography with zero Google Fonts calls
 const srcFontsDir = path.join(astryxDir, 'fonts');
 for (const entry of fs.readdirSync(srcFontsDir, {withFileTypes: true})) {
-  if (entry.isFile() && entry.name.endsWith('.woff2')) {
+  if (entry.isFile() && (entry.name.endsWith('.woff2') || entry.name.endsWith('.txt'))) {
     fs.copyFileSync(
       path.join(srcFontsDir, entry.name),
       path.join(cdnFontsDir, entry.name),
     );
+  }
+}
+
+// 1b. Publish Portable CSS, WOFF2 @font-face CSS, zero-framework runtime JS, and AI Prototype Kits alongside the Real-Engine CDN runtime
+const portableDistDir = path.join(repoRoot, 'packages/portable/dist');
+for (const filename of [
+  'mehan-portable.css',
+  'mehan-fonts.css',
+  'mehan-portable.js',
+  'MEHAN-AI-PROTOTYPE-KIT.md',
+  'MEHAN-PORTABLE-AI-KIT.md',
+]) {
+  const srcFile = path.join(portableDistDir, filename);
+  if (fs.existsSync(srcFile)) {
+    const outName = filename.startsWith('mehan-')
+      ? filename.replace(/^mehan-/, `${runtimePrefix}-`)
+      : filename.replace(/^MEHAN-/, `${runtimePrefix.toUpperCase()}-`);
+    fs.copyFileSync(srcFile, path.join(cdnOutDir, outName));
   }
 }
 

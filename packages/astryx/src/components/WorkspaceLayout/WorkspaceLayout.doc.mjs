@@ -30,7 +30,7 @@ export default {
       name: 'startPane',
       type: 'WorkspaceStartPaneConfig',
       description:
-        "Collapsible/resizable start panel (`{ title?, content, defaultWidth?, isResizable?, isCollapsible?, mobileMode?: 'stack' | 'collapsible' | 'drawer' }`).",
+        "Collapsible/resizable start panel (`{ title?, content, defaultWidth?, isResizable?, isCollapsible?, mobileMode?: 'stack' | 'collapsible' | 'drawer', closeMobileDrawerOnSelect?: boolean }`).",
     },
     {
       name: 'endPane',

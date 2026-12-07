@@ -8,6 +8,10 @@ export default defineConfig({
         import.meta.dirname,
         'packages/astryx/src/dna.ts',
       ),
+      '@mehan/astryx/eslint': path.resolve(
+        import.meta.dirname,
+        'packages/astryx/src/eslint.ts',
+      ),
       '@mehan/astryx': path.resolve(
         import.meta.dirname,
         'packages/astryx/src/index.ts',

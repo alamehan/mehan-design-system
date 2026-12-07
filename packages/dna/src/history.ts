@@ -180,3 +180,51 @@ export function createHistoryStore<T>(
     },
   };
 }
+
+export interface CreateBurstGateOptions {
+  /** Idle window in ms before rotating to a fresh undo coalesce key (default: 420). */
+  windowMs?: number;
+  /** Optional clock provider for deterministic unit testing. */
+  now?: () => number;
+}
+
+export interface BurstGate {
+  /**
+   * Returns a stable coalesce key during continuous rapid drags/scrubs and
+   * automatically rotates to a new key once idle for more than `windowMs`.
+   */
+  key: (channel?: string) => string;
+  /** Ends the current gesture burst immediately so the next call starts a fresh undo entry. */
+  reset: () => void;
+}
+
+export function createBurstGate(
+  windowOrOptions: number | CreateBurstGateOptions = 420,
+): BurstGate {
+  const opts: CreateBurstGateOptions =
+    typeof windowOrOptions === 'number'
+      ? {windowMs: windowOrOptions}
+      : windowOrOptions;
+  const windowMs = Math.max(16, opts.windowMs ?? 420);
+  const clock = opts.now ?? Date.now;
+
+  let seq = 0;
+  let activeChannel: string | null = null;
+  let lastTouchAt = -Infinity;
+
+  return {
+    key(channel = 'burst') {
+      const t = clock();
+      if (activeChannel !== channel || t - lastTouchAt > windowMs) {
+        seq += 1;
+        activeChannel = channel;
+      }
+      lastTouchAt = t;
+      return `${channel}:${seq}`;
+    },
+    reset() {
+      activeChannel = null;
+      lastTouchAt = -Infinity;
+    },
+  };
+}

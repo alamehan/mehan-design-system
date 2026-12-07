@@ -17,8 +17,10 @@ fs.mkdirSync(releaseDir, {recursive: true});
 
 for (const filename of [
   'mehan-portable.css',
+  'mehan-fonts.css',
   'mehan-portable.js',
   'MEHAN-AI-PROTOTYPE-KIT.md',
+  'MEHAN-PORTABLE-AI-KIT.md',
   'mehan-astryx-cdn.html',
   'mehan-tokens.w3c.json',
 ]) {
@@ -28,6 +30,12 @@ for (const filename of [
   }
   fs.copyFileSync(src, path.join(releaseDir, filename));
 }
+
+const portableFontsDir = path.join(portableDistDir, 'fonts');
+if (!fs.existsSync(portableFontsDir)) {
+  throw new Error(`Missing built portable fonts directory: ${portableFontsDir}. Run pnpm --filter @mehan/portable build first.`);
+}
+fs.cpSync(portableFontsDir, path.join(releaseDir, 'fonts'), {recursive: true});
 
 for (const packTarget of [dnaDir, astryxDir, portableDir]) {
   if (!fs.existsSync(path.join(packTarget, 'dist/index.js'))) {

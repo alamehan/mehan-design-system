@@ -26,6 +26,8 @@ export default {
           type: 'list',
           style: 'unordered',
           items: [
+            'Two-control action bar discipline: keep empty states and section headers to at most 2 top-level action buttons (`<= 1` `primary` + `<= 1` `secondary`), consolidating extra export formats or starter samples into a single `SplitButton` rather than rendering 3-4 competing buttons.',
+            'Neutral chrome toggles: rail and inspector toggle buttons (`PanelToggleButton`, `WorkspaceLayout` start toggle) stay strictly `variant="ghost"` so persistent frame chrome never competes with task actions.',
             'Visible defaults: show frequent controls immediately with safe default values so common tasks succeed without configuration.',
             'More filters / More options: place secondary peer filters inside a `Popover` trigger.',
             'Show details: place read-only technical metadata inside a `Collapsible` disclosure.',

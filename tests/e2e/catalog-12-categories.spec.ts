@@ -112,7 +112,7 @@ test.describe('Stage 3 — Exhaustive 12-Category Catalog Audit (Light & Dark, D
 
     await page.getByText('EN', {exact: true}).click();
     await page.getByRole('tab', {name: 'Components'}).click();
-    await expect(page.getByText('142 live specimens')).toBeVisible();
+    await expect(page.getByText('147 live specimens')).toBeVisible();
 
     // 1. Audit all 12 categories in Light mode AND Dark mode (24 category passes!)
     let totalCountLight = 0;
@@ -161,7 +161,7 @@ test.describe('Stage 3 — Exhaustive 12-Category Catalog Audit (Light & Dark, D
       }
     }
 
-    expect(totalCountLight).toBe(142);
+    expect(totalCountLight).toBe(147);
 
     // Switch back to Light mode for Keyboard Tab Focus-Ring Reachability Sweep
     await page.getByRole('button', {name: 'Light mode'}).click();

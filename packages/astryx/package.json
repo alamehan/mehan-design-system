@@ -1,6 +1,6 @@
 {
   "name": "@mehan/astryx",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Mehan Design System for Astryx",
   "description": "Tactile, parametric UI & UX extension layer for Meta Astryx — curated color atmospheres, perceptual OKLCH theming, self-hosted OFL fonts, workspace & creative components, runtime hooks, and AI-indexed UX guides.",
   "license": "MIT",
@@ -25,6 +25,10 @@
     "./dna": {
       "types": "./dist/dna.d.ts",
       "default": "./dist/dna.js"
+    },
+    "./eslint": {
+      "types": "./dist/eslint.d.ts",
+      "default": "./dist/eslint.js"
     },
     "./styles.css": {
       "types": "./styles.css.d.ts",
@@ -269,6 +273,26 @@
     "./blocks/ShortcutSheetShowcase": {
       "types": "./dist/blocks/ShortcutSheetShowcase.d.ts",
       "default": "./dist/blocks/ShortcutSheetShowcase.js"
+    },
+    "./blocks/ChoiceTilesShowcase": {
+      "types": "./dist/blocks/ChoiceTilesShowcase.d.ts",
+      "default": "./dist/blocks/ChoiceTilesShowcase.js"
+    },
+    "./blocks/EmptySceneShowcase": {
+      "types": "./dist/blocks/EmptySceneShowcase.d.ts",
+      "default": "./dist/blocks/EmptySceneShowcase.js"
+    },
+    "./blocks/ModalVignetteShowcase": {
+      "types": "./dist/blocks/ModalVignetteShowcase.d.ts",
+      "default": "./dist/blocks/ModalVignetteShowcase.js"
+    },
+    "./blocks/IconTileShowcase": {
+      "types": "./dist/blocks/IconTileShowcase.d.ts",
+      "default": "./dist/blocks/IconTileShowcase.js"
+    },
+    "./blocks/StudioShellShowcase": {
+      "types": "./dist/blocks/StudioShellShowcase.d.ts",
+      "default": "./dist/blocks/StudioShellShowcase.js"
     }
   },
   "files": [

@@ -1,7 +1,7 @@
 import {defineConfig} from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts', 'src/dna.ts'],
+  entry: ['src/index.ts', 'src/dna.ts', 'src/eslint.ts'],
   format: ['esm'],
   outDir: 'dist',
   noExternal: ['@mehan/dna'],

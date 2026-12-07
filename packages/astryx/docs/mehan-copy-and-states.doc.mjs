@@ -30,7 +30,7 @@ export default {
             'Write verb-first specific button labels (1-4 words): `Save changes`, `Create workspace`, `Export CSV`, `Try again`. Do not use vague labels such as `Submit`, `OK`, `Yes`, `No`, or `Proceed`.',
             'Keep visible field labels on all inputs. Placeholders show example values (`For example: Q4 roadmap`) and never replace `label`.',
             'Write blame-free error messages using the formula "What happened -> How to fix it": `File exceeds 25 MB. Choose a file under 25 MB.`',
-            'Confirm irreversible destructive actions in an `AlertDialog` that states the exact consequence and names the action (`Cancel` + `Delete project`).',
+            'Confirm irreversible destructive or state-replacing actions in a `ConfirmDialog` (`role="alertdialog"`) with a top 2.5D `ModalVignette` (`reset | replace | restore | delete`), no header `X` close button, `Cancel` initial focus, and verb-first confirmation (`Cancel` + `Delete project`).',
           ],
         },
       ],
@@ -45,7 +45,7 @@ export default {
           items: [
             'Non-destructive validation: when an input or filter becomes invalid, report the issue inline on the field or via `Banner` while keeping the last valid output visible on screen.',
             'Certainty-matched loading: use `Button isLoading` for short in-place actions, `Skeleton` for known layout shapes, and `ProgressBar` with an explicit `Cancel` action (`isInterruptible`) for long tasks.',
-            'Actionable empty states: pair `EmptyState` with a 2-6 word title, one sentence explaining what appears there, and one primary next action (`Create item` or `Clear filters`).',
+            'Two-tier actionable empty states: use `MehanEmptyState` (`tier="hero"` with a pure floating 2.5D `EmptyScene` vignette and zero stage baseplates for primary blank slates, or `tier="compact"` borderless tray for narrow rails/popovers). Keep top-level empty-state actions to at most 2 controls, collapsing multiple sample/preset choices into a single `SplitButton variant="secondary"`, and reserve `1px dashed` borders strictly for file dropzones.',
             'Human-safe error states: explain what stopped, confirm that saved work remains intact, and provide a recovery button (`Try again`) without exposing raw stack traces.',
           ],
         },

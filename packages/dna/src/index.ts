@@ -23,7 +23,9 @@ export {
   type CategoricalFamilyStops,
   type MehanDensity,
   type MehanLipStyle,
+  type MehanModeMaterials,
   type MehanMotion,
+  type MehanSceneTokens,
   type MehanSegmentedStyle,
   type MehanThemeOptions,
   type MehanWellStyle,
@@ -59,9 +61,12 @@ export {
   type MehanContrastAuditReport,
 } from './audit';
 
-// 3 · Coalesced Undo/Redo State History
+// 3 · Coalesced Undo/Redo State History & Drag Burst Gate
 export {
+  createBurstGate,
   createHistoryStore,
+  type BurstGate,
+  type CreateBurstGateOptions,
   type CreateHistoryStoreOptions,
   type HistoryEntry,
   type HistorySnapshot,
@@ -95,3 +100,22 @@ export {
   type W3cTokenDocument,
   type W3cTokenLeaf,
 } from './w3c';
+
+// 6 · Pure Floating 2.5D Empty-State Scenes, Consequence Vignettes & Craft Validators
+export {
+  EMPTY_SCENE_PRESET_IDS,
+  MODAL_VIGNETTE_KINDS,
+  compileEmptyScene,
+  inferModalVignetteKind,
+  isEmptyScenePresetId,
+  isModalVignetteKind,
+  renderEmptyScenePreset,
+  renderModalVignetteSvg,
+  scopeSceneSvg,
+  validateEmptyScene,
+  validateIdentityIcon,
+  type CraftValidationIssue,
+  type CraftValidationResult,
+  type EmptyScenePresetId,
+  type ModalVignetteKind,
+} from './scenes';

@@ -5,7 +5,7 @@ import {isApplePlatform, isTypingTarget} from '../runtime';
 
 export interface MehanShortcutBinding {
   /**
-   * Key combination such as `'mod+k'`, `'mod+\\'`, `'mod+enter'`, `'?'`, `'/'`, or `'escape'`.
+   * Key combination such as `'mod+k'`, `'mod+\\'`, `'mod+enter'`, `'?'`, `'/'`, `'+'`, or `'escape'`.
    * `'mod'` resolves to `⌘` on Apple platforms and `Ctrl` elsewhere.
    */
   keys: string;
@@ -17,6 +17,14 @@ export interface MehanShortcutBinding {
   onPress: (event: KeyboardEvent) => void;
   /** Allow firing while focus is inside a text input / textarea / contenteditable. @default false */
   allowInInputs?: boolean;
+  /** Allow firing even when a modal dialog/drawer is open above the background workspace. @default false */
+  allowWhileModalOpen?: boolean;
+  /**
+   * Optional container ref owning this shortcut. When a modal layer is open,
+   * bindings whose `scopeRef.current` sits inside the topmost open modal continue
+   * to fire while background page shortcuts stay cleanly isolated.
+   */
+  scopeRef?: {readonly current: HTMLElement | null};
   /** Temporarily disables the shortcut and hides it from active registration. @default false */
   isDisabled?: boolean;
 }
@@ -89,17 +97,41 @@ function normalizeKeyToken(token: string): string {
   return KEY_ALIASES[lower] ?? lower;
 }
 
-export function matchesShortcutEvent(combo: string, event: KeyboardEvent): boolean {
-  const parts = combo
-    .trim()
+function parseComboParts(combo: string): {
+  rawTargetKey: string;
+  modifierTokens: string[];
+} | null {
+  const trimmed = combo.trim();
+  if (!trimmed) return null;
+  if (trimmed === '+') {
+    return {rawTargetKey: '+', modifierTokens: []};
+  }
+  if (trimmed.endsWith('++')) {
+    const prefix = trimmed.slice(0, -2);
+    const mods = prefix
+      .split('+')
+      .map(p => p.trim().toLowerCase())
+      .filter(Boolean);
+    return {rawTargetKey: '+', modifierTokens: mods};
+  }
+  const parts = trimmed
     .split('+')
     .map(p => p.trim())
     .filter(Boolean);
-  if (parts.length === 0) return false;
+  if (parts.length === 0) return null;
+  return {
+    rawTargetKey: parts[parts.length - 1],
+    modifierTokens: parts.slice(0, -1).map(m => m.toLowerCase()),
+  };
+}
 
-  const rawTargetKey = parts[parts.length - 1];
+export function matchesShortcutEvent(combo: string, event: KeyboardEvent): boolean {
+  const parsed = parseComboParts(combo);
+  if (!parsed) return false;
+
+  const {rawTargetKey, modifierTokens} = parsed;
   const targetKey = normalizeKeyToken(rawTargetKey);
-  const modifiers = new Set(parts.slice(0, -1).map(m => m.toLowerCase()));
+  const modifiers = new Set(modifierTokens);
 
   const apple = isApplePlatform();
   const wantMod = modifiers.has('mod');
@@ -116,15 +148,15 @@ export function matchesShortcutEvent(combo: string, event: KeyboardEvent): boole
   const eventKey = normalizeKeyToken(event.key || '');
   if (eventKey !== targetKey) return false;
 
-  // Shifted punctuation like '?' (Shift+/ on US layouts) should match `keys: '?'` naturally
+  // Shifted punctuation like '?' (Shift+/ on US layouts) or '+' (Shift+=) matches naturally
   const isShiftedSymbol =
-    rawTargetKey.length === 1 &&
-    rawTargetKey.toLowerCase() === rawTargetKey.toUpperCase() &&
+    targetKey.length === 1 &&
+    targetKey.toLowerCase() === targetKey.toUpperCase() &&
     event.shiftKey &&
     !wantShift;
 
   if (wantShift && !event.shiftKey) return false;
-  if (!wantShift && event.shiftKey && !isShiftedSymbol && modifiers.size > 0) {
+  if (!wantShift && event.shiftKey && !isShiftedSymbol) {
     return false;
   }
 
@@ -132,13 +164,33 @@ export function matchesShortcutEvent(combo: string, event: KeyboardEvent): boole
 }
 
 const OPEN_MODAL_LAYER_SELECTOR =
-  'dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"]';
+  'dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"]:not([data-inline="true"])';
+
+function isModalElementActuallyOpen(el: Element): boolean {
+  if (el.closest('.cat-specimen-stage')) return false;
+  if (el.tagName === 'DIALOG' && !(el as HTMLDialogElement).open) return false;
+  if (el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true') {
+    return false;
+  }
+  const rect = el.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) return false;
+  const cs = window.getComputedStyle(el);
+  return cs.display !== 'none' && cs.visibility !== 'hidden';
+}
+
+function getTopmostOpenModal(): Element | null {
+  if (typeof document === 'undefined') return null;
+  const matches = Array.from(
+    document.querySelectorAll(OPEN_MODAL_LAYER_SELECTOR),
+  ).filter(isModalElementActuallyOpen);
+  return matches.length > 0 ? matches[matches.length - 1] : null;
+}
 
 /**
  * Law U1 Keyboard Engine: registers shortcuts with automatic IME composition
  * protection (`isComposing`), typing-target protection for plain keys (`?`, `/`),
- * Escape-layer respect (`defaultPrevented` & open modal check), and live registration
- * into `<ShortcutSheet />`.
+ * full topmost-modal isolation (preventing background shortcuts from firing behind
+ * open dialogs or drawers), and live registration into `<ShortcutSheet />`.
  */
 export function useMehanShortcuts(
   shortcuts: ReadonlyArray<MehanShortcutBinding>,
@@ -183,19 +235,18 @@ export function useMehanShortcuts(
       if (event.isComposing || event.keyCode === 229) return;
 
       const inInput = isTypingTarget(event.target);
+      const topModal = getTopmostOpenModal();
 
       for (const binding of shortcutsRef.current) {
         if (binding.isDisabled) continue;
         if (inInput && !binding.allowInInputs) continue;
         if (!matchesShortcutEvent(binding.keys, event)) continue;
 
-        // If a modal dialog is open and target is outside it, let the top modal own Escape
-        if (
-          normalizeKeyToken(binding.keys) === 'escape' &&
-          typeof document !== 'undefined' &&
-          document.querySelector(OPEN_MODAL_LAYER_SELECTOR)
-        ) {
-          continue;
+        if (topModal && !binding.allowWhileModalOpen) {
+          const scopedEl = binding.scopeRef?.current ?? null;
+          if (!scopedEl || !topModal.contains(scopedEl)) {
+            continue;
+          }
         }
 
         event.preventDefault();
@@ -213,12 +264,14 @@ export interface UsePrimaryActionOptions {
   label?: string;
   group?: string;
   isDisabled?: boolean;
+  allowWhileModalOpen?: boolean;
+  scopeRef?: {readonly current: HTMLElement | null};
 }
 
 /**
  * Law U1 Primary Action Shortcut (`Mod+Enter`): fires reliably even while focus
  * is inside `<input>` or `<textarea>` (e.g. submitting a form, running a query,
- * or applying edits) while respecting IME composition and open modal dialogs.
+ * or applying edits) while respecting IME composition and topmost modal isolation.
  */
 export function usePrimaryAction(
   onSubmit: (event: KeyboardEvent) => void,
@@ -230,6 +283,8 @@ export function usePrimaryAction(
       label: options.label ?? 'Run or submit primary action',
       group: options.group ?? 'Actions',
       allowInInputs: true,
+      allowWhileModalOpen: options.allowWhileModalOpen,
+      scopeRef: options.scopeRef,
       isDisabled: options.isDisabled,
       onPress: onSubmit,
     },

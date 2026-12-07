@@ -4,9 +4,14 @@ import os from 'node:os';
 import path from 'node:path';
 import {describe, expect, it} from 'vitest';
 import {
+  EMPTY_SCENE_PRESET_IDS,
   MEHAN_ACCENT_PRESETS,
   MEHAN_ATMOSPHERES,
+  MODAL_VIGNETTE_KINDS,
   auditMehanThemeContrast,
+  compileEmptyScene,
+  contrastRatio,
+  createBurstGate,
   createHistoryStore,
   exportW3cDesignTokens,
   formatBytes,
@@ -16,24 +21,34 @@ import {
   formatPercent,
   formatRelativeTime,
   generateOklchScale,
+  inferModalVignetteKind,
   matchesAcceptedType,
   mixOklab,
   parseLocalIsoDate,
   relativeLuminance,
+  renderEmptyScenePreset,
+  renderModalVignetteSvg,
+  resolveMehanDna,
   suggestOklchHarmonies,
+  validateEmptyScene,
   validateFile,
+  validateIdentityIcon,
   type MehanAtmosphereId,
   type MehanPresetAccentId,
 } from '@mehan/dna';
 import {
   MEHAN_THEME_INIT_SCRIPT,
+  canConsumeVerticalWheel,
   formatGradientCss,
   formatShortcutKeys,
 } from '@mehan/astryx';
+import {mehanEslintPlugin} from '@mehan/astryx/eslint';
 import {
+  MEHAN_BUNDLED_FONT_FAMILIES,
   generateAiPrototypeKit,
   generateOfflineAiPrototypeKit,
   generatePortableCss,
+  generatePortableFontsCss,
   generateStarterCdnHtml,
 } from '@mehan/portable';
 import {
@@ -46,7 +61,7 @@ import {getBuiltInPresets} from '../../apps/studio/src/studioState';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
-describe('Mehan Design System v1.0 — Mathematical DNA, CLI E2E, Roundtrip & Zero-Bias Repo Lock', () => {
+describe('Mehan Design System v1.1 — Mathematical DNA, 2.5D Scenes, Portable Orthogonality, CLI Doctor & Zero-Bias Repo Lock', () => {
   const atmospheres = Object.keys(MEHAN_ATMOSPHERES) as MehanAtmosphereId[];
   const presetAccents = Object.keys(MEHAN_ACCENT_PRESETS) as MehanPresetAccentId[];
   const customHexSeeds = ['#ffd84d', '#67e8f9', '#111827', '#7c3aed'];
@@ -473,7 +488,7 @@ describe('Mehan Design System v1.0 — Mathematical DNA, CLI E2E, Roundtrip & Ze
     }
   });
 
-  it('locks package exports, all 3 release/*.tgz tarballs, explicit :focus-visible rules, and zero Tools-Factory bias', () => {
+  it('locks package exports, all 3 release/*.tgz tarballs, explicit :focus-visible rules, and pure domain neutrality', () => {
     const rootPkg = JSON.parse(
       fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'),
     );
@@ -546,7 +561,7 @@ describe('Mehan Design System v1.0 — Mathematical DNA, CLI E2E, Roundtrip & Ze
     expect(studioCss).toContain('@media (max-height: 559px)');
     expect(studioCss).toContain('.cat-nav-btn:focus-visible');
 
-    // Verify zero stale incremental filenames in catalog/ and zero Tools-Factory bias strings
+    // Verify zero stale incremental filenames in catalog/ and pure domain-neutral nomenclature
     const catalogFiles = fs.readdirSync(
       path.join(repoRoot, 'apps/studio/src/catalog'),
     );
@@ -565,7 +580,7 @@ describe('Mehan Design System v1.0 — Mathematical DNA, CLI E2E, Roundtrip & Ze
       expect(fs.existsSync(fontFile), `Missing bundled font ${fontFile}`).toBe(true);
     }
 
-    // Verify zero hardcoded local machine paths ("D:/mehan-design-system" or "D:\mehan-design-system") across source & docs
+    // Verify zero hardcoded local machine drive paths or private decision codes across source, tests & docs
     const skipScan = new Set([
       'node_modules',
       '.git',
@@ -575,23 +590,48 @@ describe('Mehan Design System v1.0 — Mathematical DNA, CLI E2E, Roundtrip & Ze
       'test-results',
       'playwright-report',
     ]);
-    const scanExts = new Set(['.md', '.ts', '.tsx', '.mjs', '.json', '.cmd', '.command']);
-    function assertNoLocalDrivePaths(dir: string) {
+    const scanExts = new Set([
+      '.md',
+      '.ts',
+      '.tsx',
+      '.mjs',
+      '.json',
+      '.css',
+      '.html',
+      '.cmd',
+      '.command',
+    ]);
+    const repoFolderName = path.basename(repoRoot);
+    const localDriveRe = new RegExp(
+      `\\b[A-Za-z]:[\\\\/](?:Users|workspace|repos|${repoFolderName})\\b`,
+      'i',
+    );
+    const decisionCodeRe = new RegExp('\\b' + 'D-' + '\\d{2}\\b');
+    const internalTagRe = new RegExp('\\b' + 'tf(?:icon|story|scene)' + '\\b', 'i');
+    function assertNoLocalDriveOrPrivateRepoLeaks(dir: string) {
       for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
         if (skipScan.has(entry.name)) continue;
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-          assertNoLocalDrivePaths(full);
+          assertNoLocalDriveOrPrivateRepoLeaks(full);
         } else if (
           scanExts.has(path.extname(entry.name)) &&
-          entry.name !== 'repo-and-dna-proof.test.ts'
+          entry.name !== 'STUDIO.html'
         ) {
           const text = fs.readFileSync(full, 'utf8');
-          expect(text, `Hardcoded D:/ path in ${full}`).not.toMatch(/D:[/\\]mehan-design-system/i);
+          expect(text, `Hardcoded local drive path in ${full}`).not.toMatch(
+            localDriveRe,
+          );
+          expect(text, `Internal decision code leaked in ${full}`).not.toMatch(
+            decisionCodeRe,
+          );
+          expect(text, `Internal protocol tag leaked in ${full}`).not.toMatch(
+            internalTagRe,
+          );
         }
       }
     }
-    assertNoLocalDrivePaths(repoRoot);
+    assertNoLocalDriveOrPrivateRepoLeaks(repoRoot);
 
     // Lock 5: Clean root hygiene, governance convergence (README.md, README.id.md, AGENTS.md, CLAUDE.md, docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md),
     // valid relative links, valid XML SVG headers, and explicit Selector placement="below" across Studio
@@ -666,5 +706,271 @@ describe('Mehan Design System v1.0 — Mathematical DNA, CLI E2E, Roundtrip & Ze
       }
     }
     assertSelectorPlacementBelow(path.join(repoRoot, 'apps/studio/src'));
+  });
+
+  it('verifies v1.1 2.5D scene & icon validators (SG1-SG7, G1-G6), burst gate, wheel helper, orthogonal Portable CSS (<95 KB & 80-pair AA), ESLint rules, and CLI doctor/--embed-fonts', () => {
+    // 1. 2.5D EmptyScene presets & SG1-SG7 validator
+    expect(EMPTY_SCENE_PRESET_IDS).toEqual([
+      'workbench',
+      'canvas',
+      'document',
+      'atlas',
+      'media',
+      'vault',
+    ]);
+    for (const sceneId of EMPTY_SCENE_PRESET_IDS) {
+      const svg = renderEmptyScenePreset(sceneId, `t-${sceneId}`);
+      expect(validateEmptyScene(svg)).toMatchObject({ok: true, issues: []});
+      expect(compileEmptyScene(svg, 'scoped')).toContain('mhs-scoped-');
+    }
+    expect(
+      validateEmptyScene(
+        '<svg viewBox="0 0 480 240"><rect width="460" height="220" fill="#2563eb"/><filter id="f"/><text>Hi</text></svg>',
+      ).ok,
+    ).toBe(false);
+
+    // 2. ModalVignette presets & EN/ID verb inference + G1-G6 Identity Icon validator
+    expect(MODAL_VIGNETTE_KINDS).toEqual(['reset', 'replace', 'restore', 'delete']);
+    for (const kind of MODAL_VIGNETTE_KINDS) {
+      const vSvg = renderModalVignetteSvg(kind, `v-${kind}`);
+      expect(vSvg).toContain('viewBox="0 0 480 168"');
+      expect(vSvg).not.toContain('<filter');
+    }
+    expect(inferModalVignetteKind('Delete API key?')).toBe('delete');
+    expect(inferModalVignetteKind('Hapus proyek permanen?')).toBe('delete');
+    expect(inferModalVignetteKind('Overwrite current canvas?')).toBe('replace');
+    expect(inferModalVignetteKind('Pulihkan snapshot lama?')).toBe('restore');
+    expect(inferModalVignetteKind('Reset studio preferences?')).toBe('reset');
+
+    expect(
+      validateIdentityIcon(
+        '<svg viewBox="0 0 96 96"><rect x="14" y="14" width="68" height="68" rx="18" fill="var(--mh-accent)"/><path d="M30 50h36" stroke="#fff"/><circle cx="48" cy="36" r="6" fill="#fff"/></svg>',
+      ).ok,
+    ).toBe(true);
+    expect(
+      validateIdentityIcon(
+        '<svg viewBox="0 0 96 96"><rect width="96" height="96"/><text>M</text></svg>',
+      ).ok,
+    ).toBe(false);
+
+    // 3. BurstGate & Nested Wheel Helper
+    let clock = 1000;
+    const gate = createBurstGate({windowMs: 320, now: () => clock});
+    const k1 = gate.key('zoom');
+    clock += 100;
+    expect(gate.key('zoom')).toBe(k1);
+    clock += 350;
+    expect(gate.key('zoom')).not.toBe(k1);
+
+    expect(
+      canConsumeVerticalWheel(
+        {deltaX: 0, deltaY: 24},
+        {scrollTop: 0, scrollHeight: 400, clientHeight: 200},
+      ),
+    ).toBe(true);
+    expect(
+      canConsumeVerticalWheel(
+        {deltaX: 0, deltaY: -24},
+        {scrollTop: 0, scrollHeight: 400, clientHeight: 200},
+      ),
+    ).toBe(false);
+
+    // 4. Orthogonal Portable CSS (<95 KB vs 354 KB in v1.0) + 8x10 cross-atmosphere contrast lock + Portable fonts
+    const fullPortableCss = generatePortableCss();
+    const portableBytes = Buffer.byteLength(fullPortableCss, 'utf8');
+    expect(portableBytes).toBeLessThanOrEqual(95_000);
+    expect(fullPortableCss).toContain(':root[data-accent="mint"]');
+    expect(fullPortableCss).toContain(':root[data-atmosphere="cacao"]');
+    expect(fullPortableCss).toContain('.mh-studio-shell');
+    expect(fullPortableCss).toContain('.mh-choice-tiles');
+    expect(fullPortableCss).toContain('.mh-icon-tile');
+
+    for (const accId of presetAccents) {
+      const lightMatch = new RegExp(
+        `:root\\[data-accent="${accId}"\\]\\{[^}]*--mh-accent-text:(#[0-9a-f]{6})`,
+        'i',
+      ).exec(fullPortableCss);
+      const darkMatch = new RegExp(
+        `:root\\[data-theme="dark"\\]\\[data-accent="${accId}"\\]\\{[^}]*--mh-accent-text:(#[0-9a-f]{6})`,
+        'i',
+      ).exec(fullPortableCss);
+      expect(lightMatch, `Missing light standalone accent ${accId}`).not.toBeNull();
+      expect(darkMatch, `Missing dark standalone accent ${accId}`).not.toBeNull();
+      const lightText = lightMatch![1];
+      const darkText = darkMatch![1];
+      const accDna = resolveMehanDna({
+        name: `chk-${accId}`,
+        atmosphere: 'porcelain',
+        accent: accId,
+      });
+      expect(contrastRatio(lightText, accDna.accent.softSolidLight)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(darkText, accDna.accent.softSolidDark)).toBeGreaterThanOrEqual(4.5);
+      for (const atmId of atmospheres) {
+        const atm = MEHAN_ATMOSPHERES[atmId];
+        expect(
+          contrastRatio(lightText, atm.light.surface),
+          `Light ${accId} on ${atmId}.surface`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(lightText, atm.light.well),
+          `Light ${accId} on ${atmId}.well`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(darkText, atm.dark.surface),
+          `Dark ${accId} on ${atmId}.surface`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(darkText, atm.dark.float),
+          `Dark ${accId} on ${atmId}.float`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+
+    expect(MEHAN_BUNDLED_FONT_FAMILIES).toHaveLength(10);
+    const portableFontsCss = generatePortableFontsCss({fontBaseUrl: './fonts'});
+    expect(portableFontsCss).toContain('SIL Open Font License 1.1');
+    expect(fs.existsSync(path.join(repoRoot, 'release/mehan-fonts.css'))).toBe(true);
+    expect(fs.existsSync(path.join(repoRoot, 'release/MEHAN-PORTABLE-AI-KIT.md'))).toBe(true);
+    for (const fm of portableFontsCss.matchAll(/url\(['"]\.\/fonts\/([^'"]+)['"]\)/g)) {
+      expect(
+        fs.existsSync(path.join(repoRoot, 'release/fonts', fm[1])),
+        `Missing release/fonts/${fm[1]}`,
+      ).toBe(true);
+    }
+
+    // 5. @mehan/astryx/eslint AST visitor unit proof (zero external eslint dependency)
+    const reported: string[] = [];
+    const mockCtx = {
+      report: (d: {messageId: string}) => {
+        reported.push(d.messageId);
+      },
+    };
+    const rawVisitor = mehanEslintPlugin.rules['no-raw-controls'].create(mockCtx as never);
+    rawVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'button'},
+      attributes: [],
+    });
+    rawVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'button'},
+      attributes: [
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'className'},
+          value: {type: 'Literal', value: 'mh-btn mh-btn-primary'},
+        },
+      ],
+    });
+    const calcVisitor =
+      mehanEslintPlugin.rules['no-calc-viewport-offset'].create(mockCtx as never);
+    calcVisitor.Literal?.({type: 'Literal', value: 'calc(100dvh - 56px)'});
+    const dashedVisitor =
+      mehanEslintPlugin.rules['no-dashed-empty-state'].create(mockCtx as never);
+    dashedVisitor.Literal?.({type: 'Literal', value: '1px dashed #cbd5e1'});
+    expect(reported).toEqual(['rawControl', 'calcViewport', 'dashedEmpty']);
+
+    // 6. CLI `init --portable --embed-fonts` + `.agents/rules` + `mehan doctor` exit 0 / exit 1 proof
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mehan-doctor-e2e-'));
+    const cliPath = path.join(repoRoot, 'bin/mehan.mjs');
+    try {
+      const embedSiteDir = path.join(tmpDir, 'embedded-site');
+      execFileSync(
+        process.execPath,
+        [cliPath, 'init', embedSiteDir, '--portable', '--embed-fonts'],
+        {stdio: 'pipe'},
+      );
+      const embeddedCss = fs.readFileSync(
+        path.join(embedSiteDir, 'mehan/mehan-portable.css'),
+        'utf8',
+      );
+      expect(embeddedCss).toContain('SIL Open Font License 1.1');
+      expect(embeddedCss).toContain('data:font/woff2;base64,');
+      expect(
+        fs.existsSync(
+          path.join(embedSiteDir, 'mehan/fonts/LICENSE-Bricolage-Grotesque.txt'),
+        ),
+      ).toBe(true);
+      expect(
+        fs.existsSync(
+          path.join(embedSiteDir, '.agents/rules/mehan-design-system.md'),
+        ),
+      ).toBe(true);
+
+      // Write a compliant HTML page and verify `doctor` exits 0
+      const cleanHtmlPath = path.join(embedSiteDir, 'index.html');
+      fs.writeFileSync(
+        cleanHtmlPath,
+        `<!doctype html><html lang="en"><head><link rel="stylesheet" href="./mehan/mehan-portable.css" /></head><body><button type="button" class="mh-btn mh-btn-primary">Save</button><div class="mh-empty"><div data-mh-empty-scene="workbench"></div></div><script src="./mehan/mehan-portable.js"></script></body></html>`,
+        'utf8',
+      );
+      const docOk = execFileSync(
+        process.execPath,
+        [cliPath, 'doctor', embedSiteDir],
+        {stdio: 'pipe', encoding: 'utf8'},
+      );
+      expect(docOk).toContain('Mehan Doctor passed');
+
+      // Verify `doctor` also passes cleanly on React .tsx (with PascalCase <Button>/<TextArea> & arrow callbacks)
+      // and on the Real-Engine `<script type="text/tsx">` starter (`release/mehan-astryx-cdn.html`)!
+      const reactViewDir = path.join(tmpDir, 'react-view');
+      fs.mkdirSync(reactViewDir, {recursive: true});
+      fs.writeFileSync(
+        path.join(reactViewDir, 'Panel.tsx'),
+        `import React, {useRef} from 'react';
+import {Button, TextArea} from '@astryxdesign/core';
+export function Panel({count}: {count: number}) {
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  // Comment mentioning <button> must be ignored
+  return (
+    <div>
+      <Button label="Run" onClick={() => { if (count > 0) fileRef.current?.click(); }} />
+      <TextArea label="Notes" value="" onChange={v => v} />
+      <input ref={fileRef} type="file" style={{display: 'none'}} />
+      <button type="button" onClick={() => count > 0} className="mh-btn mh-btn-secondary">Custom</button>
+    </div>
+  );
+}`,
+        'utf8',
+      );
+      const reactDocOk = execFileSync(
+        process.execPath,
+        [cliPath, 'doctor', reactViewDir],
+        {stdio: 'pipe', encoding: 'utf8'},
+      );
+      expect(reactDocOk).toContain('Mehan Doctor passed');
+
+      const cdnDocOk = execFileSync(
+        process.execPath,
+        [cliPath, 'doctor', path.join(repoRoot, 'release/mehan-astryx-cdn.html')],
+        {stdio: 'pipe', encoding: 'utf8'},
+      );
+      expect(cdnDocOk).toContain('Mehan Doctor passed');
+
+      const studioDocOk = execFileSync(
+        process.execPath,
+        [cliPath, 'doctor', path.join(repoRoot, 'apps/studio/src')],
+        {stdio: 'pipe', encoding: 'utf8'},
+      );
+      expect(studioDocOk).toContain('Mehan Doctor passed');
+
+      // Write a non-compliant HTML page (raw <button> without type/class + ghost .mh-bogus-widget) and verify `doctor` exits non-zero
+      fs.writeFileSync(
+        path.join(embedSiteDir, 'bad.html'),
+        `<!doctype html><html><body><button>Raw</button><div class="mh-bogus-widget"></div></body></html>`,
+        'utf8',
+      );
+      let doctorFailed = false;
+      try {
+        execFileSync(process.execPath, [cliPath, 'doctor', embedSiteDir], {
+          stdio: 'pipe',
+        });
+      } catch {
+        doctorFailed = true;
+      }
+      expect(doctorFailed).toBe(true);
+    } finally {
+      fs.rmSync(tmpDir, {recursive: true, force: true});
+    }
   });
 });

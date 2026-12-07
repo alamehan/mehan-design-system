@@ -253,7 +253,8 @@ export function buildMehanThemeConfig(
           borderStyle: 'none',
           boxShadow: 'var(--mehan-shadow-well)',
           ':focus-within': {
-            boxShadow: 'var(--mehan-shadow-well), 0 0 0 2px var(--color-accent)',
+            boxShadow:
+              'var(--mehan-shadow-well), 0 0 0 2px var(--focus-outline-color)',
           },
         };
 
@@ -837,13 +838,22 @@ export function buildMehanThemeConfig(
       },
       collapsible: {
         base: {
-          ':not([data-divided])': {
-            backgroundColor: 'var(--mehan-tray)',
-            borderWidth: '1px',
-            borderStyle: 'solid',
-            borderColor: 'var(--color-border)',
-            borderRadius: 'var(--radius-container)',
-          },
+          ':not([data-divided])':
+            dna.wellStyle === 'bordered'
+              ? {
+                  backgroundColor: 'var(--mehan-tray)',
+                  borderWidth: '1px',
+                  borderStyle: 'solid',
+                  borderColor: 'var(--color-border)',
+                  borderRadius: 'var(--radius-container)',
+                }
+              : {
+                  backgroundColor: 'var(--mehan-tray)',
+                  borderWidth: '0px',
+                  borderStyle: 'none',
+                  boxShadow: 'var(--mehan-shadow-tray)',
+                  borderRadius: 'var(--radius-container)',
+                },
         },
       },
       'collapsible-trigger': {
@@ -1149,20 +1159,37 @@ export function buildMehanThemeConfig(
         },
       },
       'radio-list-item': {
-        base: {
-          paddingBlock: 'var(--spacing-2)',
-          paddingInline: 'var(--spacing-3)',
-          borderRadius: 'var(--radius-element)',
-          borderWidth: '1px',
-          borderStyle: 'solid',
-          borderColor: 'var(--color-border)',
-          backgroundColor: 'var(--mehan-tray)',
-        },
-        selected: {
-          backgroundColor: lightDark(A.softSolidLight, A.softSolidDark),
-          borderColor: 'var(--color-accent)',
-          boxShadow: '0 0 0 1px var(--color-accent)',
-        },
+        base:
+          dna.wellStyle === 'bordered'
+            ? {
+                paddingBlock: 'var(--spacing-2)',
+                paddingInline: 'var(--spacing-3)',
+                borderRadius: 'var(--radius-element)',
+                borderWidth: '1px',
+                borderStyle: 'solid',
+                borderColor: 'var(--color-border)',
+                backgroundColor: 'var(--mehan-tray)',
+              }
+            : {
+                paddingBlock: 'var(--spacing-2)',
+                paddingInline: 'var(--spacing-3)',
+                borderRadius: 'var(--radius-element)',
+                borderWidth: '0px',
+                borderStyle: 'none',
+                boxShadow: 'var(--mehan-shadow-tray)',
+                backgroundColor: 'var(--mehan-tray)',
+              },
+        selected:
+          dna.wellStyle === 'bordered'
+            ? {
+                backgroundColor: lightDark(A.softSolidLight, A.softSolidDark),
+                borderColor: 'var(--color-accent)',
+                boxShadow: '0 0 0 1px var(--color-accent)',
+              }
+            : {
+                backgroundColor: lightDark(A.softSolidLight, A.softSolidDark),
+                boxShadow: 'inset 0 0 0 2px var(--color-accent)',
+              },
       },
 
       // Content Primitives (Code, CodeBlock, Blockquote, Citation, Token, Avatar, Thumbnail)
@@ -1338,6 +1365,49 @@ export function buildMehanThemeConfig(
       '--mehan-shadow-primary-pressed': `inset 0 1px 0 ${lightDark('rgba(255, 255, 255, 0.18)', 'rgba(255, 255, 255, 0.16)')}, ${lipPressedInset}inset 0 2px 4px ${lightDark(A.buttonPressedInner, 'rgba(0, 0, 0, 0.45)')}, 0 ${px(1 * depth)} ${px(2 * depth)} ${lightDark(A.buttonContactShadow, 'rgba(0, 0, 0, 0.45)')}`,
       '--mehan-shadow-danger': `inset 0 1px 0 ${lightDark('#ffffff', 'rgba(255, 255, 255, 0.08)')}, inset 0 -2px 0 ${lightDark('rgba(185, 28, 28, 0.18)', 'rgba(0, 0, 0, 0.38)')}, 0 0 0 1px ${lightDark('rgba(185, 28, 28, 0.08)', 'rgba(248, 113, 113, 0.18)')}, 0 1px 1.5px ${lightDark('rgba(185, 28, 28, 0.08)', 'rgba(0, 0, 0, 0.35)')}, 0 ${px(5 * depth)} ${px(9 * depth)} -4px ${lightDark('rgba(185, 28, 28, 0.24)', 'rgba(0, 0, 0, 0.45)')}`,
       '--mehan-shadow-danger-pressed': `inset 0 1px 2.5px ${lightDark('rgba(185, 28, 28, 0.22)', 'rgba(0, 0, 0, 0.55)')}, inset 0 0 0 1px ${lightDark('rgba(185, 28, 28, 0.12)', 'rgba(248, 113, 113, 0.18)')}`,
+      '--mehan-shadow-tray': `inset 0 0 0 1px ${lightDark(`rgba(${sRgb}, 0.045)`, 'rgba(255, 255, 255, 0.045)')}, inset 0 0 0 1px var(--mehan-edge-control)`,
+      '--mehan-focus-ring': `0 0 0 2px ${lightDark(L.paper, D.paper)}, 0 0 0 4px ${lightDark(L.ink, D.ink)}`,
+      '--mehan-selected-ring': `0 0 0 2px ${lightDark(L.surface, D.surface)}, 0 0 0 4px ${lightDark(A.accentLight, A.accentDark)}`,
+      '--mehan-scene-shadow': [
+        dna.sceneTokens.light.shadow,
+        dna.sceneTokens.dark.shadow,
+      ],
+      '--mehan-scene-card-bg': [
+        dna.sceneTokens.light.cardBg,
+        dna.sceneTokens.dark.cardBg,
+      ],
+      '--mehan-scene-card-sub': [
+        dna.sceneTokens.light.cardSub,
+        dna.sceneTokens.dark.cardSub,
+      ],
+      '--mehan-scene-card-edge': [
+        dna.sceneTokens.light.cardEdge,
+        dna.sceneTokens.dark.cardEdge,
+      ],
+      '--mehan-scene-glass-fill': [
+        dna.sceneTokens.light.glassFill,
+        dna.sceneTokens.dark.glassFill,
+      ],
+      '--mehan-scene-glass-edge': [
+        dna.sceneTokens.light.glassEdge,
+        dna.sceneTokens.dark.glassEdge,
+      ],
+      '--mehan-scene-accent': [
+        dna.sceneTokens.light.accent,
+        dna.sceneTokens.dark.accent,
+      ],
+      '--mehan-scene-accent-soft': [
+        dna.sceneTokens.light.accentSoft,
+        dna.sceneTokens.dark.accentSoft,
+      ],
+      '--mehan-scene-accent-lip': [
+        dna.sceneTokens.light.accentLip,
+        dna.sceneTokens.dark.accentLip,
+      ],
+      '--mehan-scene-ink': [
+        dna.sceneTokens.light.ink,
+        dna.sceneTokens.dark.ink,
+      ],
       ...(options.localTokens ?? {}),
     },
 

@@ -922,7 +922,7 @@ export function useCatalogCoreLayoutOverlays(): SpecimenDefinition[] {
           content={
             <div style={{padding: 10, maxWidth: 220}}>
               <VStack gap={1}>
-                <Text weight="semibold">@mehan/astryx v1.0.0</Text>
+                <Text weight="semibold">@mehan/astryx v1.1.0</Text>
                 <Text type="supporting" color="secondary">
                   Zero-fork tactile layer on Meta Astryx ~0.7.17.
                 </Text>
@@ -1130,11 +1130,11 @@ export function useCatalogCoreLayoutOverlays(): SpecimenDefinition[] {
       pkg: 'core',
       summaryEn: 'Semantic `<ul>`/`<ol>` row collection replacing noisy stacked cards on narrow screens.',
       summaryId: 'Daftar baris semantik rapi sebagai pengganti tumpukan kartu berulang.',
-      code: `<List hasDividers><ListItem label="mehan-astryx-1.0.0.tgz" description="Offline tarball" /></List>`,
+      code: `<List hasDividers><ListItem label="mehan-astryx-1.1.0.tgz" description="Offline tarball" /></List>`,
       render: () => (
         <List density="compact" hasDividers>
           <ListItem
-            label="mehan-astryx-1.0.0.tgz"
+            label="mehan-astryx-1.1.0.tgz"
             description="Verified offline npm tarball"
             endContent={<Badge variant="neutral" label="81 files" />}
           />
@@ -1284,7 +1284,7 @@ export function useCatalogCoreLayoutOverlays(): SpecimenDefinition[] {
       pkg: 'core',
       summaryEn: 'Hides visual text while preserving full announcement for assistive screen readers.',
       summaryId: 'Menyembunyikan teks secara visual namun tetap terbaca utuh oleh screen reader.',
-      code: `<button><Sparkles size={14} /><VisuallyHidden>Generate theme</VisuallyHidden></button>`,
+      code: `<button type="button" className="mh-icon-btn"><Sparkles size={14} /><VisuallyHidden>Generate theme</VisuallyHidden></button>`,
       render: () => (
         <HStack gap={2} vAlign="center">
           <Badge variant="info" label="a11y" />

@@ -32,9 +32,9 @@ test.describe('Stage 4 — Expanded 12-Chapter UX Playbook (U1-U6), Bilingual ID
 
     // 1. Default language is ID: verify localized Components badge ("131 spesimen aktif") & UX & Bahasa ("12 Bab · Terindeks AI")
     await page.getByRole('tab', {name: 'Komponen'}).click();
-    await expect(page.getByText('142 spesimen aktif')).toBeVisible();
+    await expect(page.getByText('147 spesimen aktif')).toBeVisible();
     await expect(
-      page.getByRole('radio', {name: 'Ekstensi Mehan (39)'}),
+      page.getByRole('radio', {name: 'Ekstensi Mehan (44)'}),
     ).toBeVisible();
 
     await page.getByRole('tab', {name: 'UX & Bahasa'}).click();

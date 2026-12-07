@@ -719,7 +719,7 @@ export function useCatalogCoreFormsViz(): SpecimenDefinition[] {
       pkg: 'core',
       summaryEn: 'Accessible label, helper text, and validation message wrapper for custom controls.',
       summaryId: 'Pembungkus semantik label, petunjuk, dan validasi untuk elemen input kustom.',
-      code: `<Field label="Custom slug" inputID="slug-id" description="Lowercase kebab-case"><input id="slug-id" /></Field>`,
+      code: `<Field label="Custom slug" inputID="slug-id" description="Lowercase kebab-case"><input id="slug-id" className="mh-input" /></Field>`,
       render: () => (
         <Field
           label="Custom native control"
@@ -728,6 +728,7 @@ export function useCatalogCoreFormsViz(): SpecimenDefinition[] {
         >
           <input
             id="catalog-custom-native-input"
+            className="mh-input"
             defaultValue="mehan-v1"
             style={{
               width: '100%',

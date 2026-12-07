@@ -6,12 +6,14 @@ import {
   ColorWell,
   CopyButton,
   GradientPicker,
+  IconTile,
   MiddleTruncate,
   SplitButton,
   ThemeSwitch,
   type AnchorPosition,
   type GradientStop,
 } from '@mehan/astryx';
+import {Compass, Layers, Sparkles} from 'lucide-react';
 import type {SpecimenDefinition} from './SpecimenCard';
 
 export function useCatalogMehanControls(): SpecimenDefinition[] {
@@ -115,6 +117,30 @@ export function useCatalogMehanControls(): SpecimenDefinition[] {
       code: `<ThemeSwitch value={mode} onChange={setMode} />`,
       render: () => (
         <ThemeSwitch value={themePref} onChange={setThemePref} />
+      ),
+    },
+    {
+      id: 'icon-tile',
+      name: 'IconTile',
+      category: 'Content',
+      pkg: 'mehan',
+      summaryEn:
+        'Tactile 2.5D rounded product and feature emblem with calm motion discipline (still, hover-triggered for topbars, or gentle loop for hero showcases).',
+      summaryId:
+        'Emblem produk dan fitur 2.5D taktil dengan disiplin gerak tenang (diam di bilah atas, hidup saat disentuh kursor, atau berayun lembut di panggung utama).',
+      code: `<IconTile size="sm" tone="accent" motion="hover" label="Product mark"><Layers size={16} /></IconTile>`,
+      render: () => (
+        <HStack gap={3} vAlign="center" wrap="wrap">
+          <IconTile size="sm" tone="accent" motion="hover" label="Topbar hover mark">
+            <Layers size={16} />
+          </IconTile>
+          <IconTile size="md" tone="surface" motion="still" label="Feature surface mark">
+            <Compass size={18} />
+          </IconTile>
+          <IconTile size="lg" tone="success" motion="loop" label="Hero showcase mark">
+            <Sparkles size={22} />
+          </IconTile>
+        </HStack>
       ),
     },
     {

@@ -17,7 +17,7 @@ import {
 } from '@astryxdesign/core';
 import {ExternalLink, FolderGit2, Globe, Heart, ShieldCheck, Sparkles} from 'lucide-react';
 import {MehanLogoMark} from './MehanLogoMark';
-import type {StudioLang} from '../studioState';
+import {STUDIO_VERSION, type StudioLang} from '../studioState';
 
 export type StudioInfoTab = 'overview' | 'how' | 'privacy' | 'shortcuts' | 'about';
 
@@ -361,7 +361,7 @@ export function StudioInfoDialog({
                       <div className="mh-about-hero-meta">
                         <HStack gap={2} vAlign="center" wrap="wrap">
                           <Heading level={3}>Mehan Design System</Heading>
-                          <Badge variant="info" label="v1.0.0" />
+                          <Badge variant="info" label={`v${STUDIO_VERSION}`} />
                           <Badge variant="neutral" label="MIT License" />
                         </HStack>
                         <Text color="secondary">
@@ -444,8 +444,8 @@ export function StudioInfoDialog({
                         </Text>
                         <Text type="supporting" color="secondary">
                           {isId
-                            ? 'Seluruh huruf bawaan (Bricolage Grotesque, Figtree, Plus Jakarta Sans, Albert Sans, Outfit, Poppins, Montserrat, Fraunces, Crimson Text, Geist Mono, JetBrains Mono) berlisensi SIL Open Font License 1.1, dan ikon antarmuka menggunakan Lucide (ISC).'
-                            : 'Bundled typefaces (Bricolage Grotesque, Figtree, Plus Jakarta Sans, Albert Sans, Outfit, Poppins, Montserrat, Fraunces, Crimson Text, Geist Mono, JetBrains Mono) are licensed under SIL Open Font License 1.1; icons use Lucide (ISC).'}
+                            ? 'Seluruh huruf bawaan (Bricolage Grotesque, Figtree, Albert Sans, Outfit, Poppins, Montserrat, Fraunces, Crimson Text, Geist Mono, JetBrains Mono) berlisensi SIL Open Font License 1.1, dan ikon antarmuka menggunakan Lucide (ISC).'
+                            : 'Bundled typefaces (Bricolage Grotesque, Figtree, Albert Sans, Outfit, Poppins, Montserrat, Fraunces, Crimson Text, Geist Mono, JetBrains Mono) are licensed under SIL Open Font License 1.1; icons use Lucide (ISC).'}
                         </Text>
                       </Stack>
                     </Collapsible>

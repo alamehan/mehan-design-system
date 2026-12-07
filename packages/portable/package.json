@@ -1,7 +1,7 @@
 {
   "name": "@mehan/portable",
-  "version": "1.0.0",
-  "description": "Zero-dependency portable CSS, vanilla interactive runtime, and 1-click Claude/Gemini single-HTML AI Prototype Kit for Mehan Design System.",
+  "version": "1.1.0",
+  "description": "Zero-dependency portable CSS, self-hosted SIL OFL WOFF2 font bridge, vanilla interactive runtime, and dual single-HTML AI Prototype Kits for Mehan Design System.",
   "license": "MIT",
   "homepage": "https://github.com/alamehan/mehan-design-system/tree/main/packages/portable",
   "repository": {
@@ -21,7 +21,10 @@
       "default": "./dist/index.js"
     },
     "./mehan-portable.css": "./dist/mehan-portable.css",
-    "./mehan-portable.js": "./dist/mehan-portable.js"
+    "./mehan-fonts.css": "./dist/mehan-fonts.css",
+    "./mehan-portable.js": "./dist/mehan-portable.js",
+    "./MEHAN-AI-PROTOTYPE-KIT.md": "./dist/MEHAN-AI-PROTOTYPE-KIT.md",
+    "./MEHAN-PORTABLE-AI-KIT.md": "./dist/MEHAN-PORTABLE-AI-KIT.md"
   },
   "files": [
     "dist",
