@@ -1695,6 +1695,16 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
         "required": false
       },
       {
+        "name": "stagePadding",
+        "type": "'padded' | 'flush'",
+        "required": false
+      },
+      {
+        "name": "hasPanelToggles",
+        "type": "boolean",
+        "required": false
+      },
+      {
         "name": "enableShortcuts",
         "type": "boolean",
         "required": false

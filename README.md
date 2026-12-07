@@ -59,7 +59,7 @@ Teams building modern digital products often get stuck between two painful choic
 Install Meta Astryx from `npm` alongside the pre-packed Mehan release tarball from this repository:
 
 ```bash
-pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx-1.1.0.tgz"
+pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx-1.1.1.tgz"
 pnpm add -D @astryxdesign/cli@~0.7.17 && pnpm exec astryx init --features agents
 ```
 
@@ -119,7 +119,7 @@ flowchart LR
 | [`apps/studio`](./apps/studio) | `@mehan/studio` — Interactive bilingual (`EN`/`ID`) Studio organized into `components/`, `views/`, `catalog/`, `templates/`, and `theme-editor/`. |
 | [`bin/mehan.mjs`](./bin/mehan.mjs) | Cross-platform project scaffolding, compliance doctor & token CLI (`init`, `doctor`, `tokens`, `ai-kit`, `set-scope`). |
 | [`scripts/`](./scripts) | [`pack-release.mjs`](./scripts/pack-release.mjs) release bundler plus one-click Windows (`.cmd`) and macOS/Linux (`.command`) launchers. |
-| [`release/`](./release) | Pre-packed tarballs (`mehan-dna-1.1.0.tgz`, `mehan-astryx-1.1.0.tgz`, `mehan-portable-1.1.0.tgz`), Portable CSS/Fonts/JS, AI Kits, CDN HTML, and W3C tokens. |
+| [`release/`](./release) | Pre-packed tarballs (`mehan-dna-1.1.1.tgz`, `mehan-astryx-1.1.1.tgz`, `mehan-portable-1.1.1.tgz`), Portable CSS/Fonts/JS, AI Kits, CDN HTML, and W3C tokens. |
 | [`docs/`](./docs) | **[`DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** — Complete blueprint for building sibling domain design systems. |
 | [`tests/`](./tests) | [`tests/unit/`](./tests/unit) (Vitest contrast, CLI & repo-hygiene proofs) and [`tests/e2e/`](./tests/e2e) (Playwright visual & `axe` WCAG 2.2 AA suites). |
 

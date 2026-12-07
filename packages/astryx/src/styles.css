@@ -3803,8 +3803,9 @@
   .mehan-studio-pane-head {
     flex: none;
     padding: 8px 12px;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
     color: var(--color-text-secondary);
     border-bottom: 1px solid var(--color-border);
   }
@@ -3819,8 +3820,19 @@
     flex: 1 1 auto;
     min-width: 0;
     min-height: 0;
+    padding: 16px;
     overflow: auto;
+    box-sizing: border-box;
     background-color: var(--mehan-paper, var(--color-background-body));
+  }
+  .mehan-studio-stage[data-stage-padding="flush"],
+  .mehan-studio-stage:has(> .mehan-canvas-stage:only-child) {
+    padding: 0;
+  }
+  .mehan-studio-stage > .mehan-canvas-stage:only-child {
+    border-radius: 0;
+    height: 100%;
+    box-sizing: border-box;
   }
   .mehan-studio-statusbar {
     flex: none;
@@ -3830,7 +3842,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    font-size: 12px;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
     color: var(--color-text-secondary);
     background-color: var(--mehan-tray, var(--color-background-surface));
     border-top: 1px solid var(--color-border);
@@ -4084,5 +4097,31 @@
       box-shadow: none;
       border: 1px solid #d4d4d8;
     }
+  }
+}
+
+@layer astryx-theme {
+  /* Full-bleed modal/popup search header inputs never draw an inner focus ring box */
+  .astryx-command-palette-input input:focus,
+  .astryx-command-palette-input input:focus-visible,
+  .astryx-selector-search input:focus,
+  .astryx-selector-search input:focus-visible,
+  .astryx-multi-selector-search input:focus,
+  .astryx-multi-selector-search input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  .astryx-command-palette-input {
+    color: var(--color-text-secondary);
+  }
+  .astryx-command-palette-input input {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+  dialog.astryx-dialog::backdrop,
+  dialog.astryx-alert-dialog::backdrop {
+    background-color: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(2.5px);
   }
 }

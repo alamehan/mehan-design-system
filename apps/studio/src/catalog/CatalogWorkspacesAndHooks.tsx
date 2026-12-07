@@ -184,76 +184,112 @@ export function useCatalogWorkspacesAndHooks(): SpecimenDefinition[] {
       span: 'wide',
       flush: true,
       summaryEn:
-        'Zero-outer-scroll 100dvh flex-chain studio shell (topbar -> rails + stage -> statusBar) with ghost PanelToggleButton and automatic 200% zoom scroll release.',
+        'Full-viewport (100dvh) creative/canvas IDE frame with built-in PanelToggleButtons, flush artboard stage, and bottom telemetry statusBar (0px outer scroll).',
       summaryId:
-        'Kerangka studio penuh layar tanpa scroll ganda (bilah atas -> panel samping + kanvas -> bilah status) dengan PanelToggleButton netral dan pelepasan scroll otomatis.',
-      code: `<StudioShell\n  topbar={<HStack ...><PanelToggleButton side="start" isOpen={open} label="Toggle layers" onToggle={toggle} /></HStack>}\n  startRail={{title: 'Layers', isOpen: open, onOpenChange: setOpen, content: <Tree />}}\n  endInspector={{title: 'Properties', content: <Inspector />}}\n  statusBar={<Text type="supporting">60fps · Ready</Text>}\n>\n  {stage}\n</StudioShell>`,
+        'Kerangka editor kreatif & kanvas layar penuh (100dvh) dengan PanelToggleButton bawaan, panggung artboard penuh, dan bilah status telemetri bawah (tanpa scroll luar).',
+      code: `<StudioShell\n  topbar={<HStack ...><Text weight="semibold">Vector Stage</Text><Badge variant="neutral" label="Select · V" /></HStack>}\n  startRail={{title: 'Layers', isOpen: open, onOpenChange: setOpen, content: <LayerTree />}}\n  endInspector={{title: 'Inspector', isOpen: insp, onOpenChange: setInsp, content: <Inspector />}}\n  statusBar={<Text type="supporting">00:04.12 · 60 fps · Snap 8px</Text>}\n>\n  <CanvasStage backdrop="dots" minHeight="100%">{artboard}</CanvasStage>\n</StudioShell>`,
       render: () => (
         <StudioShell
           enableShortcuts={false}
-          height={240}
+          height={252}
+          stagePadding="flush"
           label="Embedded StudioShell specimen"
           topbar={
             <HStack hAlign="between" vAlign="center" gap={2} width="100%">
               <HStack gap={1.5} vAlign="center">
-                <PanelToggleButton
-                  side="start"
-                  isOpen={studioRailOpen}
-                  label="Toggle layers panel"
-                  onToggle={() => setStudioRailOpen(prev => !prev)}
-                />
-                <Text weight="semibold">Vector Workbench</Text>
+                <Text weight="semibold">Vector Stage</Text>
+                <Badge variant="neutral" label="Select · V" />
               </HStack>
-              <PanelToggleButton
-                side="end"
-                isOpen={studioInspOpen}
-                label="Toggle inspector panel"
-                onToggle={() => setStudioInspOpen(prev => !prev)}
-              />
+              <HStack gap={1.5} vAlign="center">
+                <Code>1280 × 720</Code>
+                <Badge variant="info" label="100%" />
+              </HStack>
             </HStack>
           }
           startRail={{
             title: 'Layers',
-            width: 164,
+            width: 158,
             isOpen: studioRailOpen,
             onOpenChange: setStudioRailOpen,
             content: (
               <Stack gap={1}>
-                <Badge variant="info" label="Artboard 01" />
-                <Text type="supporting" color="secondary">
-                  min-height: 0 rail scroll
-                </Text>
+                <div
+                  style={{
+                    padding: '5px 8px',
+                    borderRadius: 'var(--radius-inner, 7px)',
+                    backgroundColor: 'var(--color-background-card)',
+                    boxShadow: 'inset 0 0 0 1.5px var(--color-accent)',
+                    color: 'var(--color-text-primary)',
+                    fontSize: 12,
+                    fontWeight: 600,
+                  }}
+                >
+                  ▸ Hero Artboard
+                </div>
+                <div style={{padding: '4px 8px', fontSize: 12, color: 'var(--color-text-secondary)'}}>
+                  ● Rim Keylight
+                </div>
+                <div style={{padding: '4px 8px', fontSize: 12, color: 'var(--color-text-secondary)'}}>
+                  ◻ Camera Path
+                </div>
               </Stack>
             ),
           }}
           endInspector={{
             title: 'Inspector',
-            width: 176,
+            width: 168,
             isOpen: studioInspOpen,
             onOpenChange: setStudioInspOpen,
             content: (
               <Stack gap={1}>
-                <Text type="supporting" color="secondary">
-                  Morphs to Drawer on mobile
-                </Text>
+                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 12}}>
+                  <span style={{color: 'var(--color-text-secondary)'}}>Position</span>
+                  <Code>120, 64</Code>
+                </div>
+                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 12}}>
+                  <span style={{color: 'var(--color-text-secondary)'}}>Scale</span>
+                  <Code>1.00×</Code>
+                </div>
+                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 12}}>
+                  <span style={{color: 'var(--color-text-secondary)'}}>Mobile</span>
+                  <span style={{color: 'var(--color-text-secondary)'}}>Drawer</span>
+                </div>
               </Stack>
             ),
           }}
           statusBar={
             <HStack hAlign="between" vAlign="center" width="100%">
               <Text type="supporting" color="secondary">
-                100% zoom · Snap on
+                00:04.12 · 60 fps · Snap 8px
               </Text>
-              <Badge variant="success" label="0px outer scroll" />
+              <Badge variant="success" label="100dvh · 0px outer scroll" />
             </HStack>
           }
         >
-          <Stack gap={1}>
-            <Text weight="semibold">Center Canvas Stage</Text>
-            <Text type="supporting" color="secondary">
-              Replaces fragile calc(100dvh - 56px) math with an unbroken flex chain.
-            </Text>
-          </Stack>
+          <CanvasStage
+            backdrop="dots"
+            minHeight="100%"
+            label="StudioShell embedded vector canvas"
+          >
+            <div
+              style={{
+                padding: '12px 16px',
+                borderRadius: 'var(--radius-element, 10px)',
+                backgroundColor: 'var(--color-background-card)',
+                boxShadow:
+                  '0 0 0 1.5px var(--color-accent), var(--shadow-low)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <Badge variant="info" label="Frame 01 · Hero" />
+              <Text type="supporting" color="secondary">
+                Pure flex min-height: 0 canvas stage
+              </Text>
+            </div>
+          </CanvasStage>
         </StudioShell>
       ),
     },
@@ -265,9 +301,9 @@ export function useCatalogWorkspacesAndHooks(): SpecimenDefinition[] {
       span: 'wide',
       flush: true,
       summaryEn:
-        'Flexible multi-panel workspace that handles sidebars, inspector drawers on mobile, and comfortable scrolling at 200% zoom.',
+        'Multi-pane SaaS & CRUD application workspace for service explorers, tables, and master-detail forms with mobile drawer adaptation.',
       summaryId:
-        'Kerangka ruang kerja fleksibel yang mengatur panel samping, laci otomatis di layar ponsel, dan scroll aman saat layar diperbesar 200%.',
+        'Tata letak aplikasi bisnis multi-panel untuk daftar layanan, tabel, dan formulir master-detail dengan laci otomatis di layar ponsel.',
       code: `<WorkspaceLayout\n  toolbar={<Toolbar ... />}\n  startPane={{title: 'Services', content: <Nav />, isCollapsible: true}}\n  endPane={{title: 'Inspector', isOpen, onOpenChange: setIsOpen, content: <Details />}}\n>\n  {children}\n</WorkspaceLayout>`,
       render: () => (
         <WorkspaceLayout

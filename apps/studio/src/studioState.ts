@@ -23,7 +23,7 @@ export const GITHUB_REPO_URL =
   rawRepoField.trim().length > 0
     ? rawRepoField.trim().replace(/^git\+/, '').replace(/\.git$/, '').replace(/\/$/, '')
     : 'https://github.com/alamehan/mehan-design-system';
-export const STUDIO_VERSION = rootPkg.version ?? '1.1.0';
+export const STUDIO_VERSION = rootPkg.version ?? '1.1.1';
 export const STUDIO_MINOR_VERSION = STUDIO_VERSION.split('.').slice(0, 2).join('.');
 export const STUDIO_RUNTIME_PREFIX =
   /^@([a-z0-9-]+)\//i.exec(astryxPkg.name ?? '')?.[1]?.toLowerCase() ?? 'mehan';

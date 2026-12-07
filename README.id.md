@@ -59,7 +59,7 @@ Saat membangun aplikasi digital modern, banyak tim terjebak di antara dua piliha
 Pasang mesin dasar Meta Astryx dari `npm` bersama paket rilis Mehan dari repositori ini:
 
 ```bash
-pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx-1.1.0.tgz"
+pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx-1.1.1.tgz"
 pnpm add -D @astryxdesign/cli@~0.7.17 && pnpm exec astryx init --features agents
 ```
 
@@ -119,7 +119,7 @@ flowchart LR
 | [`apps/studio`](./apps/studio) | `@mehan/studio` — Aplikasi Studio interaktif (`ID`/`EN`) yang tertata dalam `components/`, `views/`, `catalog/`, `templates/`, dan `theme-editor/`. |
 | [`bin/mehan.mjs`](./bin/mehan.mjs) | CLI lintas sistem operasi untuk inisialisasi proyek, pemeriksaan kepatuhan & ekspor token (`init`, `doctor`, `tokens`, `ai-kit`, `set-scope`). |
 | [`scripts/`](./scripts) | Orkestrator rilis [`pack-release.mjs`](./scripts/pack-release.mjs) serta skrip jalan pintas satu klik untuk Windows (`.cmd`) dan macOS/Linux (`.command`). |
-| [`release/`](./release) | Paket siap pasang (`mehan-dna-1.1.0.tgz`, `mehan-astryx-1.1.0.tgz`, `mehan-portable-1.1.0.tgz`), CSS/Font/JS Portable, AI Kits, HTML CDN, dan token W3C. |
+| [`release/`](./release) | Paket siap pasang (`mehan-dna-1.1.1.tgz`, `mehan-astryx-1.1.1.tgz`, `mehan-portable-1.1.1.tgz`), CSS/Font/JS Portable, AI Kits, HTML CDN, dan token W3C. |
 | [`docs/`](./docs) | **[`DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** — Cetak biru lengkap membangun Design System saudara. |
 | [`tests/`](./tests) | [`tests/unit/`](./tests/unit) (tes matematika warna, CLI & kerapian repo via Vitest) dan [`tests/e2e/`](./tests/e2e) (tes visual browser & aksesibilitas `axe` via Playwright). |
 

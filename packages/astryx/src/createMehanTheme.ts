@@ -383,6 +383,13 @@ export function buildMehanThemeConfig(
         base: {
           letterSpacing: '-0.018em',
         },
+        'level:2': {
+          ':where(.astryx-dialog-header-title-block *, .astryx-drawer-header *)': {
+            fontSize: '1.125rem',
+            lineHeight: '1.3',
+            letterSpacing: '-0.02em',
+          },
+        },
         'type:display-1': {
           fontWeight: '700',
           letterSpacing: '-0.03em',
@@ -614,9 +621,97 @@ export function buildMehanThemeConfig(
       },
       tokenizer: {base: RECESSED_INPUT_BASE, ...INPUT_STATUS_VARS},
       'power-search': {base: RECESSED_INPUT_BASE},
-      'command-palette-input': {base: RECESSED_INPUT_BASE},
-      'selector-search': {base: RECESSED_INPUT_BASE},
-      'multi-selector-search': {base: RECESSED_INPUT_BASE},
+      // Full-bleed header search rows inside already-framed floating overlays (never draw a clipped outer 2px ring!)
+      'command-palette-input': {
+        base: {
+          backgroundColor: 'transparent',
+          borderWidth: '0px',
+          borderStyle: 'none',
+          boxShadow: 'none',
+          paddingBlock: '12px',
+          paddingInline: '16px',
+          gap: '10px',
+          ':focus-within': {
+            boxShadow: 'none',
+          },
+        },
+      },
+      'command-palette-list': {
+        base: {
+          padding: '8px',
+          gap: '2px',
+        },
+      },
+      'command-palette-group': {
+        base: {
+          gap: '2px',
+          paddingBlock: '4px',
+        },
+      },
+      'command-palette-group-heading': {
+        base: {
+          fontSize: '11.5px',
+          fontWeight: '600',
+          letterSpacing: '-0.005em',
+          color: 'var(--color-text-secondary)',
+          paddingInline: '10px',
+          paddingBlock: '4px',
+        },
+      },
+      'command-palette-item': {
+        base: {
+          borderRadius: 'var(--radius-element)',
+          paddingBlock: '8px',
+          paddingInline: '12px',
+          minHeight: '40px',
+          fontWeight: '500',
+          transitionProperty: 'background-color, box-shadow, color',
+          transitionDuration: '120ms',
+        },
+        highlighted: {
+          backgroundColor: lightDark(A.softSolidLight, A.softSolidDark),
+          color: 'var(--color-text-primary)',
+          boxShadow: `inset 0 0 0 1px ${lightDark(withHexAlpha(A.accentLight, 0.22), withHexAlpha(A.accentDark, 0.3))}`,
+        },
+        selected: {
+          backgroundColor: lightDark(A.softSolidLight, A.softSolidDark),
+          color: 'var(--color-text-primary)',
+          boxShadow: `inset 0 0 0 1.5px ${lightDark(withHexAlpha(A.accentLight, 0.36), withHexAlpha(A.accentDark, 0.44))}`,
+          fontWeight: '600',
+        },
+      },
+      'command-palette-footer': {
+        base: {
+          backgroundColor: 'var(--mehan-tray)',
+          paddingBlock: '9px',
+          paddingInline: '14px',
+          gap: '16px',
+          fontSize: '12px',
+          color: 'var(--color-text-secondary)',
+        },
+      },
+      'selector-search': {
+        base: {
+          backgroundColor: 'transparent',
+          borderWidth: '0px',
+          borderStyle: 'none',
+          boxShadow: 'none',
+          ':focus-within': {
+            boxShadow: 'none',
+          },
+        },
+      },
+      'multi-selector-search': {
+        base: {
+          backgroundColor: 'transparent',
+          borderWidth: '0px',
+          borderStyle: 'none',
+          boxShadow: 'none',
+          ':focus-within': {
+            boxShadow: 'none',
+          },
+        },
+      },
       selector: {
         'variant:input': RECESSED_INPUT_BASE,
         'variant:secondary': SECONDARY_SELECTOR,
@@ -901,16 +996,35 @@ export function buildMehanThemeConfig(
       // Borderless Floating Overlays (shadow-med / shadow-high own the 1px rim + highlight!)
       dialog: {
         base: {
-          borderRadius: 'var(--radius-page)',
+          borderRadius: 'calc(var(--radius-container) + 4px)',
           borderWidth: '0px',
           borderStyle: 'none',
+          padding: dna.density === 'compact' ? 'var(--spacing-4)' : 'var(--spacing-5)',
+          boxShadow: 'var(--shadow-high)',
         },
       },
       'alert-dialog': {
         base: {
-          borderRadius: 'var(--radius-page)',
+          borderRadius: 'calc(var(--radius-container) + 4px)',
           borderWidth: '0px',
           borderStyle: 'none',
+          padding: dna.density === 'compact' ? 'var(--spacing-4)' : 'var(--spacing-5)',
+          boxShadow: 'var(--shadow-high)',
+        },
+      },
+      'alert-dialog-title': {
+        base: {
+          fontSize: '1.125rem',
+          lineHeight: '1.3',
+          letterSpacing: '-0.02em',
+        },
+      },
+      'layout-footer': {
+        'container:dialog+divider:true': {
+          backgroundColor: 'var(--mehan-tray)',
+        },
+        'container:drawer+divider:true': {
+          backgroundColor: 'var(--mehan-tray)',
         },
       },
       drawer: {

@@ -334,10 +334,17 @@ test.describe('Mehan v1.1 — Portable 1:1 Parity, 2.5D Hydration, Role-Based Al
       .getByRole('tab', {name: 'Components'})
       .click();
 
-    // Layout -> StudioShell
+    // Layout -> StudioShell (verify strictly single start/end PanelToggleButtons, zero duplicates!)
     const studioCard = page.locator('[data-component="studio-shell"]');
     await expect(studioCard).toBeVisible();
-    await studioCard.getByRole('button', {name: 'Toggle layers panel'}).click();
+    await expect(
+      studioCard.locator('.mehan-studio-topbar button'),
+    ).toHaveCount(2);
+    await studioCard.getByRole('button', {name: 'Hide Layers'}).click();
+    await expect(
+      studioCard.getByRole('button', {name: 'Show Layers'}),
+    ).toBeVisible();
+    await studioCard.getByRole('button', {name: 'Show Layers'}).click();
 
     // Form Controls -> ChoiceTiles
     await page

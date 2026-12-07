@@ -1,4 +1,4 @@
-# `@mehan/astryx` (`v1.1.0`)
+# `@mehan/astryx` (`v1.1.1`)
 
 Official provider and tactile extension layer on top of **Meta Astryx (`@astryxdesign/core ~0.7.17`)** — keeping every Meta Astryx WAI-ARIA primitive intact while adding curated OKLCH tactile atmospheres, brand accents, parametric + slot-level theming (`createMehanTheme`), self-hosted OFL WOFF2 font families, universal workspace & creative components, ergonomic runtime hooks, and AI-indexed UX guides.
 

@@ -92,6 +92,20 @@ export interface StudioShellProps {
    * @default '100dvh'
    */
   height?: number | string;
+  /**
+   * Center stage padding strategy: `'padded'` applies comfortable `16px` breathing room
+   * for regular content (while auto-collapsing to `0` if a single `<CanvasStage>` child is
+   * mounted), whereas `'flush'` forces edge-to-edge `0px` stage bleed.
+   * @default 'padded'
+   */
+  stagePadding?: 'padded' | 'flush';
+  /**
+   * Automatically render neutral start/end `<PanelToggleButton>` controls in the studio topbar
+   * whenever `startRail` or `endInspector` is configured. Set `false` only when placing custom
+   * panel toggle controls inside `topbar`.
+   * @default true
+   */
+  hasPanelToggles?: boolean;
   /** Enable `Mod+\` start-rail toggle and `Escape` inspector close. @default true */
   enableShortcuts?: boolean;
   /** Accessible landmark label. @default 'Studio workspace' */
@@ -112,6 +126,8 @@ export function StudioShell({
   endInspector,
   statusBar,
   height = '100dvh',
+  stagePadding = 'padded',
+  hasPanelToggles = true,
   enableShortcuts = true,
   label = 'Studio workspace',
   className,
@@ -189,9 +205,9 @@ export function StudioShell({
       data-viewport-lock={isLocked ? 'locked' : 'released'}
       style={resolvedHeight ? {height: resolvedHeight} : undefined}
     >
-      {(topbar || startRail || endInspector) && (
+      {(topbar || (hasPanelToggles && (startRail || endInspector))) && (
         <header className="mehan-studio-topbar">
-          {startRail && (
+          {hasPanelToggles && startRail && (
             <PanelToggleButton
               side="start"
               isOpen={isMobile ? mobileStartDrawerOpen : isStartOpen}
@@ -212,7 +228,7 @@ export function StudioShell({
             />
           )}
           <div className="mehan-studio-topbar-main">{topbar}</div>
-          {endInspector && (
+          {hasPanelToggles && endInspector && (
             <PanelToggleButton
               side="end"
               isOpen={isEndOpen}
@@ -240,7 +256,9 @@ export function StudioShell({
           </aside>
         )}
 
-        <div className="mehan-studio-stage">{children}</div>
+        <div className="mehan-studio-stage" data-stage-padding={stagePadding}>
+          {children}
+        </div>
 
         {!isMobile && endInspector && isEndOpen && (
           <aside

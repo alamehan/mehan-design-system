@@ -1,6 +1,6 @@
 {
   "name": "@mehan/portable",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Zero-dependency portable CSS, self-hosted SIL OFL WOFF2 font bridge, vanilla interactive runtime, and dual single-HTML AI Prototype Kits for Mehan Design System.",
   "license": "MIT",
   "homepage": "https://github.com/alamehan/mehan-design-system/tree/main/packages/portable",

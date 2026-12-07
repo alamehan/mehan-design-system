@@ -1,6 +1,6 @@
 {
   "name": "@mehan/dna",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Single-source tactile material, perceptual OKLCH palette, atmosphere, and token engine for Mehan Design System.",
   "license": "MIT",
   "homepage": "https://github.com/alamehan/mehan-design-system/tree/main/packages/dna",

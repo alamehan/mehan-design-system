@@ -1,4 +1,4 @@
-# `@mehan/dna` (`v1.1.0`)
+# `@mehan/dna` (`v1.1.1`)
 
 Zero-DOM, framework-agnostic parametric token, perceptual OKLCH color math, WCAG 2.2 AA contrast auditing, coalesced undo/redo history, `Intl` formatting, file validation, and W3C Design Tokens (DTCG) engine powering **Mehan Design System**.
 
@@ -8,7 +8,7 @@ Runs identically in Node.js, Edge Workers, Deno, Bun, and modern browsers with *
 
 ```bash
 # Install directly from GitHub release tarball
-pnpm add "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-dna-1.1.0.tgz"
+pnpm add "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-dna-1.1.1.tgz"
 
 # Or via @mehan/astryx/dna in React + Meta Astryx apps
 import {resolveMehanDna, auditMehanThemeContrast} from '@mehan/astryx/dna';

@@ -16,12 +16,15 @@ import {
   DialogHeader,
   Divider,
   Drawer,
+  DrawerHeader,
   FormLayout,
   Grid,
   HStack,
   Heading,
   HoverCard,
+  Icon,
   Item,
+  Kbd,
   Layout,
   LayoutContent,
   LayoutFooter,
@@ -68,6 +71,7 @@ import {
   useResizable,
   useToast,
 } from '@astryxdesign/core';
+import {Copy, Download, FileCode2, SunMoon} from 'lucide-react';
 import {MediaTheme, SyntaxTheme, defineSyntaxTheme} from '@astryxdesign/core/theme';
 import type {SpecimenDefinition} from './SpecimenCard';
 
@@ -171,15 +175,54 @@ export function useCatalogCoreLayoutOverlays(): SpecimenDefinition[] {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [popOpen, setPopOpen] = useState(false);
 
-  // FormLayout demo state
+  // FormLayout & Dialog demo state
   const [flName, setFlName] = useState('Mehan UI');
+  const [aliasToken, setAliasToken] = useState('--color-surface-elevated');
+  const [aliasTarget, setAliasTarget] = useState('porcelain.surface.100');
 
   const cmdSource = useMemo(
     () =>
       createStaticSource([
-        {id: '1', label: 'Export createMehanTheme (.ts)'},
-        {id: '2', label: 'Switch to Dark Mode'},
-        {id: '3', label: 'Copy W3C Figma Tokens'},
+        {
+          id: 'export-theme',
+          label: 'Export createMehanTheme (.ts)',
+          auxiliaryData: {
+            group: 'Theme & Tokens',
+            hint: 'TypeScript theme seed',
+            keys: 'mod+e',
+            icon: <Download size={14} />,
+          },
+        },
+        {
+          id: 'copy-w3c',
+          label: 'Copy W3C Figma Tokens (.json)',
+          auxiliaryData: {
+            group: 'Theme & Tokens',
+            hint: 'DTCG 2025.10 clipboard export',
+            keys: 'mod+shift+c',
+            icon: <Copy size={14} />,
+          },
+        },
+        {
+          id: 'portable-css',
+          label: 'Download Portable CSS Bundle',
+          auxiliaryData: {
+            group: 'Theme & Tokens',
+            hint: 'Zero-build mehan-portable.css',
+            keys: 'mod+p',
+            icon: <FileCode2 size={14} />,
+          },
+        },
+        {
+          id: 'toggle-dark',
+          label: 'Switch Light / Dark Color Mode',
+          auxiliaryData: {
+            group: 'Workspace',
+            hint: 'Preview dual-mode contrast',
+            keys: 'mod+d',
+            icon: <SunMoon size={14} />,
+          },
+        },
       ]),
     [],
   );
@@ -722,32 +765,59 @@ export function useCatalogCoreLayoutOverlays(): SpecimenDefinition[] {
           <Dialog
             isOpen={dialogOpen}
             onOpenChange={setDialogOpen}
-            width={380}
-            aria-label="Create token alias"
+            width={420}
+            purpose="form"
           >
-            <VStack gap={3}>
-              <DialogHeader
-                title="Create token alias"
-                onOpenChange={setDialogOpen}
-              />
-              <Text color="secondary">
-                Keyboard focus stays trapped inside the modal and returns cleanly to the trigger button when closed.
-              </Text>
-              <HStack gap={2} hAlign="end">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  label="Cancel"
-                  onClick={() => setDialogOpen(false)}
+            <Layout
+              header={
+                <DialogHeader
+                  hasDivider
+                  title="Create token alias"
+                  subtitle="Map a semantic token to an existing palette scale stop."
+                  onOpenChange={setDialogOpen}
                 />
-                <Button
-                  size="sm"
-                  variant="primary"
-                  label="Save alias"
-                  onClick={() => setDialogOpen(false)}
-                />
-              </HStack>
-            </VStack>
+              }
+              content={
+                <LayoutContent>
+                  <VStack gap={3}>
+                    <TextInput
+                      label="Alias token name"
+                      value={aliasToken}
+                      onChange={val => setAliasToken(val)}
+                      placeholder="--color-surface-elevated"
+                    />
+                    <TextInput
+                      label="Target scale reference"
+                      value={aliasTarget}
+                      onChange={val => setAliasTarget(val)}
+                      placeholder="porcelain.surface.100"
+                    />
+                  </VStack>
+                </LayoutContent>
+              }
+              footer={
+                <LayoutFooter hasDivider>
+                  <HStack gap={2} hAlign="end">
+                    <Button
+                      variant="ghost"
+                      label="Cancel"
+                      onClick={() => setDialogOpen(false)}
+                    />
+                    <Button
+                      variant="primary"
+                      label="Save alias"
+                      onClick={() => {
+                        setDialogOpen(false);
+                        showToast({
+                          body: `Saved alias ${aliasToken}`,
+                          type: 'info',
+                        });
+                      }}
+                    />
+                  </HStack>
+                </LayoutFooter>
+              }
+            />
           </Dialog>
         </>
       ),
@@ -800,20 +870,42 @@ export function useCatalogCoreLayoutOverlays(): SpecimenDefinition[] {
             isOpen={drawerOpen}
             onOpenChange={setDrawerOpen}
             label="Token inspector drawer"
-            width={340}
+            width={360}
           >
-            <VStack gap={3}>
-              <Heading level={4}>Row detail inspector</Heading>
-              <Text color="secondary">
-                Use a Drawer when inspecting or editing an item while keeping the parent collection in view.
-              </Text>
-              <Button
-                size="sm"
-                variant="secondary"
-                label="Close inspector"
-                onClick={() => setDrawerOpen(false)}
-              />
-            </VStack>
+            <Layout
+              height="fill"
+              header={
+                <DrawerHeader
+                  hasDivider
+                  title="Row detail inspector"
+                  onOpenChange={setDrawerOpen}
+                />
+              }
+              content={
+                <LayoutContent>
+                  <VStack gap={3}>
+                    <Text color="secondary">
+                      Use a Drawer when inspecting or editing an item while keeping the parent table or collection in view.
+                    </Text>
+                    <MetadataList>
+                      <MetadataListItem label="Token">--color-accent</MetadataListItem>
+                      <MetadataListItem label="Contrast">7.2:1 AAA</MetadataListItem>
+                    </MetadataList>
+                  </VStack>
+                </LayoutContent>
+              }
+              footer={
+                <LayoutFooter hasDivider>
+                  <HStack hAlign="end" gap={2}>
+                    <Button
+                      variant="secondary"
+                      label="Close inspector"
+                      onClick={() => setDrawerOpen(false)}
+                    />
+                  </HStack>
+                </LayoutFooter>
+              }
+            />
           </Drawer>
         </>
       ),
@@ -837,10 +929,43 @@ export function useCatalogCoreLayoutOverlays(): SpecimenDefinition[] {
           <CommandPalette
             isOpen={cmdOpen}
             onOpenChange={setCmdOpen}
+            width={540}
             searchSource={cmdSource}
+            renderItem={item => (
+              <HStack hAlign="between" vAlign="center" gap={3} width="100%">
+                <HStack gap={2} vAlign="center">
+                  <span
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: 'var(--radius-inner, 7px)',
+                      backgroundColor: 'var(--mehan-tray)',
+                      boxShadow: 'var(--mehan-shadow-tray)',
+                      display: 'inline-grid',
+                      placeItems: 'center',
+                      color: 'var(--color-text-secondary)',
+                      flex: 'none',
+                    }}
+                  >
+                    {item.auxiliaryData?.icon}
+                  </span>
+                  <VStack gap={0}>
+                    <Text weight="medium">{item.label}</Text>
+                    {item.auxiliaryData?.hint && (
+                      <Text type="supporting" color="secondary">
+                        {item.auxiliaryData.hint}
+                      </Text>
+                    )}
+                  </VStack>
+                </HStack>
+                {item.auxiliaryData?.keys && (
+                  <Kbd keys={item.auxiliaryData.keys} />
+                )}
+              </HStack>
+            )}
             onValueChange={val => {
               setCmdOpen(false);
-              showToast({body: `Executed command #${val}`, type: 'info'});
+              showToast({body: `Executed command: ${val}`, type: 'info'});
             }}
           />
         </>

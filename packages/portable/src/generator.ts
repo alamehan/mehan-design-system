@@ -371,7 +371,8 @@ details.mh-disclosure>summary::-webkit-details-marker{display:none}
 .mh-studio-rail{flex:none;width:272px;min-height:0;display:flex;flex-direction:column;background:var(--mh-tray);box-shadow:inset -1px 0 0 var(--mh-card-hairline)}
 .mh-studio-rail.is-end{width:308px;box-shadow:inset 1px 0 0 var(--mh-card-hairline)}
 .mh-studio-rail[hidden]{display:none!important}
-.mh-studio-stage{flex:1 1 auto;min-width:0;min-height:0;overflow:auto;background:var(--mh-paper)}
+.mh-studio-stage{flex:1 1 auto;min-width:0;min-height:0;padding:18px;box-sizing:border-box;overflow:auto;background:var(--mh-paper)}
+.mh-studio-stage[data-stage-padding="flush"],.mh-studio-stage:has(>.mh-canvas-stage:only-child){padding:0}
 .mh-studio-statusbar{flex:none;min-height:30px;padding:4px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--mh-ink-2);background:var(--mh-tray);box-shadow:inset 0 1px 0 var(--mh-card-hairline)}
 .mh-scroll-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:0}
 .mh-panel-toggle{width:var(--mh-ctrl-sm,32px);height:var(--mh-ctrl-sm,32px);padding:0;border:0;border-radius:var(--mh-r-sm);background:transparent;color:var(--mh-ink-2);display:inline-grid;place-items:center;cursor:pointer;transition:background-color 140ms ease,color 140ms ease}
@@ -534,7 +535,16 @@ dialog.mh-drawer[open]:has(.mh-scroll-body){padding:0;overflow:hidden;display:fl
 dialog.mh-drawer::backdrop{background:rgba(15,12,10,.36);backdrop-filter:blur(2px)}
 .mh-modal-header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 22px 12px;border-bottom:1px solid var(--mh-line)}
 .mh-modal-body{padding:18px 22px}
-.mh-modal-footer{flex:none;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px 22px 18px;border-top:1px solid var(--mh-line)}
+.mh-modal-footer{flex:none;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px 22px 16px;background:var(--mh-tray);border-top:1px solid var(--mh-line)}
+dialog.mh-cmd-palette{border:0;padding:0;overflow:hidden;border-radius:var(--mh-r-xl);background:var(--mh-float);color:var(--mh-ink);box-shadow:var(--mh-shadow-modal);max-width:540px;width:calc(100% - 32px)}
+dialog.mh-cmd-palette::backdrop{background:rgba(15,12,10,.42);backdrop-filter:blur(3px)}
+.mh-cmd-input-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--mh-line);color:var(--mh-ink-2)}
+.mh-cmd-input{flex:1;min-width:0;border:0;outline:none;box-shadow:none;background:transparent;font:500 14.5px/1.4 var(--mh-font-body,"Figtree"),sans-serif;color:var(--mh-ink)}
+.mh-cmd-list{padding:8px;display:flex;flex-direction:column;gap:2px;max-height:320px;overflow-y:auto;overscroll-behavior:contain}
+.mh-cmd-group{font-size:11.5px;font-weight:600;letter-spacing:-0.005em;color:var(--mh-ink-2);padding:6px 10px 4px}
+.mh-cmd-item{width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:var(--mh-r-md);background:transparent;color:var(--mh-ink);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:500;cursor:pointer;text-align:left}
+.mh-cmd-item:hover,.mh-cmd-item.is-active,.mh-cmd-item[aria-selected="true"]{background:var(--mh-accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mh-accent) 24%,transparent)}
+.mh-cmd-footer{display:flex;align-items:center;gap:16px;padding:9px 14px;font-size:12px;color:var(--mh-ink-2);background:var(--mh-tray);border-top:1px solid var(--mh-line)}
 .mh-modal-vignette,[data-mh-vignette]{display:flex;align-items:center;justify-content:center;width:100%;padding:10px 16px 0;background:var(--mh-tray)}
 .mh-modal-vignette svg,[data-mh-vignette] svg{display:block;width:100%;max-width:256px;height:auto;overflow:visible}
 body:has(dialog[open]) :is(.mh-empty-scene svg *,[data-mh-empty-scene] svg *,.mh-icon-tile svg *){animation-play-state:paused!important}
@@ -605,7 +615,7 @@ export function generatePortableCss(customOptions?: MehanThemeOptions): string {
   if (customOptions) {
     const dna = resolveMehanDna(customOptions);
     return [
-      `/* Mehan Portable CSS v1.1.0 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
+      `/* Mehan Portable CSS v1.1.1 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
       `:root{color-scheme:light;${baseParameterizedVarsBlock(dna, 'light')}}`,
       `@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;${baseParameterizedVarsBlock(dna, 'dark')}}}`,
       `:root:where([data-theme="dark"]){color-scheme:dark;${baseParameterizedVarsBlock(dna, 'dark')}}`,
@@ -614,7 +624,7 @@ export function generatePortableCss(customOptions?: MehanThemeOptions): string {
   }
 
   const lines: string[] = [
-    '/* Mehan Portable CSS v1.1.0 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents) */',
+    '/* Mehan Portable CSS v1.1.1 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents) */',
   ];
 
   const def = resolveMehanDna({
@@ -698,7 +708,7 @@ const PORTABLE_MODAL_VIGNETTES: Record<ModalVignetteKind, string> = Object.fromE
 ) as Record<ModalVignetteKind, string>;
 
 export const MEHAN_PORTABLE_RUNTIME_JS = `
-/* Mehan Portable Progressive Runtime v1.1.0 (Zero Dependencies) */
+/* Mehan Portable Progressive Runtime v1.1.1 (Zero Dependencies) */
 (function () {
   var SCENES = ${JSON.stringify(PORTABLE_EMPTY_SCENES)};
   var VIGNETTES = ${JSON.stringify(PORTABLE_MODAL_VIGNETTES)};
@@ -1166,7 +1176,7 @@ export const MEHAN_PORTABLE_RUNTIME_JS = `
   }
 
   window.MehanPortable = {
-    version: '1.1.0',
+    version: '1.1.1',
     hydrate: hydrate,
     toast: window.mhToast,
     audit: audit,

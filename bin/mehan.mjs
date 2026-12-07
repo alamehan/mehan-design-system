@@ -23,9 +23,9 @@ function readWorkspaceVersion() {
     const pkg = JSON.parse(
       fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8').replace(/^\uFEFF/, ''),
     );
-    return typeof pkg.version === 'string' ? pkg.version : '1.1.0';
+    return typeof pkg.version === 'string' ? pkg.version : '1.1.1';
   } catch {
-    return '1.1.0';
+    return '1.1.1';
   }
 }
 

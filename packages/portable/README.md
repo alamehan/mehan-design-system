@@ -1,4 +1,4 @@
-# `@mehan/portable` (`v1.1.0`)
+# `@mehan/portable` (`v1.1.1`)
 
 Full-parity framework-free CSS + progressive JS engine (`mehan-portable.css` + `mehan-fonts.css` + `mehan-portable.js`), real-engine single-HTML AI Prototype Kit (`MEHAN-AI-PROTOTYPE-KIT.md`), universal zero-network HTML AI Kit (`MEHAN-PORTABLE-AI-KIT.md`), and W3C Design Tokens bridge for **Mehan Design System**.
 

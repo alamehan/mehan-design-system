@@ -47,6 +47,18 @@ export default {
       default: "'100dvh'",
     },
     {
+      name: 'stagePadding',
+      type: "'padded' | 'flush'",
+      description: "Center stage padding strategy (`'padded'` adds `16px` breathing room and auto-collapses for a single `<CanvasStage>`; `'flush'` forces `0px` bleed).",
+      default: "'padded'",
+    },
+    {
+      name: 'hasPanelToggles',
+      type: 'boolean',
+      description: 'Automatically render built-in start/end `<PanelToggleButton>` controls in the studio topbar (`false` only when mounting custom toggles in `topbar`).',
+      default: 'true',
+    },
+    {
       name: 'enableShortcuts',
       type: 'boolean',
       description: 'Registers `Mod+\\` start-rail toggle and `Escape` inspector close.',
@@ -70,6 +82,8 @@ export default {
         {name: 'endInspector', type: 'StudioShellPaneConfig', description: 'Right inspector.'},
         {name: 'statusBar', type: 'React.ReactNode', description: 'Bottom status strip.'},
         {name: 'height', type: 'number | string', default: "'100dvh'", description: 'Desktop height (`100dvh` default).'},
+        {name: 'stagePadding', type: "'padded' | 'flush'", default: "'padded'", description: 'Center stage padding mode.'},
+        {name: 'hasPanelToggles', type: 'boolean', default: 'true', description: 'Render built-in start/end PanelToggleButtons in topbar.'},
         {name: 'enableShortcuts', type: 'boolean', default: 'true', description: 'Registers Mod+\\ and Escape shortcuts.'},
         {name: 'label', type: 'string', default: "'Studio workspace'", description: 'Accessible landmark label.'},
       ],
