@@ -37,6 +37,7 @@ import {
   type DataChartKind,
 } from '@mehan/astryx';
 import {formatBytes, validateFile} from '@mehan/astryx/dna';
+import {STUDIO_VERSION} from '../studioState';
 import type {SpecimenDefinition} from './SpecimenCard';
 
 interface ServiceSpecRow extends Record<string, unknown> {
@@ -71,7 +72,7 @@ const MILLER_TREE: ColumnViewNode[] = [
         label: '@mehan/dna',
         badge: '4',
         children: [
-          {id: 'atmospheres', label: 'atmospheres.ts', meta: '3 presets'},
+          {id: 'atmospheres', label: 'atmospheres.ts', meta: 'Surface hierarchy'},
           {id: 'accents', label: 'accents.ts', meta: 'OKLCH'},
           {id: 'audit', label: 'audit.ts', meta: 'WCAG 2.2'},
           {id: 'w3c', label: 'w3c.ts', meta: '25/25 keys'},
@@ -752,7 +753,7 @@ export function useCatalogWorkspacesAndHooks(): SpecimenDefinition[] {
               size="sm"
               label="Download sample .json"
               onClick={() => {
-                downloadJson('mehan-sample.json', {provider: 'mehan', version: '1.1.0'});
+                downloadJson('mehan-sample.json', {provider: 'mehan', version: STUDIO_VERSION});
                 showToast({type: 'info', body: 'Downloaded mehan-sample.json'});
               }}
             />

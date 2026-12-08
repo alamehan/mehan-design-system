@@ -35,7 +35,7 @@ Teams building modern digital products often get stuck between two painful choic
 |---|---|
 | **Explore all 12 visual moods, live components & sample app screens** | Visit **[alamehan.github.io/mehan-design-system](https://alamehan.github.io/mehan-design-system/)** |
 | **Open the full interactive Studio offline without internet** | Download and double-click **[STUDIO.html](./STUDIO.html)** |
-| **Turn an app idea into a working prototype inside Claude, Gemini, or ChatGPT** | Open Studio → click **Copy AI Kit** *(or open [MEHAN-AI-PROTOTYPE-KIT.md](./release/MEHAN-AI-PROTOTYPE-KIT.md))* |
+| **Turn an app idea into a working prototype inside ChatGPT, Gemini, or Claude** | Download **[mehan-portable-kit.zip](./release/mehan-portable-kit.zip)**, attach it directly to your chat, and paste `PROMPT-CHAT-AI.md` *(or open [MEHAN-PORTABLE-AI-KIT.md](./release/MEHAN-PORTABLE-AI-KIT.md))* |
 | **Pair this UI system with ready-made AI playbooks or replicate its architecture** | Visit **[Mehan Skills Studio](https://alamehan.github.io/mehan-skills/)** ([GitHub](https://github.com/alamehan/mehan-skills)) · **[Replication Playbook](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** |
 
 ---
@@ -53,28 +53,34 @@ Teams building modern digital products often get stuck between two painful choic
 ## For Developers & Technical Details
 
 <details>
-<summary><strong>🛠️ Quickstart, React / Tailwind Setup &amp; CLI Commands</strong></summary>
+<summary><strong>🛠️ 30-Second Quickstart (Chat AI, Portable Web &amp; React / Next.js)</strong></summary>
 
-### 1. React, Next.js, or Vite (`@mehan/astryx` + `@astryxdesign/core`)
-Install Meta Astryx from `npm` alongside the pre-packed Mehan release tarball from this repository:
+### 1. Chat AI Prototyping (ChatGPT, Gemini, Claude — Zero Sandbox CSP Blocks)
+1. Download **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** (or click **Download ZIP + Prompt (.zip)** in Live Studio to embed your custom theme).
+2. Attach the `.zip` directly to ChatGPT, Gemini, or Claude (no extraction required), paste `PROMPT-CHAT-AI.md` from inside the archive, and describe your application.
+3. The AI reads the golden reference `examples/reference-single-file.html`, `mehan/mehan-theme.css`, and `mehan/mehan-portable.min.js` directly from the archive and returns a self-contained `.html` app that renders natively inside ChatGPT Canvas, Gemini Canvas, and Claude Artifacts. *(Prefer a zero-file single paste? Copy [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) or [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md).)*
 
-```bash
-pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx-1.1.1.tgz"
-pnpm add -D @astryxdesign/cli@~0.7.17 && pnpm exec astryx init --features agents
-```
-
-Or scaffold `src/mehan.css`, `src/MehanProvider.tsx`, and `.agents/rules/mehan-design-system.md` automatically from any Studio JSON export (then verify compliance anytime with `node ./bin/mehan.mjs doctor`):
+### 2. Portable Web (HTML, Vue, Svelte, Astro, HTMX, Backend — Zero Bundler)
+Extract **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** into your project folder (zero Node.js required), or scaffold and audit directly via `npx` (`Node.js >= 22.13`) with zero `git clone`:
 
 ```bash
-node ./bin/mehan.mjs init ./my-app --from mehan-porcelain-theme.json --github
-node ./bin/mehan.mjs doctor ./my-app
+npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan init . --portable
+npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan doctor .
 ```
 
-### 2. AI Chat Prototypes, Vanilla HTML, Vue, Svelte, or Figma (Zero Build Step)
-Grab prebuilt standalone files directly from [`release/`](./release) (or scaffold `./mehan/` with `node ./bin/mehan.mjs init ./my-site --portable`):
-- **Single-Prompt AI Prototype Kits:** [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md) + [`mehan-astryx-cdn.html`](./release/mehan-astryx-cdn.html) for Real-Engine `<script type="text/tsx">` apps, or [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) (`--offline`) for zero-network single-file HTML/CSS apps
-- **Framework-Free CSS, Offline Fonts & JS:** [`mehan-fonts.css`](./release/mehan-fonts.css) + [`mehan-portable.css`](./release/mehan-portable.css) + [`mehan-portable.js`](./release/mehan-portable.js)
-- **Figma W3C Design Tokens:** [`mehan-tokens.w3c.json`](./release/mehan-tokens.w3c.json)
+- **Standalone Assets in [`release/`](./release):** [`mehan-fonts.css`](./release/mehan-fonts.css) + [`mehan-portable.css`](./release/mehan-portable.css) + [`mehan-portable.min.js`](./release/mehan-portable.min.js) + [`mehan-tokens.w3c.json`](./release/mehan-tokens.w3c.json) (Figma W3C tokens).
+
+### 3. React 19, Next.js, or Vite (`@mehan/astryx` + `@astryxdesign/core`)
+Scaffold `MehanProvider.tsx`, `mehan.css`, and multi-agent compliance rules (`.agents/rules/mehan-design-system.md`, `AGENTS.md`, `CLAUDE.md`) in any **React 19 (`>= 19.0.0`)** project (`Node.js >= 22.13`) with zero local clone, then install from the evergreen GitHub release tarball:
+
+```bash
+npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan init . --github
+pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx.tgz"
+pnpm add -D @astryxdesign/cli@~0.7.17
+pnpm exec astryx init --features agents
+```
+
+*(Tip: Replace `/raw/main/` with `/raw/<commit-or-tag>/` in `package.json` whenever you want an immutable pinned tarball lock.)*
 
 </details>
 
@@ -119,11 +125,11 @@ flowchart LR
 | [`apps/studio`](./apps/studio) | `@mehan/studio` — Interactive bilingual (`EN`/`ID`) Studio organized into `components/`, `views/`, `catalog/`, `templates/`, and `theme-editor/`. |
 | [`bin/mehan.mjs`](./bin/mehan.mjs) | Cross-platform project scaffolding, compliance doctor & token CLI (`init`, `doctor`, `tokens`, `ai-kit`, `set-scope`). |
 | [`scripts/`](./scripts) | [`pack-release.mjs`](./scripts/pack-release.mjs) release bundler plus one-click Windows (`.cmd`) and macOS/Linux (`.command`) launchers. |
-| [`release/`](./release) | Pre-packed tarballs (`mehan-dna-1.1.1.tgz`, `mehan-astryx-1.1.1.tgz`, `mehan-portable-1.1.1.tgz`), Portable CSS/Fonts/JS, AI Kits, CDN HTML, and W3C tokens. |
+| [`release/`](./release) | Evergreen tarballs (`mehan-dna.tgz`, `mehan-astryx.tgz`, `mehan-portable.tgz`), 1-click `mehan-portable-kit.zip`, Portable CSS/Fonts/JS, AI Kits, CDN HTML, and W3C tokens. |
 | [`docs/`](./docs) | **[`DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** — Complete blueprint for building sibling domain design systems. |
 | [`tests/`](./tests) | [`tests/unit/`](./tests/unit) (Vitest contrast, CLI & repo-hygiene proofs) and [`tests/e2e/`](./tests/e2e) (Playwright visual & `axe` WCAG 2.2 AA suites). |
 
-Run `pnpm install && pnpm verify` *(or double-click [`scripts/verify-windows.cmd`](./scripts/verify-windows.cmd) / [`scripts/verify-mac-linux.command`](./scripts/verify-mac-linux.command))* to run all 6 automated quality gates.
+Run `pnpm install && pnpm verify` *(requires `Node.js >= 22.13.0` and `pnpm >= 10`; or double-click [`scripts/verify-windows.cmd`](./scripts/verify-windows.cmd) / [`scripts/verify-mac-linux.command`](./scripts/verify-mac-linux.command))* to run the full automated verification pipeline (`build`, `typecheck`, `test:unit`, `verify:astryx`, and `test:e2e`).
 
 </details>
 

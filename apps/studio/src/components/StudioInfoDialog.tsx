@@ -195,8 +195,8 @@ export function StudioInfoDialog({
                         </li>
                         <li>
                           {isId
-                            ? 'Salin hasil satu klik di kartu Quickstart bawah: prompt tunggal untuk Chat AI (Claude/Gemini), setup React/Next.js, file CSS mandiri, atau token Figma.'
-                            : 'Copy your one-click output from the Quickstart card: a single prompt for AI Chat (Claude/Gemini), React/Next.js setup, standalone CSS, or Figma tokens.'}
+                            ? 'Unduh mehan-portable-kit.zip (siap dilampirkan ke ChatGPT/Gemini/Claude + proyek web), jalankan 1 perintah npx untuk React/Next.js tanpa clone, atau unduh token W3C Figma di kartu Quickstart.'
+                            : 'Download mehan-portable-kit.zip (attach directly to ChatGPT/Gemini/Claude or extract for web projects), run 1 zero-clone npx command for React/Next.js, or export W3C Figma tokens from Quickstart.'}
                         </li>
                       </ol>
                     </Stack>

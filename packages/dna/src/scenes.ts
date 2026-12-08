@@ -116,6 +116,9 @@ export function scopeSceneSvg(rawSvg: string, uid: string): string {
       if (token.startsWith('s-')) classes.add(token);
     }
   }
+  for (const m of out.matchAll(/\.(s-[a-zA-Z0-9_-]+)\b/g)) {
+    classes.add(m[1]);
+  }
   for (const cls of classes) {
     const scoped = `${prefix}${cls}`;
     const escaped = cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

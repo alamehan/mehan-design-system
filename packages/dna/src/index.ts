@@ -9,9 +9,11 @@ export {
 } from './atmospheres';
 
 export {
+  MEHAN_ACCENT_ALIASES,
   MEHAN_ACCENT_PRESETS,
   isPresetAccent,
   resolveMehanAccent,
+  resolvePresetAccentId,
   type MehanAccentPreset,
   type MehanPresetAccentId,
   type ResolvedMehanAccent,

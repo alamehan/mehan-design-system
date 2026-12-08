@@ -73,6 +73,11 @@ import {
 } from '@astryxdesign/core';
 import {Copy, Download, FileCode2, SunMoon} from 'lucide-react';
 import {MediaTheme, SyntaxTheme, defineSyntaxTheme} from '@astryxdesign/core/theme';
+import {
+  ASTRYX_TGZ_FILENAME,
+  PORTABLE_KIT_ZIP_FILENAME,
+  STUDIO_VERSION,
+} from '../studioState';
 import type {SpecimenDefinition} from './SpecimenCard';
 
 const LIGHTBOX_SVG_URI =
@@ -1047,7 +1052,7 @@ export function useCatalogCoreLayoutOverlays(): SpecimenDefinition[] {
           content={
             <div style={{padding: 10, maxWidth: 220}}>
               <VStack gap={1}>
-                <Text weight="semibold">@mehan/astryx v1.1.0</Text>
+                <Text weight="semibold">{`@mehan/astryx v${STUDIO_VERSION}`}</Text>
                 <Text type="supporting" color="secondary">
                   Zero-fork tactile layer on Meta Astryx ~0.7.17.
                 </Text>
@@ -1255,18 +1260,18 @@ export function useCatalogCoreLayoutOverlays(): SpecimenDefinition[] {
       pkg: 'core',
       summaryEn: 'Semantic `<ul>`/`<ol>` row collection replacing noisy stacked cards on narrow screens.',
       summaryId: 'Daftar baris semantik rapi sebagai pengganti tumpukan kartu berulang.',
-      code: `<List hasDividers><ListItem label="mehan-astryx-1.1.0.tgz" description="Offline tarball" /></List>`,
+      code: `<List hasDividers><ListItem label="${ASTRYX_TGZ_FILENAME}" description="Evergreen tarball" /></List>`,
       render: () => (
         <List density="compact" hasDividers>
           <ListItem
-            label="mehan-astryx-1.1.0.tgz"
-            description="Verified offline npm tarball"
-            endContent={<Badge variant="neutral" label="81 files" />}
+            label={ASTRYX_TGZ_FILENAME}
+            description="Verified evergreen npm tarball"
+            endContent={<Badge variant="neutral" label="Tarball" />}
           />
           <ListItem
-            label="mehan-portable.css"
-            description="Zero-build standalone stylesheet"
-            endContent={<Badge variant="teal" label="7 KB" />}
+            label={PORTABLE_KIT_ZIP_FILENAME}
+            description="CSP-safe Chat AI & offline web bundle"
+            endContent={<Badge variant="teal" label="ZIP + Prompt" />}
           />
         </List>
       ),

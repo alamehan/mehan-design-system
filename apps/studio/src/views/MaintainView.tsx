@@ -31,6 +31,7 @@ import {
   buildThemeCommitPrompt,
   copyText,
   downloadTextFile,
+  resolveSeedDensity,
   type StudioLang,
 } from '../studioState';
 import {
@@ -70,6 +71,7 @@ export function MaintainView({lang, copy, themeState, dna}: MaintainViewProps) {
       exportW3cDesignTokens({
         name: `mehan-${themeState.seed.atmosphere}`,
         ...themeState.seed,
+        density: resolveSeedDensity(themeState.seed),
         radiusBase: themeState.seed.radiusBase ?? undefined,
       }),
     [themeState.seed],
@@ -221,6 +223,8 @@ export function MaintainView({lang, copy, themeState, dna}: MaintainViewProps) {
                 language="markdown"
                 maxHeight={180}
                 hasCopyButton
+                width="100%"
+                isWrapped
               />
             </Collapsible>
           </Stack>
@@ -264,6 +268,8 @@ export function MaintainView({lang, copy, themeState, dna}: MaintainViewProps) {
                 language="markdown"
                 maxHeight={180}
                 hasCopyButton
+                width="100%"
+                isWrapped
               />
             </Collapsible>
           </Stack>

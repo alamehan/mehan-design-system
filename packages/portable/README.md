@@ -1,35 +1,35 @@
-# `@mehan/portable` (`v1.1.1`)
+# `@mehan/portable` (`v1.2.0`)
 
-Full-parity framework-free CSS + progressive JS engine (`mehan-portable.css` + `mehan-fonts.css` + `mehan-portable.js`), real-engine single-HTML AI Prototype Kit (`MEHAN-AI-PROTOTYPE-KIT.md`), universal zero-network HTML AI Kit (`MEHAN-PORTABLE-AI-KIT.md`), and W3C Design Tokens bridge for **Mehan Design System**.
+Full-parity framework-free CSS + minified progressive JS engine (`mehan-portable.css` + `mehan-fonts.css` + `mehan-portable.min.js`), 1-click Chat AI & Web bundle (`mehan-portable-kit.zip`), CSP-safe self-contained HTML AI Kit (`MEHAN-PORTABLE-AI-KIT.md`), real-engine browser React AI Kit (`MEHAN-AI-PROTOTYPE-KIT.md`), standalone `npx` CLI, and W3C Design Tokens bridge for **Mehan Design System**.
 
 Use `@mehan/portable` across two complementary tracks:
-1. **Framework-Free & Lightweight Apps (`mehan-fonts.css` + `mehan-portable.css` + `mehan-portable.js` + `MEHAN-PORTABLE-AI-KIT.md`):** Drop directly into **Vanilla HTML, lightweight React/Preact without StyleX, Vue, Svelte, Astro, HTMX, Rails, Laravel, or Go templates**, or paste `MEHAN-PORTABLE-AI-KIT.md` into any AI chat (Claude Artifacts, ChatGPT Canvas, Gemini) for zero-external-script single-HTML apps with authentic Mehan typography, 7-role tactile depth, 2.5D empty scenes, and consequence modal vignettes.
+1. **Framework-Free & Lightweight Apps (`mehan-portable-kit.zip` or `mehan-fonts.css` + `mehan-portable.css` + `mehan-portable.min.js` + `MEHAN-PORTABLE-AI-KIT.md`):** Extract `mehan-portable-kit.zip` (zero Node.js required) or drop `./mehan/*` directly into **Vanilla HTML, lightweight React/Preact without StyleX, Vue, Svelte, Astro, HTMX, Rails, Laravel, or Go templates** — or attach `mehan-portable-kit.zip` + `PROMPT-CHAT-AI.md` (or paste `MEHAN-PORTABLE-AI-KIT.md`) into ChatGPT, Gemini, or Claude for CSP-safe single-HTML apps with authentic Mehan typography, 7-role tactile depth, 2.5D empty scenes, and consequence modal vignettes.
 2. **Real-Engine Single-HTML Prototypes (`MEHAN-AI-PROTOTYPE-KIT.md` + `mehan-astryx-cdn.html`):** Generate single-file `.html` prototypes running 100% real `@astryxdesign/core` + `@mehan/astryx` React 19 components (`StudioShell`, `WorkspaceLayout`, `ChoiceTiles`, `MehanEmptyState`, `ConfirmDialog`, `DataChart`, `Table`, `Drawer`, `Toast`) via `/cdn/mehan-runtime.{css,js}` with zero npm setup.
 
 ## Installation & Usage
 
 ```html
-<!-- Framework-free / Portable track (with bundled SIL OFL-1.1 WOFF2 typography) -->
-<link rel="stylesheet" href="./mehan-fonts.css" />
-<link rel="stylesheet" href="./mehan-portable.css" />
-<script src="./mehan-portable.js" defer></script>
+<!-- Framework-free / Portable track (extracted from mehan-portable-kit.zip or mehan init . --portable) -->
+<link rel="stylesheet" href="./mehan/mehan-fonts.css" />
+<link rel="stylesheet" href="./mehan/mehan-theme.css" /> <!-- or ./mehan/mehan-portable.css for all 8 atmospheres + 10 accents -->
+<script src="./mehan/mehan-portable.min.js" defer></script>
 
 <!-- Or Real-Engine Single-HTML Prototype (<script type="text/tsx">) -->
 <link rel="stylesheet" href="https://alamehan.github.io/mehan-design-system/cdn/mehan-runtime.css" />
 <script src="https://alamehan.github.io/mehan-design-system/cdn/mehan-runtime.js"></script>
 ```
 
-Or scaffold via CLI:
+Or scaffold & audit in any directory with zero `git clone` via `npx` *(requires `Node.js >= 22.13.0`)*:
 
 ```bash
-# Emit standalone mehan-portable.css + mehan-fonts.css + fonts/*.woff2 + mehan-portable.js + AI agent rules
-node ./bin/mehan.mjs init ./my-site --portable --atmosphere porcelain --accent blueberry
+# Scaffold ./mehan/ (CSS, WOFF2 fonts, minified runtime, starter index.html & AI agent rules)
+npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan init . --portable --atmosphere porcelain --accent blueberry
 
 # Inline active heading/body/code WOFF2 fonts as base64 data URIs (with OFL-1.1 notices)
-node ./bin/mehan.mjs init ./my-site --portable --embed-fonts
+npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan init . --portable --embed-fonts
 
 # Run compliance & accessibility doctor against any HTML / JSX / Vue / Svelte project
-node ./bin/mehan.mjs doctor ./my-site
+npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan doctor .
 ```
 
 ## Included `.mh-*` Standalone Primitives & Runtime Ergonomics

@@ -23,6 +23,7 @@ import {
   createMehanTheme,
   isMehanAtmosphereId,
   mergeMehanComponentStyles,
+  resolvePresetAccentId,
   type MehanAtmosphereId,
   type MehanLipStyle,
   type MehanMotion,
@@ -1101,13 +1102,24 @@ export function parseImportedThemeText(
       config?: Partial<StudioSeedConfig>;
     };
     const rawSeed = parsed.seed ?? parsed.config ?? {};
+    const resolveImportedAccentOrThrow = (raw: string): string => {
+      const clean = raw.trim();
+      const preset = resolvePresetAccentId(clean);
+      if (preset) return preset;
+      if (/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(clean)) {
+        return clean.toLowerCase();
+      }
+      throw new Error(
+        `Unsupported accent "${clean}". Use a Mehan preset name/alias or a 3/6-digit #RRGGBB hex color.`,
+      );
+    };
     const nextSeed: StudioSeedConfig = {
       atmosphere: isMehanAtmosphereId(rawSeed.atmosphere)
         ? rawSeed.atmosphere
         : fallback.seed.atmosphere,
       accent:
-        typeof rawSeed.accent === 'string' && rawSeed.accent
-          ? rawSeed.accent
+        typeof rawSeed.accent === 'string' && rawSeed.accent.trim().length > 0
+          ? resolveImportedAccentOrThrow(rawSeed.accent)
           : fallback.seed.accent,
       depth:
         typeof rawSeed.depth === 'number' && Number.isFinite(rawSeed.depth)
@@ -1204,7 +1216,17 @@ export function parseImportedThemeText(
     }
     const accent = readTsStringProp(trimmed, 'accent');
     if (accent) {
-      nextSeed.accent = accent;
+      const clean = accent.trim();
+      const preset = resolvePresetAccentId(clean);
+      if (preset) {
+        nextSeed.accent = preset;
+      } else if (/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(clean)) {
+        nextSeed.accent = clean.toLowerCase();
+      } else {
+        throw new Error(
+          `Unsupported accent "${clean}". Use a Mehan preset name/alias or a 3/6-digit #RRGGBB hex color.`,
+        );
+      }
       foundSeedProp = true;
     }
     const lip = readTsStringProp(trimmed, 'lipStyle');

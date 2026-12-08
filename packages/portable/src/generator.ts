@@ -1,23 +1,36 @@
 import {
-  EMPTY_SCENE_PRESET_IDS,
+  MEHAN_ACCENT_ALIASES,
   MEHAN_ACCENT_PRESETS,
   MEHAN_ATMOSPHERES,
-  MODAL_VIGNETTE_KINDS,
   ensureContrast,
   mixHex,
   relativeLuminance,
-  renderEmptyScenePreset,
-  renderModalVignetteSvg,
   resolveMehanDna,
-  type EmptyScenePresetId,
   type MehanAtmosphereId,
   type MehanPresetAccentId,
   type MehanThemeOptions,
-  type ModalVignetteKind,
   type ResolvedMehanDna,
 } from '@mehan/dna';
 import {MEHAN_ASTRYX_CATALOG} from './astryx-catalog.generated';
-import {generatePortableFontsCss} from './fonts';
+import {
+  MEHAN_BUNDLED_FONT_FAMILIES,
+  buildBundledFontLicenseText,
+  buildGoogleFontsCss2Url,
+  generatePortableFontsCss,
+} from './fonts';
+import {CORE_PORTABLE_RULES} from './portable-rules';
+import {
+  KNOWN_PORTABLE_CLASSES,
+  MEHAN_PORTABLE_RUNTIME_JS,
+  MEHAN_PORTABLE_RUNTIME_MIN_JS,
+} from './runtime.generated';
+import {createZipArchive, type ZipEntryInput} from './zip';
+
+export {
+  KNOWN_PORTABLE_CLASSES,
+  MEHAN_PORTABLE_RUNTIME_JS,
+  MEHAN_PORTABLE_RUNTIME_MIN_JS,
+};
 
 export interface MehanAiKitOptions extends Partial<MehanThemeOptions> {
   /** Base URL serving `<runtimePrefix>-runtime.css`, `<runtimePrefix>-runtime.js`, and `fonts/*.woff2`. */
@@ -30,9 +43,33 @@ export interface MehanAiKitOptions extends Partial<MehanThemeOptions> {
   components?: Record<string, unknown>;
   /** Initial color mode (`'light'` | `'dark'`). @default 'light' */
   defaultMode?: 'light' | 'dark';
+  /** Include progressive Google Fonts `<link>` in self-contained HTML templates. @default true */
+  includeGoogleFontsLink?: boolean;
+}
+
+export interface MehanPortableCssOptions extends MehanThemeOptions {
+  /**
+   * When `true` (used strictly inside self-contained single-file HTML templates that
+   * always stamp `<html data-theme="light|dark">` + inline toggle JS), omits the
+   * redundant `@media (prefers-color-scheme:dark)` duplicate token block (~4.2 KB saved).
+   */
+  explicitThemeAttrOnly?: boolean;
+}
+
+export interface MehanPortableKitOptions extends MehanAiKitOptions {
+  /**
+   * Optional map of `.woff2` / `LICENSE-*.txt` filename -> raw bytes or text to bundle
+   * under `mehan/fonts/` inside `mehan-portable-kit.zip`. Missing SIL OFL-1.1 license files
+   * for any included bundled `.woff2` slice are generated automatically.
+   */
+  fontFiles?: Readonly<Record<string, Uint8Array | string>>;
+  /** Optional evergreen `mehan-portable.tgz` raw URL for zero-clone `npx ... mehan doctor .` docs. */
+  portableTarballUrl?: string;
 }
 
 const DEFAULT_CDN_BASE_URL = 'https://alamehan.github.io/mehan-design-system/cdn';
+const DEFAULT_PORTABLE_TGZ_URL =
+  'https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz';
 
 // Worst-case luminance anchors across all 8 atmospheres so standalone
 // `:root[data-accent="<id>"]` clears WCAG 2.2 AA (>= 4.5:1) on EVERY atmosphere!
@@ -51,8 +88,6 @@ const WORST_CASE_DARK_BG = Object.values(MEHAN_ATMOSPHERES).reduce(
       : brightest,
   MEHAN_ATMOSPHERES.porcelain.dark.surface,
 );
-
-const SELECT_CHEVRON_URI = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
 
 function baseParameterizedVarsBlock(
   dna: ResolvedMehanDna,
@@ -329,302 +364,48 @@ function orthogonalAccentDeltaBlock(
   ].join(';');
 }
 
-const CORE_PORTABLE_RULES = `
-*,*::before,*::after{box-sizing:border-box}
-:root{scrollbar-color:var(--mh-line-strong) transparent}
-*{scrollbar-width:thin}
-:root[data-density="compact"]{--mh-ctrl-sm:28px;--mh-ctrl-md:32px;--mh-ctrl-lg:40px}
-:root[data-motion="calm"]{--mh-ease:cubic-bezier(0.22,1,0.36,1)}
-:root[data-lip="subtle"]{--mh-lip-pad:2px}
-:root[data-lip="flat"]{--mh-lip-pad:0px}
-:root[data-well="bordered"]{--mh-shadow-well:inset 0 0 0 1px var(--mh-line-strong);--mh-shadow-tray:inset 0 0 0 1px var(--mh-line)}
-html,body{margin:0;min-height:100%;background:var(--mh-paper);color:var(--mh-ink);font:400 var(--mh-font-base,14px)/1.5 var(--mh-font-body,"Figtree"),ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3,h4,p{margin:0}
-p,li,dd,figcaption{text-wrap:pretty}
-button,input,select,textarea{font:inherit;color:inherit}
-button>svg,a>svg{flex-shrink:0}
-.mh-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.mh-display,.mh-h1,.mh-h2,.mh-h3{font-family:var(--mh-font-display,"Bricolage Grotesque"),var(--mh-font-body,"Figtree"),ui-sans-serif,system-ui,sans-serif;letter-spacing:-0.025em;text-wrap:balance}
-.mh-display{font-size:clamp(28px,4vw,42px);line-height:1.12;font-weight:700;letter-spacing:-0.03em}
-.mh-h1{font-size:26px;line-height:1.22;font-weight:700}
-.mh-h2{font-size:19px;line-height:1.26;font-weight:600}
-.mh-h3{font-size:15px;line-height:1.34;font-weight:600}
-.mh-muted{color:var(--mh-ink-3);font-size:13px}
-.mh-mono{font-family:var(--mh-font-mono,"Geist Mono"),ui-monospace,"SFMono-Regular",Menlo,monospace;font-variant-numeric:tabular-nums;font-size:12px}
-.mh-code{font:500 0.88em/1.25 var(--mh-font-mono,"Geist Mono"),monospace;padding:1px 5px;border-radius:5px;background:var(--mh-well);box-shadow:var(--mh-shadow-tray);color:var(--mh-ink)}
-.mh-blockquote{margin:0;padding:12px 14px 12px 16px;border-left:3.5px solid var(--mh-accent);border-radius:4px var(--mh-r-md) var(--mh-r-md) 4px;background:var(--mh-tray);color:var(--mh-ink)}
-details.mh-disclosure{border-radius:var(--mh-r-md);border:0;background:var(--mh-tray);box-shadow:var(--mh-shadow-tray);padding:10px 14px}
-details.mh-disclosure>summary{cursor:pointer;font-family:var(--mh-font-display,"Bricolage Grotesque"),sans-serif;font-weight:600;list-style:none}
-details.mh-disclosure>summary::-webkit-details-marker{display:none}
-.mh-kbd{display:inline-flex;align-items:center;padding:3px 7px;border-radius:6px;background:var(--mh-raised-grad);box-shadow:var(--mh-shadow-raised);border:0;font:600 11px/1 var(--mh-font-mono,"Geist Mono"),monospace;color:var(--mh-ink-2)}
-
-/* Layout & Zero-Outer-Scroll Studio Shell */
-.mh-app-frame{min-height:100dvh;display:flex;flex-direction:column}
-.mh-container{max-width:1160px;width:100%;margin:0 auto;padding:24px}
-.mh-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 20px;background:var(--mh-surface);box-shadow:0 1px 0 var(--mh-card-hairline);position:sticky;top:0;z-index:20}
-.mh-shell{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:236px minmax(0,1fr)}
-.mh-sidebar{background:var(--mh-tray);box-shadow:inset -1px 0 0 var(--mh-card-hairline);padding:14px;display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto}
-.mh-main{padding:24px;min-width:0;min-height:0}
-.mh-studio-shell{height:100dvh;display:flex;flex-direction:column;width:100%;min-width:0;background:var(--mh-paper);overflow:hidden}
-.mh-studio-topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;max-height:52px;padding:6px 14px;background:var(--mh-surface);box-shadow:0 1px 0 var(--mh-card-hairline);z-index:20}
-.mh-studio-body{flex:1 1 auto;min-height:0;min-width:0;display:flex;align-items:stretch}
-.mh-studio-rail{flex:none;width:272px;min-height:0;display:flex;flex-direction:column;background:var(--mh-tray);box-shadow:inset -1px 0 0 var(--mh-card-hairline)}
-.mh-studio-rail.is-end{width:308px;box-shadow:inset 1px 0 0 var(--mh-card-hairline)}
-.mh-studio-rail[hidden]{display:none!important}
-.mh-studio-stage{flex:1 1 auto;min-width:0;min-height:0;padding:18px;box-sizing:border-box;overflow:auto;background:var(--mh-paper)}
-.mh-studio-stage[data-stage-padding="flush"],.mh-studio-stage:has(>.mh-canvas-stage:only-child){padding:0}
-.mh-studio-statusbar{flex:none;min-height:30px;padding:4px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--mh-ink-2);background:var(--mh-tray);box-shadow:inset 0 1px 0 var(--mh-card-hairline)}
-.mh-scroll-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:0}
-.mh-panel-toggle{width:var(--mh-ctrl-sm,32px);height:var(--mh-ctrl-sm,32px);padding:0;border:0;border-radius:var(--mh-r-sm);background:transparent;color:var(--mh-ink-2);display:inline-grid;place-items:center;cursor:pointer;transition:background-color 140ms ease,color 140ms ease}
-.mh-panel-toggle:hover:not(:disabled){background:var(--mh-well);color:var(--mh-ink)}
-.mh-stack{display:flex;flex-direction:column;gap:14px}
-.mh-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.mh-between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.mh-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.mh-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.mh-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.mh-divider{height:1px;background:var(--mh-line);border:0;margin:8px 0}
-
-/* 7-Role Tactile Surfaces (Borderless Tone Steps + Feathered Elevation) */
-.mh-card{min-width:0;max-width:100%;background:var(--mh-surface);border:0;border-radius:var(--mh-r-lg);box-shadow:var(--mh-shadow-card);padding:18px}
-.mh-card .mh-card,.mh-tray{background:var(--mh-tray);border:0;border-radius:var(--mh-r-md);padding:12px;box-shadow:var(--mh-shadow-tray)}
-.mh-well{background:var(--mh-well);border:0;box-shadow:var(--mh-shadow-well);border-radius:var(--mh-r-md);padding:12px}
-.mh-swatch-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:6px 6px 8px}
-
-/* Silky-Smooth Tactile Push Buttons */
-.mh-btn{height:var(--mh-ctrl-md,36px);padding:0 15px;border:0;border-radius:var(--mh-r-md);display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:var(--mh-ctrl-font-md,14px);line-height:1.2;font-weight:600;white-space:nowrap;cursor:pointer;text-decoration:none;transition:transform 150ms var(--mh-ease),box-shadow 150ms ease,background-image 150ms ease,background-color 150ms ease}
-.mh-btn-sm{height:var(--mh-ctrl-sm,32px);padding:0 12px;font-size:var(--mh-ctrl-font-sm,12.5px)}
-.mh-btn-lg{height:var(--mh-ctrl-lg,44px);padding:0 19px;font-size:var(--mh-ctrl-font-lg,15px);border-radius:calc(var(--mh-r-md) + 2px)}
-.mh-btn-primary{color:var(--mh-on-accent,#fff);background-color:var(--mh-accent);background-image:var(--mh-primary-grad);box-shadow:var(--mh-shadow-primary);padding-bottom:var(--mh-lip-pad,3px)}
-.mh-btn-primary:hover:not(:disabled){background-image:var(--mh-primary-grad-hover);box-shadow:var(--mh-shadow-primary-hover)}
-.mh-btn-primary:active:not(:disabled){transform:translateY(1.5px);padding-bottom:min(var(--mh-lip-pad,1px),1px);box-shadow:var(--mh-shadow-primary-pressed);transition-duration:80ms}
-.mh-btn-secondary{color:var(--mh-ink);background-color:var(--mh-surface);background-image:var(--mh-raised-grad);box-shadow:var(--mh-shadow-raised);padding-bottom:min(var(--mh-lip-pad,2px),2px)}
-.mh-btn-secondary:hover:not(:disabled){box-shadow:var(--mh-shadow-raised-hover)}
-.mh-btn-secondary:active:not(:disabled){transform:translateY(1px);padding-bottom:0;box-shadow:var(--mh-shadow-pressed);transition-duration:80ms}
-.mh-btn-ghost{background:transparent;color:var(--mh-ink-2)}
-.mh-btn-ghost:hover:not(:disabled){background:var(--mh-well);color:var(--mh-ink)}
-.mh-btn-danger{color:var(--mh-danger);background:var(--mh-danger-soft-solid);box-shadow:var(--mh-shadow-danger);padding-bottom:min(var(--mh-lip-pad,2px),2px)}
-.mh-btn-danger:active:not(:disabled){transform:translateY(1px);padding-bottom:0;box-shadow:var(--mh-shadow-danger-pressed);transition-duration:80ms}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){.mh-btn-primary:hover:not(:disabled),.mh-btn-secondary:hover:not(:disabled),.mh-btn-danger:hover:not(:disabled){transform:translateY(-1px)}}
-.mh-btn:disabled{opacity:.48;cursor:default;transform:none}
-.mh-icon-btn{width:var(--mh-ctrl-md,36px);height:var(--mh-ctrl-md,36px);padding:0;padding-bottom:2px;border-radius:var(--mh-r-md);display:inline-grid;place-items:center;border:0;background:var(--mh-raised-grad);box-shadow:var(--mh-shadow-raised);color:var(--mh-ink);cursor:pointer}
-.mh-icon-btn.is-ghost{background:transparent;box-shadow:none;padding-bottom:0;color:var(--mh-ink-2)}
-.mh-icon-btn.is-ghost:hover:not(:disabled){background:var(--mh-well);color:var(--mh-ink)}
-
-/* Focus != Selection: Neutral High-Contrast Ink Focus Ring, Brand Accent Selection Ring */
-.mh-btn:focus-visible,.mh-icon-btn:focus-visible,.mh-panel-toggle:focus-visible,.mh-seg button:focus-visible,.mh-choice:focus-visible,.mh-chip:focus-visible,.mh-switch:focus-visible,.mh-check:focus-visible,.mh-radio:focus-visible,.mh-range:focus-visible,.mh-tab:focus-visible,.mh-swatch:focus-visible,.mh-swatch-choice:focus-visible,.mh-nav-item:focus-visible,.mh-anchor-grid button:focus-visible,.mh-cv-item:focus-visible,.mh-split-item:focus-visible,details.mh-disclosure>summary:focus-visible{outline:2px solid var(--mh-ink);outline-offset:2px}
-
-/* Borderless Recessed-Well Form Controls + Custom Select Chevron + Socket Check/Radio/Range */
-.mh-field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.mh-label{font-size:var(--mh-ctrl-font-sm,12.5px);font-weight:600;color:var(--mh-ink-2);display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mh-input,.mh-select,.mh-textarea{width:100%;min-width:0;border:0;outline:none;border-radius:var(--mh-r-md);background-color:var(--mh-well);box-shadow:var(--mh-shadow-well);color:var(--mh-ink);font-size:var(--mh-ctrl-font-md,14px);transition:box-shadow 140ms ease}
-.mh-input{height:var(--mh-ctrl-md,36px);padding:0 12px}
-.mh-select{height:var(--mh-ctrl-md,36px);padding:0 36px 0 12px;appearance:none;-webkit-appearance:none;background-image:${SELECT_CHEVRON_URI};background-repeat:no-repeat;background-position:right 11px center;background-size:15px 15px;cursor:pointer}
-.mh-select option{background-color:var(--mh-float);color:var(--mh-ink)}
-.mh-textarea{min-height:84px;padding:9px 12px;resize:vertical;overscroll-behavior-y:auto}
-.mh-input::placeholder,.mh-textarea::placeholder{color:var(--mh-ink-3)}
-.mh-input:focus-visible,.mh-select:focus-visible,.mh-textarea:focus-visible{box-shadow:var(--mh-shadow-well),0 0 0 2px var(--mh-ink)}
-.mh-input[aria-invalid="true"],.mh-select[aria-invalid="true"],.mh-textarea[aria-invalid="true"]{box-shadow:var(--mh-shadow-well),0 0 0 1.5px var(--mh-danger)}
-.mh-check-row{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
-input[type="checkbox"].mh-check,input[type="radio"].mh-radio{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;flex:none;border:0;background-color:var(--mh-socket);box-shadow:var(--mh-shadow-socket);display:inline-grid;place-items:center;cursor:pointer;transition:background-color 140ms ease,box-shadow 140ms ease}
-input[type="checkbox"].mh-check{border-radius:5px}
-input[type="radio"].mh-radio{border-radius:999px}
-input[type="checkbox"].mh-check:checked,input[type="radio"].mh-radio:checked{background-color:var(--mh-accent);background-image:var(--mh-primary-grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.36),inset 0 -2px 0 var(--mh-primary-lip)}
-input[type="checkbox"].mh-check:checked::after{content:"";width:5px;height:9px;border:solid var(--mh-on-accent,#fff);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-0.5px,-1px)}
-input[type="radio"].mh-radio:checked::after{content:"";width:7px;height:7px;border-radius:999px;background:var(--mh-on-accent,#fff)}
-input[type="range"].mh-range{appearance:none;-webkit-appearance:none;width:100%;height:7px;margin:8px 0;border-radius:999px;background:var(--mh-socket);box-shadow:var(--mh-shadow-socket);cursor:pointer}
-input[type="range"].mh-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:999px;border:0;background:var(--mh-knob-grad);box-shadow:var(--mh-shadow-knob);transition:transform 120ms var(--mh-ease)}
-input[type="range"].mh-range::-moz-range-thumb{width:20px;height:20px;border-radius:999px;border:0;background:var(--mh-knob-grad);box-shadow:var(--mh-shadow-knob)}
-input[type="range"].mh-range:hover::-webkit-slider-thumb{transform:scale(1.07)}
-
-/* Single-Row Segmented Control (role="radiogroup" + role="radio" aria-checked), Switch, Chip & Swatch */
-.mh-seg{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:2px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none;border-radius:var(--mh-r-md);background:var(--mh-well);box-shadow:var(--mh-shadow-well)}
-.mh-seg::-webkit-scrollbar{display:none}
-.mh-seg button{flex:none;height:calc(var(--mh-ctrl-md,36px) - 6px);padding:0 12px;border:0;border-radius:var(--mh-r-sm);background:transparent;color:var(--mh-ink-2);font-size:var(--mh-ctrl-font-md,14px);font-weight:600;white-space:nowrap;cursor:pointer}
-.mh-seg button[aria-checked="true"],.mh-seg button.is-active{background:var(--mh-seg-active-bg,var(--mh-raised-grad));color:var(--mh-seg-active-ink,var(--mh-ink));box-shadow:var(--mh-shadow-raised)}
-.mh-chip-row-scroll{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 0}
-.mh-chip-row-scroll::-webkit-scrollbar{display:none}
-.mh-chip{flex:none;height:var(--mh-ctrl-sm,32px);padding:0 12px;border:0;border-radius:999px;background:var(--mh-tray);box-shadow:var(--mh-shadow-tray);color:var(--mh-ink-2);font-size:12.5px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background-color 140ms ease,box-shadow 140ms ease,color 140ms ease}
-.mh-chip:hover:not(:disabled){background:var(--mh-well);color:var(--mh-ink)}
-.mh-chip[aria-pressed="true"],.mh-chip.is-active{background:var(--mh-accent-soft);color:var(--mh-accent-text);box-shadow:inset 0 0 0 1.5px var(--mh-accent)}
-.mh-switch{width:38px;height:22px;padding:0;border:0;border-radius:999px;background:var(--mh-socket);box-shadow:var(--mh-shadow-socket);position:relative;cursor:pointer;transition:background 180ms ease}
-.mh-switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--mh-knob-grad);box-shadow:var(--mh-shadow-knob);transition:transform 180ms var(--mh-ease)}
-.mh-switch[aria-checked="true"],.mh-switch.is-on{background:var(--mh-primary-grad)}
-.mh-switch[aria-checked="true"]::after,.mh-switch.is-on::after{transform:translateX(16px)}
-.mh-swatch{width:30px;height:30px;border:0;border-radius:50%;position:relative;flex:none;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(0,0,0,.16),inset 0 0 0 1px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.15);transition:transform 140ms var(--mh-ease)}
-.mh-swatch::after{content:"";position:absolute;left:21%;top:15%;width:34%;height:22%;border-radius:999px;background:rgba(255,255,255,.52);transform:rotate(-28deg);pointer-events:none}
-.mh-swatch:hover{transform:scale(1.08)}
-.mh-swatch.is-selected,.mh-swatch[aria-pressed="true"]{box-shadow:var(--mh-selected-ring)}
-.mh-swatch-choice{display:inline-flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border:0;border-radius:var(--mh-r-md);background:var(--mh-tray);box-shadow:var(--mh-shadow-tray);color:var(--mh-ink);font-size:12.5px;font-weight:600;cursor:pointer}
-.mh-swatch-choice[aria-pressed="true"],.mh-swatch-choice.is-selected{background:var(--mh-accent-soft);box-shadow:inset 0 0 0 2px var(--mh-accent)}
-
-/* Calm Monochrome-to-Primary Visual Forms (.mh-choice-tiles, .mh-visual-tile, .mh-material-gem) */
-.mh-choice-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;min-width:0}
-.mh-choice-tiles[data-cols="1"]{grid-template-columns:minmax(0,1fr)}
-.mh-choice-tiles[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
-.mh-choice-tiles[data-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
-.mh-choice-tiles[data-cols="auto"]{grid-template-columns:repeat(auto-fit,minmax(152px,1fr))}
-.mh-choice{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;min-width:0;padding:11px 12px;border:0;border-radius:var(--mh-r-lg);background:var(--mh-tray);box-shadow:var(--mh-shadow-tray);color:var(--mh-ink);text-align:left;cursor:pointer;transition:background-color 140ms ease,box-shadow 140ms ease}
-.mh-choice:hover:not(:disabled):not([aria-checked="true"]){background:var(--mh-well)}
-.mh-choice[aria-checked="true"],.mh-choice.is-active{background:var(--mh-accent-soft);box-shadow:inset 0 0 0 2px var(--mh-accent)}
-.mh-choice-visual{display:inline-flex;color:var(--mh-ink-2);transition:color 140ms ease}
-.mh-choice[aria-checked="true"] .mh-choice-visual,.mh-choice.is-active .mh-choice-visual{color:var(--mh-accent-text)}
-.mh-choice-title{font-size:13px;font-weight:600;line-height:1.3;color:var(--mh-ink)}
-.mh-choice-desc{font-size:12px;line-height:1.38;color:var(--mh-ink-2)}
-.mh-visual-tile{display:block;width:88px;height:44px;max-width:100%}
-.mh-material-gem{position:relative;display:inline-block;width:22px;height:22px;border-radius:999px;background:var(--mh-gem,var(--mh-accent));box-shadow:inset 0 -2px 3px rgba(0,0,0,.24),inset 0 0 0 1px rgba(0,0,0,.10),0 2px 4px rgba(0,0,0,.14)}
-.mh-material-gem::after{content:"";position:absolute;left:20%;top:14%;width:36%;height:24%;border-radius:999px;background:rgba(255,255,255,.58);transform:rotate(-26deg)}
-
-/* KPI Metric Card, Badges, Status Alerts, 2.5D Empty States, Dropzone, IconTile, Tabs, Table & Modals */
-.mh-metric{min-width:0;max-width:100%;background:var(--mh-surface);border:0;border-radius:var(--mh-r-lg);box-shadow:var(--mh-shadow-card);padding:16px 18px;display:flex;flex-direction:column;gap:6px}
-.mh-metric-value{font:700 28px/1.15 var(--mh-font-display,"Bricolage Grotesque"),sans-serif;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
-.mh-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:var(--mh-well);color:var(--mh-ink-2)}
-.mh-badge-accent{background:var(--mh-accent-soft);color:var(--mh-accent-text)}
-.mh-badge-info{background:var(--mh-info-soft);color:var(--mh-info)}
-.mh-badge-success{background:var(--mh-success-soft);color:var(--mh-success)}
-.mh-badge-warning{background:var(--mh-warning-soft);color:var(--mh-warning)}
-.mh-badge-danger{background:var(--mh-danger-soft);color:var(--mh-danger)}
-.mh-avatar{width:34px;height:34px;border-radius:999px;display:inline-grid;place-items:center;flex:none;font:700 12.5px/1 var(--mh-font-display,"Bricolage Grotesque"),sans-serif;background:var(--mh-accent-soft);color:var(--mh-accent-text);box-shadow:var(--mh-shadow-tray)}
-.mh-icon-tile{width:40px;height:40px;border-radius:12px;display:inline-grid;place-items:center;flex:none;background-color:var(--mh-accent);background-image:var(--mh-primary-grad);color:var(--mh-on-accent,#fff);box-shadow:var(--mh-shadow-primary);overflow:hidden;transition:transform 150ms var(--mh-ease)}
-.mh-icon-tile[data-size="sm"]{width:32px;height:32px;border-radius:9px}
-.mh-icon-tile[data-size="lg"]{width:52px;height:52px;border-radius:15px}
-.mh-icon-tile[data-tone="surface"]{background:var(--mh-raised-grad);color:var(--mh-accent-text);box-shadow:var(--mh-shadow-raised)}
-.mh-icon-tile[data-motion="still"] svg *,.mh-icon-tile[data-motion="hover"] svg *{animation-play-state:paused}
-.mh-icon-tile[data-motion="hover"]:hover,*:hover>.mh-icon-tile[data-motion="hover"]{transform:translateY(-1px) scale(1.03)}
-.mh-icon-tile[data-motion="hover"]:hover svg *,*:hover>.mh-icon-tile[data-motion="hover"] svg *{animation-play-state:running}
-.mh-progress{height:8px;width:100%;border-radius:999px;background:var(--mh-socket);box-shadow:var(--mh-shadow-socket);overflow:hidden}
-.mh-progress-fill{height:100%;border-radius:999px;background:var(--mh-primary-grad);transition:width 220ms var(--mh-ease)}
-.mh-stepper{display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
-.mh-step{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--mh-ink-3)}
-.mh-step::before{content:attr(data-step);width:22px;height:22px;border-radius:999px;display:inline-grid;place-items:center;font:700 11px/1 var(--mh-font-mono,"Geist Mono"),monospace;background:var(--mh-well);color:var(--mh-ink-2)}
-.mh-step.is-active{color:var(--mh-ink)}
-.mh-step.is-active::before{background:var(--mh-accent);color:var(--mh-on-accent,#fff)}
-.mh-step.is-done{color:var(--mh-success)}
-.mh-step.is-done::before{content:"✓";background:var(--mh-success-soft);color:var(--mh-success)}
-.mh-empty,.mh-empty-hero{padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:var(--mh-r-lg);border:0;background:transparent}
-.mh-empty-compact{padding:14px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:var(--mh-r-md);border:0;background:var(--mh-tray);box-shadow:var(--mh-shadow-tray)}
-.mh-empty-scene,[data-mh-empty-scene]{display:flex;align-items:center;justify-content:center;width:100%;max-width:224px;margin:0 auto}
-.mh-empty-scene svg,[data-mh-empty-scene] svg{display:block;width:100%;height:auto;overflow:visible}
-.mh-empty-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:2px}
-.mh-dropzone{padding:22px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:var(--mh-r-lg);border:1.5px dashed var(--mh-line-strong);background:var(--mh-well);cursor:pointer;transition:border-color 140ms ease,background-color 140ms ease}
-.mh-dropzone:hover,.mh-dropzone[data-dragover="true"]{border-color:var(--mh-accent);background:var(--mh-accent-soft)}
-.mh-alert{padding:11px 14px;border-radius:var(--mh-r-md);background:var(--mh-info-soft);color:var(--mh-ink);font-size:13px;display:flex;gap:10px;align-items:flex-start}
-.mh-alert-info{background:var(--mh-info-soft);color:var(--mh-ink)}
-.mh-alert-success{background:var(--mh-success-soft);color:var(--mh-ink)}
-.mh-alert-warning{background:var(--mh-warning-soft);color:var(--mh-ink)}
-.mh-alert-danger{background:var(--mh-danger-soft);color:var(--mh-ink)}
-.mh-tabs{display:flex;gap:18px;border-bottom:1px solid var(--mh-line);overflow-x:auto;scrollbar-width:none}
-.mh-tabs::-webkit-scrollbar{display:none}
-.mh-tab{height:var(--mh-ctrl-md,36px);padding:0 2px;border:0;background:transparent;color:var(--mh-ink-2);font-size:13px;font-weight:600;white-space:nowrap;position:relative;cursor:pointer}
-.mh-tab[aria-selected="true"],.mh-tab.is-active{color:var(--mh-ink)}
-.mh-tab[aria-selected="true"]::after,.mh-tab.is-active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;border-radius:999px;background:var(--mh-accent)}
-.mh-table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;overscroll-behavior-y:auto}
-.mh-table-wrap{overflow-x:auto;overscroll-behavior-x:contain;overscroll-behavior-y:auto;border-radius:var(--mh-r-lg);border:0;background:var(--mh-surface);box-shadow:var(--mh-shadow-card)}
-.mh-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.mh-table th,.mh-table td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--mh-line)}
-.mh-table th{font-size:12px;font-weight:600;letter-spacing:-0.005em;color:var(--mh-ink-2);background:var(--mh-tray);border-bottom:1px solid var(--mh-line-strong);white-space:nowrap}
-.mh-table tr:last-child td{border-bottom:0}
-.mh-nav-item{height:var(--mh-ctrl-md,36px);padding:0 10px;border-radius:var(--mh-r-sm);display:flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--mh-ink-2);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;width:100%;text-align:left}
-.mh-nav-item:hover{background:var(--mh-well);color:var(--mh-ink)}
-.mh-nav-item.is-active,.mh-nav-item[aria-current="page"]{background:var(--mh-accent-soft);color:var(--mh-accent-text)}
-dialog.mh-modal{border:0;overscroll-behavior:contain;border-radius:var(--mh-r-xl);background:var(--mh-float);color:var(--mh-ink);box-shadow:var(--mh-shadow-modal);padding:22px;max-width:460px;width:calc(100% - 32px)}
-dialog.mh-modal[open]:has(.mh-scroll-body){padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:min(86dvh,720px)}
-dialog.mh-modal::backdrop{background:rgba(15,12,10,.46);backdrop-filter:blur(3px)}
-dialog.mh-drawer{border:0;margin:0 0 0 auto;max-height:100dvh;height:100dvh;max-width:440px;width:calc(100% - 40px);padding:20px;border-radius:var(--mh-r-xl) 0 0 var(--mh-r-xl);background:var(--mh-float);color:var(--mh-ink);box-shadow:var(--mh-shadow-modal);overscroll-behavior:contain}
-dialog.mh-drawer[open]:has(.mh-scroll-body){padding:0;overflow:hidden;display:flex;flex-direction:column}
-dialog.mh-drawer::backdrop{background:rgba(15,12,10,.36);backdrop-filter:blur(2px)}
-.mh-modal-header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 22px 12px;border-bottom:1px solid var(--mh-line)}
-.mh-modal-body{padding:18px 22px}
-.mh-modal-footer{flex:none;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px 22px 16px;background:var(--mh-tray);border-top:1px solid var(--mh-line)}
-dialog.mh-cmd-palette{border:0;padding:0;overflow:hidden;border-radius:var(--mh-r-xl);background:var(--mh-float);color:var(--mh-ink);box-shadow:var(--mh-shadow-modal);max-width:540px;width:calc(100% - 32px)}
-dialog.mh-cmd-palette::backdrop{background:rgba(15,12,10,.42);backdrop-filter:blur(3px)}
-.mh-cmd-input-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--mh-line);color:var(--mh-ink-2)}
-.mh-cmd-input{flex:1;min-width:0;border:0;outline:none;box-shadow:none;background:transparent;font:500 14.5px/1.4 var(--mh-font-body,"Figtree"),sans-serif;color:var(--mh-ink)}
-.mh-cmd-list{padding:8px;display:flex;flex-direction:column;gap:2px;max-height:320px;overflow-y:auto;overscroll-behavior:contain}
-.mh-cmd-group{font-size:11.5px;font-weight:600;letter-spacing:-0.005em;color:var(--mh-ink-2);padding:6px 10px 4px}
-.mh-cmd-item{width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:var(--mh-r-md);background:transparent;color:var(--mh-ink);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:500;cursor:pointer;text-align:left}
-.mh-cmd-item:hover,.mh-cmd-item.is-active,.mh-cmd-item[aria-selected="true"]{background:var(--mh-accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mh-accent) 24%,transparent)}
-.mh-cmd-footer{display:flex;align-items:center;gap:16px;padding:9px 14px;font-size:12px;color:var(--mh-ink-2);background:var(--mh-tray);border-top:1px solid var(--mh-line)}
-.mh-modal-vignette,[data-mh-vignette]{display:flex;align-items:center;justify-content:center;width:100%;padding:10px 16px 0;background:var(--mh-tray)}
-.mh-modal-vignette svg,[data-mh-vignette] svg{display:block;width:100%;max-width:256px;height:auto;overflow:visible}
-body:has(dialog[open]) :is(.mh-empty-scene svg *,[data-mh-empty-scene] svg *,.mh-icon-tile svg *){animation-play-state:paused!important}
-.mh-toast-stack{position:fixed;right:18px;bottom:18px;z-index:99;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:min(380px,calc(100vw - 32px))}
-.mh-toast{pointer-events:auto;padding:10px 14px;border-radius:var(--mh-r-md);background:var(--mh-inverted);color:var(--mh-on-inverted);box-shadow:var(--mh-shadow-float);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.mh-split{display:inline-flex;align-items:stretch;position:relative}
-.mh-split>.mh-btn:first-child{border-top-right-radius:0;border-bottom-right-radius:0}
-.mh-split>.mh-btn:nth-child(2){border-top-left-radius:0;border-bottom-left-radius:0;padding-inline:9px;border-left:1px solid rgba(255,255,255,.24)}
-.mh-split>.mh-btn-secondary:nth-child(2){border-left-color:var(--mh-line)}
-.mh-split-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:196px;padding:5px;border-radius:var(--mh-r-md);background:var(--mh-float);box-shadow:var(--mh-shadow-float);display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
-.mh-split-menu[hidden]{display:none!important}
-.mh-split-item{width:100%;min-height:34px;padding:6px 10px;border:0;border-radius:var(--mh-r-sm);background:transparent;color:var(--mh-ink);font-size:13px;font-weight:500;text-align:left;display:flex;flex-direction:column;gap:1px;cursor:pointer}
-.mh-split-item:hover{background:var(--mh-well)}
-.mh-copy-btn[data-copied="true"]{color:var(--mh-success)}
-.mh-mid-trunc{display:inline-flex;align-items:baseline;max-width:100%;min-width:0;overflow:hidden}
-.mh-mid-head{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mh-mid-tail{flex:0 0 auto;white-space:nowrap}
-.mh-anchor-grid{display:inline-grid;grid-template-columns:repeat(3,22px);grid-template-rows:repeat(3,22px);gap:3px;padding:4px;border-radius:var(--mh-r-sm);background:var(--mh-well);box-shadow:var(--mh-shadow-well)}
-.mh-anchor-grid button{border:0;border-radius:5px;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
-.mh-anchor-grid button::after{content:"";width:5px;height:5px;border-radius:999px;background:var(--mh-ink-3)}
-.mh-anchor-grid button[aria-checked="true"]{background:var(--mh-surface);box-shadow:var(--mh-shadow-raised)}
-.mh-anchor-grid button[aria-checked="true"]::after{width:8px;height:8px;background:var(--mh-accent)}
-.mh-otp{display:inline-flex;gap:6px;align-items:center}
-.mh-otp input{width:38px;height:42px;border:1.5px solid transparent;border-radius:var(--mh-r-sm);background:var(--mh-well);box-shadow:var(--mh-shadow-well);text-align:center;font:700 16px/1 var(--mh-font-mono,"Geist Mono"),monospace;color:var(--mh-ink);outline:none}
-.mh-otp input:focus,.mh-otp input:focus-visible{border-color:var(--mh-ink);box-shadow:var(--mh-shadow-well),0 0 0 2px var(--mh-ink)}
-.mh-error-summary{padding:12px 14px;border-radius:var(--mh-r-md);background:var(--mh-danger-soft);color:var(--mh-ink);display:flex;flex-direction:column;gap:6px}
-.mh-inline-msg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--mh-info)}
-.mh-inline-msg.is-error{color:var(--mh-danger)}
-.mh-inline-msg.is-success{color:var(--mh-success)}
-.mh-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.mh-timeline li{position:relative;padding-left:20px;font-size:13px}
-.mh-timeline li::before{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border-radius:999px;background:var(--mh-accent)}
-.mh-zoom-bar{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:var(--mh-float);box-shadow:var(--mh-shadow-card)}
-.mh-workspace{display:grid;grid-template-columns:256px minmax(0,1fr) 292px;border-radius:var(--mh-r-lg);border:0;background:var(--mh-surface);box-shadow:var(--mh-shadow-card);overflow:hidden}
-.mh-workspace.is-2col{grid-template-columns:264px minmax(0,1fr)}
-.mh-ws-pane{padding:14px;background:var(--mh-tray);box-shadow:inset -1px 0 0 var(--mh-card-hairline);display:flex;flex-direction:column;gap:10px}
-.mh-ws-pane.is-end{box-shadow:inset 1px 0 0 var(--mh-card-hairline)}
-.mh-ws-main{padding:18px;min-width:0;display:flex;flex-direction:column;gap:14px}
-.mh-canvas-stage{position:relative;min-height:260px;padding:20px;display:grid;place-items:center;border-radius:var(--mh-r-lg);border:0;background-color:var(--mh-well);background-image:radial-gradient(color-mix(in srgb,var(--mh-ink-3) 26%,transparent) 1.1px,transparent 1.1px);background-size:18px 18px;box-shadow:var(--mh-shadow-well);overflow:hidden}
-.mh-cs-hud{position:absolute;right:12px;bottom:12px;display:inline-flex;gap:6px;z-index:2}
-.mh-property-row{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;gap:8px;min-height:32px}
-.mh-property-row>.mh-label{margin:0}
-.mh-chart{background:var(--mh-surface);border:0;border-radius:var(--mh-r-lg);box-shadow:var(--mh-shadow-card);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-.mh-hbar{display:grid;grid-template-columns:minmax(100px,150px) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:12.5px}
-.mh-hbar-track{height:9px;border-radius:999px;background:var(--mh-socket);overflow:hidden}
-.mh-hbar-fill{height:100%;border-radius:999px;background:var(--mh-accent)}
-.mh-column-view{display:flex;align-items:stretch;border-radius:var(--mh-r-lg);border:0;background:var(--mh-surface);box-shadow:var(--mh-shadow-card);overflow-x:auto}
-.mh-cv-col{list-style:none;margin:0;padding:6px;min-width:180px;flex:1 1 180px;border-right:1px solid var(--mh-line);display:flex;flex-direction:column;gap:2px}
-.mh-cv-col:last-child{border-right:0}
-.mh-cv-item{width:100%;min-height:32px;padding:5px 9px;border:0;border-radius:var(--mh-r-sm);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:500;cursor:pointer;text-align:left}
-.mh-cv-item:hover{background:var(--mh-well)}
-.mh-cv-item[aria-selected="true"],.mh-cv-item.is-active{background:var(--mh-accent-soft);color:var(--mh-accent-text);font-weight:600}
-@media (max-width:860px),(max-height:559px){.mh-shell{grid-template-columns:1fr;min-height:auto}.mh-sidebar{display:none}.mh-studio-shell{height:auto!important;overflow:visible}.mh-studio-body{flex-direction:column}.mh-studio-rail,.mh-studio-rail.is-end{width:100%;box-shadow:inset 0 -1px 0 var(--mh-card-hairline)}.mh-workspace,.mh-workspace.is-2col{grid-template-columns:1fr}.mh-ws-pane,.mh-ws-pane.is-end{box-shadow:inset 0 -1px 0 var(--mh-card-hairline)}.mh-grid-2,.mh-grid-3,.mh-grid-4{grid-template-columns:1fr}.mh-choice-tiles[data-cols="3"],.mh-choice-tiles[data-cols="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:767px){.mh-topbar,.mh-studio-topbar{max-height:240px;flex-wrap:wrap}}
-@media (pointer:coarse){.mh-btn,.mh-icon-btn,.mh-panel-toggle,.mh-input,.mh-select,.mh-nav-item,.mh-chip,.mh-choice,.mh-split-item{min-height:44px}.mh-panel-toggle{width:44px;height:44px}.mh-input,.mh-select,.mh-textarea{font-size:16px}input[type="checkbox"].mh-check,input[type="radio"].mh-radio{width:24px;height:24px}}
-@media (prefers-contrast:more){.mh-card,.mh-tray,.mh-metric,.mh-table-wrap,.mh-input,.mh-select,.mh-textarea,.mh-btn-secondary,.mh-choice,.mh-chip,details.mh-disclosure,.mh-column-view,.mh-studio-shell{outline:1px solid var(--mh-line-strong)}}
-@media (forced-colors:active){.mh-btn,.mh-card,.mh-tray,.mh-metric,.mh-table-wrap,.mh-input,.mh-select,.mh-textarea,.mh-switch,.mh-choice,.mh-chip,details.mh-disclosure{border:1px solid CanvasText}.mh-seg button[aria-checked="true"],.mh-choice[aria-checked="true"],.mh-tab[aria-selected="true"],.mh-swatch.is-selected{outline:2px solid Highlight}.mh-swatch,.mh-material-gem{forced-color-adjust:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}.mh-btn-primary:hover,.mh-btn-secondary:hover,.mh-btn-danger:hover,.mh-swatch:hover,.mh-icon-tile:hover{transform:none!important}.mh-empty-scene svg *,[data-mh-empty-scene] svg *,.mh-modal-vignette svg *,[data-mh-vignette] svg *,.mh-icon-tile svg *{animation:none!important}}
-@media print{.mh-topbar,.mh-studio-topbar,.mh-studio-statusbar,.mh-sidebar,[data-mh-theme-toggle],dialog.mh-modal,dialog.mh-drawer,.mh-toast-stack{display:none!important}.mh-shell,.mh-studio-shell{display:block!important;height:auto!important;min-height:auto!important;overflow:visible!important}body{background:#fff!important;color:#000!important}.mh-card,.mh-metric,.mh-table-wrap,tr,pre{break-inside:avoid;box-shadow:none!important}}
-`.trim();
+function getAliasesForPresetAccent(accId: MehanPresetAccentId): string[] {
+  const out: string[] = [];
+  for (const [alias, target] of Object.entries(MEHAN_ACCENT_ALIASES)) {
+    if (target === accId) out.push(alias);
+  }
+  return out;
+}
 
 /**
- * Generates a compact, orthogonal standalone `mehan-portable.css` (`< 55 KB`, down from `354 KB`)
+ * Generates a compact, orthogonal standalone `mehan-portable.css` (`< 95 KB`, down from `354 KB`)
  * supporting all 8 atmospheres (`data-atmosphere`), all 10 standalone or combined brand accents
- * (`data-accent`), Light/Dark/System modes, and custom theme seeds with 100% WCAG 2.2 AA contrast.
+ * plus human/LLM display aliases (`data-accent`), Light/Dark/System modes, and custom theme seeds
+ * with 100% WCAG 2.2 AA contrast.
  */
-export function generatePortableCss(customOptions?: MehanThemeOptions): string {
+export function generatePortableCss(
+  customOptions?: MehanPortableCssOptions,
+): string {
   if (customOptions) {
     const dna = resolveMehanDna(customOptions);
+    const darkBlock = baseParameterizedVarsBlock(dna, 'dark');
+    const customSizeLock =
+      customOptions.sizeBase !== undefined
+        ? [
+            `:root[data-density="compact"]{--mh-ctrl-sm:${dna.sizing.controlSm};--mh-ctrl-md:${dna.sizing.controlMd};--mh-ctrl-lg:${dna.sizing.controlLg}}`,
+          ]
+        : [];
     return [
-      `/* Mehan Portable CSS v1.1.1 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
+      `/* Mehan Portable CSS v1.2.0 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
       `:root{color-scheme:light;${baseParameterizedVarsBlock(dna, 'light')}}`,
-      `@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;${baseParameterizedVarsBlock(dna, 'dark')}}}`,
-      `:root:where([data-theme="dark"]){color-scheme:dark;${baseParameterizedVarsBlock(dna, 'dark')}}`,
+      ...(customOptions.explicitThemeAttrOnly
+        ? []
+        : [
+            `@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;${darkBlock}}}`,
+          ]),
+      `:root:where([data-theme="dark"]){color-scheme:dark;${darkBlock}}`,
       CORE_PORTABLE_RULES,
+      ...customSizeLock,
     ].join('\n');
   }
 
   const lines: string[] = [
-    '/* Mehan Portable CSS v1.1.1 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents) */',
+    '/* Mehan Portable CSS v1.2.0 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
   ];
 
   const def = resolveMehanDna({
@@ -642,6 +423,7 @@ export function generatePortableCss(customOptions?: MehanThemeOptions): string {
     Object.keys(MEHAN_ACCENT_PRESETS) as MehanPresetAccentId[]
   ).map(accId => ({
     accId,
+    aliases: getAliasesForPresetAccent(accId),
     dna: resolveMehanDna({
       name: `mh-acc-${accId}`,
       atmosphere: 'porcelain',
@@ -662,11 +444,13 @@ export function generatePortableCss(customOptions?: MehanThemeOptions): string {
     );
   }
 
-  // Tier 3: Light Standalone Accents (0,2,0) — overrides both Base and Light Atmospheres
-  for (const {accId, dna} of accList) {
-    lines.push(
-      `:root[data-accent="${accId}"]{${orthogonalAccentDeltaBlock(dna, 'light')}}`,
-    );
+  // Tier 3: Light Standalone Accents (0,2,0) — aliases precede canonical ID right before `{`
+  for (const {accId, aliases, dna} of accList) {
+    const selectors = [
+      ...aliases.map(a => `:root[data-accent="${a}"]`),
+      `:root[data-accent="${accId}"]`,
+    ].join(',');
+    lines.push(`${selectors}{${orthogonalAccentDeltaBlock(dna, 'light')}}`);
   }
 
   // Tier 4: Base Dark (0,2,0) — activates dark shadow templates for both prefers-color-scheme & [data-theme="dark"]
@@ -686,503 +470,26 @@ export function generatePortableCss(customOptions?: MehanThemeOptions): string {
     );
   }
 
-  // Tier 6: Dark Standalone Accents (0,3,0) — overrides both Base Dark and Dark Atmospheres
-  for (const {accId, dna} of accList) {
+  // Tier 6: Dark Standalone Accents (0,3,0) — aliases precede canonical ID right before `{`
+  for (const {accId, aliases, dna} of accList) {
     const darkAccVars = orthogonalAccentDeltaBlock(dna, 'dark');
+    const mediaSelectors = [
+      ...aliases.map(a => `:root:not([data-theme="light"])[data-accent="${a}"]`),
+      `:root:not([data-theme="light"])[data-accent="${accId}"]`,
+    ].join(',');
+    const explicitSelectors = [
+      ...aliases.map(a => `:root[data-theme="dark"][data-accent="${a}"]`),
+      `:root[data-theme="dark"][data-accent="${accId}"]`,
+    ].join(',');
     lines.push(
-      `@media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-accent="${accId}"]{${darkAccVars}}}`,
-      `:root[data-theme="dark"][data-accent="${accId}"]{${darkAccVars}}`,
+      `@media (prefers-color-scheme:dark){${mediaSelectors}{${darkAccVars}}}`,
+      `${explicitSelectors}{${darkAccVars}}`,
     );
   }
 
   lines.push(CORE_PORTABLE_RULES);
   return lines.join('\n');
 }
-
-const PORTABLE_EMPTY_SCENES: Record<EmptyScenePresetId, string> = Object.fromEntries(
-  EMPTY_SCENE_PRESET_IDS.map(id => [id, renderEmptyScenePreset(id, `p-${id}`)]),
-) as Record<EmptyScenePresetId, string>;
-
-const PORTABLE_MODAL_VIGNETTES: Record<ModalVignetteKind, string> = Object.fromEntries(
-  MODAL_VIGNETTE_KINDS.map(k => [k, renderModalVignetteSvg(k, `pv-${k}`)]),
-) as Record<ModalVignetteKind, string>;
-
-export const MEHAN_PORTABLE_RUNTIME_JS = `
-/* Mehan Portable Progressive Runtime v1.1.1 (Zero Dependencies) */
-(function () {
-  var SCENES = ${JSON.stringify(PORTABLE_EMPTY_SCENES)};
-  var VIGNETTES = ${JSON.stringify(PORTABLE_MODAL_VIGNETTES)};
-  var dialogOpeners = new WeakMap();
-  var hydrateSeq = 0;
-
-  try {
-    var saved = localStorage.getItem('mehan-mode');
-    if (saved === 'dark' || saved === 'light') {
-      document.documentElement.setAttribute('data-theme', saved);
-      document.documentElement.style.colorScheme = saved;
-    }
-  } catch (e) {}
-
-  function scopeSvgIds(svg, uid) {
-    return String(svg).replace(/mhs-[a-zA-Z0-9_-]+-/g, 'mhs-' + uid + '-');
-  }
-
-  function hydrate(root) {
-    var scope = root && root.querySelectorAll ? root : document;
-    scope.querySelectorAll('[data-mh-empty-scene]').forEach(function (el) {
-      var key = el.getAttribute('data-mh-empty-scene') || 'workbench';
-      if (el.getAttribute('data-mh-hydrated') === key && el.querySelector('svg')) return;
-      var raw = SCENES[key] || SCENES.workbench;
-      hydrateSeq += 1;
-      el.innerHTML = scopeSvgIds(raw, 'es' + hydrateSeq);
-      el.setAttribute('aria-hidden', 'true');
-      el.setAttribute('data-mh-hydrated', key);
-    });
-    scope.querySelectorAll('[data-mh-vignette]').forEach(function (el) {
-      var key = el.getAttribute('data-mh-vignette') || 'reset';
-      if (el.getAttribute('data-mh-hydrated') === key && el.querySelector('svg')) return;
-      var raw = VIGNETTES[key] || VIGNETTES.reset;
-      hydrateSeq += 1;
-      el.innerHTML = scopeSvgIds(raw, 'vg' + hydrateSeq);
-      el.setAttribute('aria-hidden', 'true');
-      el.setAttribute('data-mh-hydrated', key);
-    });
-    scope.querySelectorAll('.mh-seg').forEach(function (seg) {
-      if (!seg.getAttribute('role')) seg.setAttribute('role', 'radiogroup');
-      var btns = Array.from(seg.querySelectorAll('button'));
-      var activeIdx = btns.findIndex(function (b) {
-        return b.getAttribute('aria-checked') === 'true' || b.getAttribute('aria-selected') === 'true' || b.classList.contains('is-active');
-      });
-      if (activeIdx === -1 && btns.length > 0) activeIdx = 0;
-      btns.forEach(function (b, idx) {
-        var on = idx === activeIdx;
-        b.setAttribute('role', 'radio');
-        b.removeAttribute('aria-selected');
-        b.setAttribute('aria-checked', String(on));
-        b.tabIndex = on ? 0 : -1;
-        b.classList.toggle('is-active', on);
-      });
-    });
-    scope.querySelectorAll('.mh-choice-tiles').forEach(function (grp) {
-      if (!grp.getAttribute('role')) grp.setAttribute('role', 'radiogroup');
-      var tiles = Array.from(grp.querySelectorAll('.mh-choice'));
-      var activeIdx = tiles.findIndex(function (b) {
-        return b.getAttribute('aria-checked') === 'true' || b.classList.contains('is-active');
-      });
-      if (activeIdx === -1 && tiles.length > 0) activeIdx = 0;
-      tiles.forEach(function (b, idx) {
-        var on = idx === activeIdx;
-        b.setAttribute('role', 'radio');
-        b.removeAttribute('aria-selected');
-        b.setAttribute('aria-checked', String(on));
-        b.tabIndex = on ? 0 : -1;
-        b.classList.toggle('is-active', on);
-      });
-    });
-    scope.querySelectorAll('.mh-tabs').forEach(function (bar) {
-      if (!bar.getAttribute('role')) bar.setAttribute('role', 'tablist');
-      var tabs = Array.from(bar.querySelectorAll('.mh-tab'));
-      var activeIdx = tabs.findIndex(function (t) {
-        return t.getAttribute('aria-selected') === 'true' || t.classList.contains('is-active');
-      });
-      if (activeIdx === -1 && tabs.length > 0) activeIdx = 0;
-      tabs.forEach(function (t, idx) {
-        var on = idx === activeIdx;
-        t.setAttribute('role', 'tab');
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        t.classList.toggle('is-active', on);
-      });
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { hydrate(document); });
-  } else {
-    hydrate(document);
-  }
-
-  window.mhToast = function (message, options) {
-    var opts = options && typeof options === 'object' ? options : {};
-    var stack = document.querySelector('.mh-toast-stack');
-    if (!stack) {
-      stack = document.createElement('div');
-      stack.className = 'mh-toast-stack';
-      stack.setAttribute('role', 'status');
-      stack.setAttribute('aria-live', 'polite');
-      document.body.appendChild(stack);
-    }
-    while (stack.children.length >= 3) {
-      stack.firstElementChild.remove();
-    }
-    var item = document.createElement('div');
-    item.className = 'mh-toast';
-    var span = document.createElement('span');
-    span.textContent = String(message || '');
-    item.appendChild(span);
-    if (opts.undoLabel && typeof opts.onUndo === 'function') {
-      var undoBtn = document.createElement('button');
-      undoBtn.type = 'button';
-      undoBtn.className = 'mh-btn mh-btn-sm mh-btn-secondary';
-      undoBtn.textContent = String(opts.undoLabel);
-      undoBtn.addEventListener('click', function () {
-        opts.onUndo();
-        item.remove();
-      });
-      item.appendChild(undoBtn);
-    }
-    stack.appendChild(item);
-    var duration = typeof opts.duration === 'number'
-      ? opts.duration
-      : (opts.type === 'error' || opts.undoLabel ? 8000 : 4500);
-    var remaining = duration;
-    var startedAt = Date.now();
-    var timer = setTimeout(function () { item.remove(); }, remaining);
-    function pause() {
-      clearTimeout(timer);
-      remaining = Math.max(800, remaining - (Date.now() - startedAt));
-    }
-    function resume() {
-      startedAt = Date.now();
-      clearTimeout(timer);
-      timer = setTimeout(function () { item.remove(); }, remaining);
-    }
-    item.addEventListener('mouseenter', pause);
-    item.addEventListener('mouseleave', resume);
-    item.addEventListener('focusin', pause);
-    item.addEventListener('focusout', resume);
-    return item;
-  };
-
-  function closeAllSplitMenus(except) {
-    document.querySelectorAll('.mh-split-menu:not([hidden])').forEach(function (menu) {
-      if (menu === except) return;
-      menu.hidden = true;
-      var trig = menu.parentElement && menu.parentElement.querySelector('[data-mh-split-trigger]');
-      if (trig) trig.setAttribute('aria-expanded', 'false');
-    });
-  }
-
-  function closeDialogAndRestore(dlg) {
-    if (!dlg) return;
-    var opener = dialogOpeners.get(dlg);
-    dlg.close();
-    if (opener && typeof opener.focus === 'function') {
-      opener.focus();
-    }
-  }
-
-  function selectRadioButton(group, chosen, selector) {
-    var items = Array.from(group.querySelectorAll(selector));
-    items.forEach(function (b) {
-      var on = b === chosen;
-      b.setAttribute('role', 'radio');
-      b.removeAttribute('aria-selected');
-      b.setAttribute('aria-checked', String(on));
-      b.tabIndex = on ? 0 : -1;
-      b.classList.toggle('is-active', on);
-    });
-  }
-
-  document.addEventListener('click', function (e) {
-    var target = e.target;
-    if (!(target instanceof Element)) return;
-
-    if (!target.closest('.mh-split')) {
-      closeAllSplitMenus(null);
-    }
-
-    if (target instanceof HTMLDialogElement && (target.classList.contains('mh-modal') || target.classList.contains('mh-drawer'))) {
-      if (target.getAttribute('role') === 'alertdialog' || target.hasAttribute('data-mh-alert')) {
-        return;
-      }
-      var r = target.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
-        closeDialogAndRestore(target);
-        return;
-      }
-    }
-
-    var splitTrigger = target.closest('[data-mh-split-trigger]');
-    if (splitTrigger) {
-      var wrap = splitTrigger.closest('.mh-split');
-      var menu = wrap && wrap.querySelector('.mh-split-menu');
-      if (menu) {
-        var opening = menu.hidden;
-        closeAllSplitMenus(menu);
-        menu.hidden = !opening;
-        splitTrigger.setAttribute('aria-expanded', String(opening));
-        if (opening) {
-          var firstItem = menu.querySelector('.mh-split-item, button');
-          if (firstItem) firstItem.focus();
-        }
-      }
-      return;
-    }
-
-    if (target.closest('.mh-split-item')) {
-      closeAllSplitMenus(null);
-    }
-
-    var segBtn = target.closest('.mh-seg button');
-    if (segBtn && segBtn.parentElement) {
-      selectRadioButton(segBtn.parentElement, segBtn, 'button');
-    }
-
-    var choiceBtn = target.closest('.mh-choice-tiles .mh-choice');
-    if (choiceBtn) {
-      var cGroup = choiceBtn.closest('.mh-choice-tiles');
-      if (cGroup) selectRadioButton(cGroup, choiceBtn, '.mh-choice');
-    }
-
-    var chip = target.closest('.mh-chip[aria-pressed]');
-    if (chip) {
-      var nextChip = chip.getAttribute('aria-pressed') !== 'true';
-      chip.setAttribute('aria-pressed', String(nextChip));
-      chip.classList.toggle('is-active', nextChip);
-    }
-
-    var sw = target.closest('.mh-switch');
-    if (sw) {
-      var next = sw.getAttribute('aria-checked') !== 'true';
-      sw.setAttribute('aria-checked', String(next));
-      sw.classList.toggle('is-on', next);
-    }
-
-    var tab = target.closest('.mh-tab[data-tab], .mh-tabs .mh-tab');
-    if (tab && tab.parentElement) {
-      var tabId = tab.getAttribute('data-tab');
-      tab.parentElement.querySelectorAll('.mh-tab').forEach(function (t) {
-        var active = t === tab;
-        t.setAttribute('role', 'tab');
-        t.setAttribute('aria-selected', String(active));
-        t.tabIndex = active ? 0 : -1;
-        t.classList.toggle('is-active', active);
-      });
-      if (tabId) {
-        document.querySelectorAll('[data-tab-panel]').forEach(function (p) {
-          if (p instanceof HTMLElement) {
-            p.hidden = p.getAttribute('data-tab-panel') !== tabId;
-          }
-        });
-      }
-    }
-
-    var panelBtn = target.closest('[data-mh-panel-toggle]');
-    if (panelBtn) {
-      var railId = panelBtn.getAttribute('data-mh-panel-toggle');
-      var rail = railId ? document.getElementById(railId) : document.querySelector('.mh-studio-rail');
-      if (rail instanceof HTMLElement) {
-        rail.hidden = !rail.hidden;
-        panelBtn.setAttribute('aria-expanded', String(!rail.hidden));
-      }
-    }
-
-    var openBtn = target.closest('[data-mh-modal-open],[data-mh-drawer-open]');
-    if (openBtn instanceof HTMLElement) {
-      var dlgId = openBtn.getAttribute('data-mh-modal-open') || openBtn.getAttribute('data-mh-drawer-open') || '';
-      var dlg = document.getElementById(dlgId);
-      if (dlg instanceof HTMLDialogElement && typeof dlg.showModal === 'function') {
-        dialogOpeners.set(dlg, openBtn);
-        hydrate(dlg);
-        dlg.showModal();
-        if (dlg.getAttribute('role') === 'alertdialog' || dlg.hasAttribute('data-mh-alert')) {
-          var cancelBtn = dlg.querySelector('[data-mh-modal-close]');
-          if (cancelBtn instanceof HTMLElement) cancelBtn.focus();
-        }
-      }
-    }
-
-    var closeBtn = target.closest('[data-mh-modal-close],[data-mh-drawer-close]');
-    if (closeBtn) {
-      var parentDlg = closeBtn.closest('dialog');
-      if (parentDlg instanceof HTMLDialogElement) {
-        closeDialogAndRestore(parentDlg);
-      }
-    }
-
-    var themeBtn = target.closest('[data-mh-theme-toggle], .mh-theme-toggle');
-    if (themeBtn) {
-      var root = document.documentElement;
-      var isDark = root.getAttribute('data-theme') === 'dark' ||
-        (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
-      var nextMode = isDark ? 'light' : 'dark';
-      root.setAttribute('data-theme', nextMode);
-      root.style.colorScheme = nextMode;
-      try { localStorage.setItem('mehan-mode', nextMode); } catch (err) {}
-    }
-
-    var copyBtn = target.closest('[data-mh-copy]');
-    if (copyBtn) {
-      var payload = copyBtn.getAttribute('data-mh-copy') || '';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(payload).catch(function () {});
-      }
-      copyBtn.setAttribute('data-copied', 'true');
-      setTimeout(function () { copyBtn.removeAttribute('data-copied'); }, 1800);
-    }
-
-    var anchorCell = target.closest('.mh-anchor-grid button');
-    if (anchorCell && anchorCell.parentElement) {
-      anchorCell.parentElement.querySelectorAll('button').forEach(function (b) {
-        b.setAttribute('aria-checked', b === anchorCell ? 'true' : 'false');
-      });
-    }
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.isComposing || e.keyCode === 229) return;
-    var target = e.target;
-
-    if (e.key === 'Escape') {
-      var openMenu = document.querySelector('.mh-split-menu:not([hidden])');
-      if (openMenu) {
-        e.preventDefault();
-        closeAllSplitMenus(null);
-        return;
-      }
-    }
-
-    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key === '\\\\') {
-      if (document.querySelector('dialog[open]')) return;
-      var toggle = document.querySelector('[data-mh-panel-toggle]');
-      if (toggle instanceof HTMLElement) {
-        e.preventDefault();
-        toggle.click();
-        return;
-      }
-    }
-
-    if (target instanceof HTMLElement) {
-      var rovingGroup = target.closest('.mh-seg, .mh-choice-tiles, .mh-tabs, .mh-split-menu');
-      if (rovingGroup) {
-        var isMenu = rovingGroup.classList.contains('mh-split-menu');
-        var isTabs = rovingGroup.classList.contains('mh-tabs');
-        var itemSel = isMenu
-          ? '.mh-split-item, button'
-          : isTabs
-            ? '.mh-tab'
-            : rovingGroup.classList.contains('mh-choice-tiles')
-              ? '.mh-choice'
-              : 'button';
-        var items = Array.from(rovingGroup.querySelectorAll(itemSel)).filter(function (el) {
-          return !el.hasAttribute('disabled');
-        });
-        var idx = items.indexOf(target);
-        if (idx !== -1 && items.length > 0) {
-          var nextIdx = -1;
-          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-            nextIdx = (idx + 1) % items.length;
-          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-            nextIdx = (idx - 1 + items.length) % items.length;
-          } else if (e.key === 'Home') {
-            nextIdx = 0;
-          } else if (e.key === 'End') {
-            nextIdx = items.length - 1;
-          }
-          if (nextIdx !== -1) {
-            e.preventDefault();
-            var nextEl = items[nextIdx];
-            nextEl.focus();
-            if (!isMenu) nextEl.click();
-            return;
-          }
-        }
-      }
-    }
-
-    if (target instanceof HTMLInputElement && target.closest('.mh-otp')) {
-      if (e.key === 'Backspace' && !target.value && target.previousElementSibling instanceof HTMLInputElement) {
-        target.previousElementSibling.focus();
-      }
-    }
-  });
-
-  document.addEventListener('close', function (e) {
-    var dlg = e.target;
-    if (dlg instanceof HTMLDialogElement) {
-      var opener = dialogOpeners.get(dlg);
-      if (opener && typeof opener.focus === 'function') opener.focus();
-    }
-  }, true);
-
-  document.addEventListener('wheel', function (e) {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    var t = e.target;
-    if (!(t instanceof Element)) return;
-    var box = t.closest('.mh-table-scroll, .mh-table-wrap, textarea.mh-textarea, pre');
-    if (!(box instanceof HTMLElement)) return;
-    var maxScroll = box.scrollHeight - box.clientHeight;
-    if (maxScroll <= 1) return;
-    var atTop = e.deltaY < 0 && box.scrollTop <= 0;
-    var atBottom = e.deltaY > 0 && box.scrollTop >= maxScroll - 1;
-    if (atTop || atBottom) {
-      window.scrollBy({top: e.deltaY, behavior: 'auto'});
-    }
-  }, {passive: true});
-
-  document.addEventListener('input', function (e) {
-    var input = e.target;
-    if (!(input instanceof HTMLInputElement) || !input.closest('.mh-otp')) return;
-    var digit = input.value.replace(/[^0-9a-zA-Z]/g, '').slice(-1);
-    input.value = digit;
-    if (digit && input.nextElementSibling instanceof HTMLInputElement) {
-      input.nextElementSibling.focus();
-    }
-  });
-
-  document.addEventListener('paste', function (e) {
-    var input = e.target;
-    if (!(input instanceof HTMLInputElement) || !input.closest('.mh-otp')) return;
-    var text = (e.clipboardData ? e.clipboardData.getData('text') : '').replace(/[\\s-]+/g, '');
-    if (!text) return;
-    e.preventDefault();
-    var cells = Array.from(input.closest('.mh-otp').querySelectorAll('input'));
-    var startIdx = Math.max(0, cells.indexOf(input));
-    for (var i = 0; i < text.length && startIdx + i < cells.length; i++) {
-      cells[startIdx + i].value = text[i];
-    }
-    var focusIdx = Math.min(cells.length - 1, startIdx + text.length);
-    if (cells[focusIdx]) cells[focusIdx].focus();
-  });
-
-  function audit(root) {
-    var scope = root && root.querySelectorAll ? root : document;
-    var issues = [];
-    scope.querySelectorAll('button, input, select, textarea').forEach(function (el) {
-      if (el.hasAttribute('hidden')) return;
-      if (el.tagName === 'INPUT' && el.getAttribute('type') === 'hidden') return;
-      if (el.tagName === 'BUTTON' && !el.getAttribute('type')) {
-        issues.push('Button missing explicit type="button|submit": ' + (el.textContent || '').trim().slice(0, 32));
-      }
-      if (el.tagName === 'BUTTON' && el.hasAttribute('aria-selected')) {
-        var role = el.getAttribute('role') || '';
-        if (!/^(tab|option|treeitem|gridcell|row|columnheader)$/.test(role)) {
-          issues.push('Illegal aria-selected on button element without tab/option role.');
-        }
-      }
-      if (el.closest('.mh-otp, .mh-seg, .mh-anchor-grid')) return;
-      var cls = el.className || '';
-      if (typeof cls === 'string' && !/\\b(mh-|mehan-|astryx-)/.test(cls)) {
-        issues.push('Raw unstyled <' + el.tagName.toLowerCase() + '> missing Mehan class.');
-      }
-    });
-    var overflow = document.documentElement.scrollWidth - window.innerWidth;
-    if (overflow > 2) {
-      issues.push('Horizontal viewport overflow: +' + Math.round(overflow) + 'px');
-    }
-    return {ok: issues.length === 0, issues: issues};
-  }
-
-  window.MehanPortable = {
-    version: '1.1.1',
-    hydrate: hydrate,
-    toast: window.mhToast,
-    audit: audit,
-  };
-})();
-`.trim();
 
 function buildPrismFaviconSvg(accentHex: string, lipHex: string): string {
   return encodeURIComponent(
@@ -2058,10 +1365,11 @@ export function generateStarterCdnHtml(options?: MehanAiKitOptions): string {
 }
 
 /**
- * Generates the Universal Zero-Network Portable HTML/CSS AI Prototype Kit
- * (`MEHAN-PORTABLE-AI-KIT.md`) with 100% inline CSS + inline JS, progressive
- * SIL OFL-1.1 `@font-face` rules, 2.5D empty-state & consequence vignettes,
- * all 5 product archetypes, and the 7-Role Custom Component Foundation Recipe.
+ * Generates the Self-Contained Portable HTML/CSS & Chat AI Prototype Kit
+ * (`MEHAN-PORTABLE-AI-KIT.md`) with 100% inline CSS + minified inline JS (`0` external
+ * `<script src>` or `*.github.io` `<link>` tags that ChatGPT Canvas, Gemini Canvas, and
+ * Claude Artifacts block via CSP), progressive Google Fonts `<link>`, 2.5D empty-state &
+ * consequence vignettes, all 5 spatial archetypes, and Closed-Vocabulary `.mh-*` rules.
  */
 export function generateOfflineAiPrototypeKit(
   options?: MehanAiKitOptions,
@@ -2072,38 +1380,47 @@ export function generateOfflineAiPrototypeKit(
     atmosphere: options?.atmosphere ?? 'porcelain',
   };
   const dna = resolveMehanDna(fullOptions);
-  const cdnBase = (options?.cdnBaseUrl ?? DEFAULT_CDN_BASE_URL).replace(/\/+$/, '');
-  const fontsCss = generatePortableFontsCss({
-    fontBaseUrl: `${cdnBase}/fonts`,
-    families: [
-      dna.typography.displayFamily,
-      dna.typography.bodyFamily,
-      dna.typography.monoFamily,
-    ],
-  });
+  const defaultMode = options?.defaultMode ?? 'light';
+  const googleFontsUrl =
+    options?.includeGoogleFontsLink === false
+      ? null
+      : buildGoogleFontsCss2Url([
+          dna.typography.displayFamily,
+          dna.typography.bodyFamily,
+          dna.typography.monoFamily,
+        ]);
+  const googleFontsBlock = googleFontsUrl
+    ? [
+        '  <!-- Progressive Google Fonts preview (whitelisted in ChatGPT/Claude/Gemini sandboxes; remove these 2 lines for strict air-gapped offline use) -->',
+        '  <link rel="preconnect" href="https://fonts.googleapis.com" />',
+        `  <link rel="stylesheet" href="${googleFontsUrl}" />`,
+      ].join('\n')
+    : '';
   const compactCss = generatePortableCss({
     ...fullOptions,
     name: dna.name,
     atmosphere: dna.atmosphere.id,
     accent: dna.accent.seed,
+    explicitThemeAttrOnly: true,
   });
 
-  return `# Mehan Design System — Universal Zero-Network Portable HTML/CSS Kit (${dna.atmosphere.name} · ${dna.accent.name})
+  return `# Mehan Design System — Self-Contained Portable HTML/CSS & Chat AI Kit (${dna.atmosphere.name} · ${dna.accent.name})
 
-Use the embedded **Mehan Portable CSS + Progressive Runtime** below to build a tactile, clear, accessible single-file HTML app (or Vue / Svelte / HTMX / lightweight React view) that runs **with zero external \`<script>\` dependencies, zero build step, and 100% Mehan visual & UX compliance**.
+Use the embedded **Mehan Portable CSS + Minified Progressive Runtime** below to build a tactile, clear, accessible single-file HTML app (or Vue / Svelte / HTMX / lightweight React view) that renders **100% natively inside ChatGPT Canvas, Gemini Canvas, Claude Artifacts, and local offline browsers** with zero external \`<script src>\` tags, zero build step, and 100% Mehan visual & UX compliance.
 
-## 1. Visual Surfaces, Buttons & UX Standards (Non-Negotiable Product Laws)
-1. **Product Identity Lock:** Give the app its own domain title and a sculpted \`.mh-icon-tile\` geometric emblem (\`data-size="sm" data-motion="hover"\` — calm at rest in topbars). **Never** render a 12-theme picker, a theme-preset badge, or a single-letter \`"M"\` monogram; use an icon-only Moon/Sun \`<button type="button" class="mh-icon-btn is-ghost" data-mh-theme-toggle aria-label="Toggle color mode">\` in the header.
-2. **7-Role Tactile Surface Hierarchy (Zero Hard Outlines):**
+## 1. Visual Surfaces, Closed Vocabulary & UX Laws (Non-Negotiable)
+1. **Closed Vocabulary — Never Invent Utility Classes:** \`.mh-*\` is a semantic component kit, **NOT** Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-text-sm\`, \`.mh-btn-outline\`, or \`.mh-card-header\`. Use only the documented \`.mh-*\` classes below plus standard CSS / \`var(--mh-*)\` tokens for custom domain layout, and ensure \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
+2. **Product Identity Lock:** Give the app its own domain title and a sculpted \`.mh-icon-tile\` multi-layer geometric SVG emblem (\`data-size="sm" data-motion="hover"\` — calm at rest in topbars; never a single-letter \`<text>\` \`"M"\` monogram). **Never** render a 12-theme picker or theme-preset badge; use an icon-only Moon/Sun \`<button type="button" class="mh-icon-btn is-ghost" data-mh-theme-toggle aria-label="Toggle color mode">\` in the header.
+3. **7-Role Tactile Surface Hierarchy (Zero Hard Outlines):**
    - Page background: \`var(--mh-paper)\` · Primary card: \`.mh-card\` (\`var(--mh-surface)\` + \`var(--mh-shadow-card)\`) · Inner grouping box: \`.mh-tray\` (\`var(--mh-tray)\` + \`var(--mh-shadow-tray)\` — never nest white \`.mh-card\` inside \`.mh-card\`) · Recessed input/track: \`.mh-well\` (\`var(--mh-well)\` + \`var(--mh-shadow-well)\`) · Control groove: \`var(--mh-socket)\` · Raised button/pill: \`var(--mh-raised-grad)\` + \`var(--mh-shadow-raised)\` · Floating overlay: \`var(--mh-float)\`.
    - **Custom Component Derivation:** Build any custom domain widget (timeline, node graph, audio deck, Kanban card) strictly from these 7 token roles, with neutral \`--mh-ink\` \`:focus-visible\` outlines (\`Focus != Selection\`) and \`>= 44px\` coarse-pointer hit areas.
-3. **Choose the Matching Spatial Archetype:**
+4. **Choose the Matching Spatial Archetype:**
    - **Full-Viewport Creative / IDE Studio:** \`.mh-studio-shell\` (\`100dvh\` zero-outer-scroll flex chain: \`.mh-studio-topbar\` + \`.mh-studio-body\` > \`aside.mh-studio-rail\` + \`.mh-studio-stage\` + \`aside.mh-studio-rail.is-end\` + \`.mh-studio-statusbar\`), toggled via \`<button type="button" class="mh-panel-toggle" data-mh-panel-toggle="left-rail" aria-label="Toggle explorer">\` (\`Ctrl/⌘ + \\\`).
    - **2-Pane Form + Live Result:** \`.mh-workspace.is-2col\` (\`.mh-ws-pane\` + \`.mh-ws-main\`).
    - **3-Pane Explorer:** \`.mh-workspace\` or \`.mh-column-view\` + \`<dialog class="mh-drawer">\`.
    - **Focused Wizard / Utility:** \`.mh-stepper > .mh-step\` + centered \`.mh-card\`.
    - **Operations / Analytics Dashboard:** \`<= 4\` \`.mh-metric\` cards + \`.mh-chart\` + \`.mh-table-wrap > .mh-table\` + slide-over \`<dialog class="mh-drawer">\`.
-4. **Every HTML Button Must Declare \`type="button"\`** (unless submitting a \`<form>\` via \`type="submit"\`), and **never** put \`aria-selected\` on segmented/choice buttons (use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\`).
+5. **Every HTML Button Must Declare \`type="button"\`** (unless submitting a \`<form>\` via \`type="submit"\`), and **never** put \`aria-selected\` on segmented/choice buttons (use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\`).
 
 ## 2. Verified \`.mh-*\` Component Markup Recipes
 - **Buttons & SplitButton (\`<= 2\` top-level actions per empty state / section header):**
@@ -2117,21 +1434,20 @@ Use the embedded **Mehan Portable CSS + Progressive Runtime** below to build a t
   \`<div class="mh-empty"><div class="mh-empty-scene" data-mh-empty-scene="workbench"></div><h3 class="mh-h3">No active workflows yet</h3><p class="mh-muted">Create your first workflow or load a sample dataset to inspect live metrics.</p><div class="mh-empty-actions"><button type="button" class="mh-btn mh-btn-primary">Create workflow</button><button type="button" class="mh-btn mh-btn-secondary">Load sample</button></div></div>\` *(available scenes: \`workbench | canvas | document | atlas | media | vault\`; compact rail tier: \`.mh-empty-compact\`).*
 - **Structured Non-Self-Scrolling Drawer & Consequence \`alertdialog\` Modal (with 2.5D Vignette):**
   - Drawer: \`<button type="button" class="mh-btn mh-btn-secondary mh-btn-sm" data-mh-drawer-open="detail-drawer">Inspect</button>\` + \`<dialog id="detail-drawer" class="mh-drawer" aria-label="Details"><div class="mh-modal-header"><strong class="mh-h3">Details</strong><button type="button" class="mh-icon-btn is-ghost" data-mh-drawer-close aria-label="Close">✕</button></div><div class="mh-scroll-body mh-modal-body">...</div><div class="mh-modal-footer"><button type="button" class="mh-btn mh-btn-secondary" data-mh-drawer-close>Close</button></div></dialog>\`
-  - Consequence Confirm (\`role="alertdialog"\`, **no** \`X\` button, backdrop-click blocked, \`Cancel\` auto-focused): \`<dialog id="confirm-dlg" class="mh-modal" role="alertdialog" aria-labelledby="c-title" aria-describedby="c-desc"><div class="mh-scroll-body"><div data-mh-vignette="delete"></div><div class="mh-modal-body"><h2 id="c-title" class="mh-h2">Delete production key?</h2><p id="c-desc" class="mh-muted">Connected workers will stop authenticating immediately.</p></div></div><div class="mh-modal-footer"><button type="button" class="mh-btn mh-btn-ghost" data-mh-modal-close>Cancel</button><button type="button" class="mh-btn mh-btn-danger">Delete key</button></div></dialog>\` *(available vignettes: \`reset | replace | restore | delete\`).*
+  - Consequence Confirm (\`role="alertdialog"\`, **no** header \`✕\` button, backdrop-click blocked, \`Cancel\` auto-focused): \`<dialog id="confirm-dlg" class="mh-modal" role="alertdialog" aria-labelledby="c-title" aria-describedby="c-desc"><div class="mh-scroll-body"><div data-mh-vignette="delete"></div><div class="mh-modal-body"><h2 id="c-title" class="mh-h2">Delete production key?</h2><p id="c-desc" class="mh-muted">Connected workers will stop authenticating immediately.</p></div></div><div class="mh-modal-footer"><button type="button" class="mh-btn mh-btn-ghost" data-mh-modal-close>Cancel</button><button type="button" class="mh-btn mh-btn-danger">Delete key</button></div></dialog>\` *(available vignettes: \`reset | replace | restore | delete\`).*
 - **Tabs, Toast & Built-In Compliance Self-Audit:**
-  \`<div class="mh-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" class="mh-tab is-active" data-tab="overview">Overview</button><button type="button" role="tab" aria-selected="false" class="mh-tab" data-tab="activity">Activity</button></div>\` · \`window.mhToast('Changes saved', { undoLabel: 'Undo', onUndo: () => ... })\` · run \`window.MehanPortable.audit()\` in the console to verify \`{ ok: true, issues: [] }\`.
+  \`<div class="mh-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" class="mh-tab is-active" data-tab="overview">Overview</button><button type="button" role="tab" aria-selected="false" class="mh-tab" data-tab="activity">Activity</button></div>\` · \`window.mhToast('Changes saved', { undoLabel: 'Undo', onUndo: () => ... })\` · run \`window.MehanPortable.audit()\` (or open with \`?mh-doctor=1\`) to verify \`{ ok: true, issues: [] }\`.
 
-## 3. Complete Self-Contained Single-File HTML Starter
+## 3. Complete Self-Contained Single-File HTML Starter (CSP-Safe Inline CSS + Runtime)
 \`\`\`html
 <!doctype html>
-<html lang="en" data-theme="${options?.defaultMode ?? 'light'}" data-density="${dna.density}" data-motion="${dna.motion}">
+<html lang="en" data-theme="${defaultMode}" data-density="${dna.density}" data-motion="${dna.motion}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Workspace Application</title>
   <link rel="icon" href="data:image/svg+xml,${buildPrismFaviconSvg(dna.accent.accentLight, dna.accent.buttonLip)}" />
-  <style>
-${fontsCss}
+${googleFontsBlock ? `${googleFontsBlock}\n` : ''}  <style>
 ${compactCss}
   </style>
 </head>
@@ -2151,14 +1467,761 @@ ${compactCss}
       </div>
     </header>
     <main class="mh-container mh-stack">
-      <!-- Build domain-authentic interactive UI here -->
+      <!-- Build domain-authentic interactive UI here using semantic .mh-* components -->
     </main>
   </div>
   <script>
-${MEHAN_PORTABLE_RUNTIME_JS}
+${MEHAN_PORTABLE_RUNTIME_MIN_JS}
   </script>
 </body>
 </html>
 \`\`\`
 `;
+}
+
+/**
+ * Generates a complete, domain-neutral single-file HTML reference application
+ * (`examples/reference-single-file.html`) demonstrating `.mh-studio-shell`, calm
+ * `.mh-choice-tiles` (`.mh-visual-tile` + `.mh-material-gem`), 2.5D `[data-mh-empty-scene]`,
+ * `.mh-split`, structured `<dialog class="mh-drawer">`, and consequence `role="alertdialog"`
+ * `[data-mh-vignette="delete"]` — passing `mehan doctor` and `MehanPortable.audit()` with `0` issues.
+ */
+export function generatePortableReferenceHtml(
+  options?: MehanAiKitOptions,
+): string {
+  const fullOptions: MehanThemeOptions = {
+    ...options,
+    name: options?.name ?? 'mehan-reference',
+    atmosphere: options?.atmosphere ?? 'porcelain',
+  };
+  const dna = resolveMehanDna(fullOptions);
+  const defaultMode = options?.defaultMode ?? 'light';
+  const googleFontsUrl =
+    options?.includeGoogleFontsLink === true
+      ? buildGoogleFontsCss2Url([
+          dna.typography.displayFamily,
+          dna.typography.bodyFamily,
+          dna.typography.monoFamily,
+        ])
+      : null;
+  const googleFontsBlock = googleFontsUrl
+    ? `  <link rel="preconnect" href="https://fonts.googleapis.com" />\n  <link rel="stylesheet" href="${googleFontsUrl}" />\n`
+    : '';
+  const compactCss = generatePortableCss({
+    ...fullOptions,
+    name: dna.name,
+    atmosphere: dna.atmosphere.id,
+    accent: dna.accent.seed,
+    explicitThemeAttrOnly: true,
+  });
+
+  return `<!doctype html>
+<html lang="en" data-theme="${defaultMode}" data-density="${dna.density}" data-motion="${dna.motion}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Release Readiness Workbench</title>
+  <link rel="icon" href="data:image/svg+xml,${buildPrismFaviconSvg(dna.accent.accentLight, dna.accent.buttonLip)}" />
+${googleFontsBlock}  <style>
+${compactCss}
+  </style>
+</head>
+<body>
+  <div class="mh-studio-shell">
+    <header class="mh-studio-topbar">
+      <div class="mh-row">
+        <button type="button" class="mh-panel-toggle" data-mh-panel-toggle="explorer-rail" aria-expanded="true" aria-label="Toggle explorer rail">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <span class="mh-icon-tile" data-size="sm" data-motion="hover" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <strong class="mh-h3">Release Readiness Workbench</strong>
+        <span class="mh-badge mh-badge-accent">v2.4 Gate</span>
+      </div>
+      <div class="mh-row">
+        <button type="button" class="mh-icon-btn is-ghost" data-mh-theme-toggle aria-label="Toggle color mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button type="button" class="mh-btn mh-btn-secondary mh-btn-sm" data-mh-drawer-open="create-check-drawer">New check</button>
+        <button type="button" class="mh-btn mh-btn-primary mh-btn-sm" id="btn-approve-next">Approve next</button>
+      </div>
+    </header>
+
+    <div class="mh-studio-body">
+      <aside id="explorer-rail" class="mh-studio-rail" aria-label="Readiness filters">
+        <div class="mh-scroll-body mh-stack" style="padding:14px">
+          <div class="mh-stack" style="gap:6px">
+            <span class="mh-label">Gate filter</span>
+            <div class="mh-seg" role="radiogroup" aria-label="Filter checks" id="status-filter">
+              <button type="button" role="radio" aria-checked="true" class="is-active" data-filter="all">All</button>
+              <button type="button" role="radio" aria-checked="false" data-filter="ready">Ready</button>
+              <button type="button" role="radio" aria-checked="false" data-filter="blocked">Blocked</button>
+            </div>
+          </div>
+
+          <label class="mh-field">
+            <span class="mh-label">Search checks</span>
+            <input class="mh-input" id="search-input" placeholder="Filter by gate or owner..." />
+          </label>
+
+          <div class="mh-stack" style="gap:6px">
+            <span class="mh-label">Rollout topology</span>
+            <div class="mh-choice-tiles" data-cols="1" role="radiogroup" aria-label="Rollout topology">
+              <button type="button" role="radio" aria-checked="true" class="mh-choice is-active">
+                <span class="mh-choice-visual">
+                  <svg class="mh-visual-tile" viewBox="0 0 88 44" aria-hidden="true">
+                    <rect x="8" y="8" width="22" height="28" rx="4" fill="currentColor" opacity=".24" stroke="currentColor" stroke-width="1.4" />
+                    <rect x="35" y="8" width="45" height="28" rx="4" fill="currentColor" opacity=".11" stroke="currentColor" stroke-width="1.4" />
+                  </svg>
+                </span>
+                <span class="mh-choice-title">Staged regional canary</span>
+                <span class="mh-choice-desc">5% traffic hold before global promotion</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" class="mh-choice">
+                <span class="mh-material-gem" style="--mh-gem:${dna.accent.accentLight}"></span>
+                <span class="mh-choice-title">Atomic blue-green swap</span>
+                <span class="mh-choice-desc">Instant traffic switch with warm standby</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="mh-studio-stage">
+        <div class="mh-stack">
+          <div class="mh-grid-3">
+            <div class="mh-metric">
+              <span class="mh-muted">Verified gates</span>
+              <span class="mh-metric-value" id="metric-ready">2 / 3</span>
+              <span class="mh-badge mh-badge-success" style="align-self:flex-start">On schedule</span>
+            </div>
+            <div class="mh-metric">
+              <span class="mh-muted">P95 edge latency</span>
+              <span class="mh-metric-value">142 ms</span>
+              <span class="mh-muted">Target threshold &le; 180 ms</span>
+            </div>
+            <div class="mh-metric">
+              <span class="mh-muted">Canary traffic</span>
+              <span class="mh-metric-value" id="metric-traffic">15%</span>
+              <div class="mh-progress" aria-hidden="true"><div class="mh-progress-fill" id="traffic-bar" style="width:15%"></div></div>
+            </div>
+          </div>
+
+          <section class="mh-card mh-stack" aria-labelledby="gates-heading">
+            <div class="mh-between">
+              <div>
+                <h1 id="gates-heading" class="mh-h2">Deployment checklist</h1>
+                <p class="mh-muted">Verify automated gates before promoting the production bundle.</p>
+              </div>
+              <button type="button" class="mh-btn mh-btn-ghost mh-btn-sm" data-mh-modal-open="reset-confirm-dlg">Reset gates</button>
+            </div>
+
+            <div class="mh-table-wrap" id="table-container">
+              <table class="mh-table" aria-label="Deployment readiness gates">
+                <thead>
+                  <tr>
+                    <th>Gate</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="gates-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="mh-empty" id="empty-state" hidden>
+              <div class="mh-empty-scene" data-mh-empty-scene="workbench"></div>
+              <h2 class="mh-h3">No matching readiness gates</h2>
+              <p class="mh-muted">Clear your search filter or load a starter gate template to continue.</p>
+              <div class="mh-empty-actions">
+                <button type="button" class="mh-btn mh-btn-primary" id="btn-clear-filters">Reset filters</button>
+                <div class="mh-split">
+                  <button type="button" class="mh-btn mh-btn-secondary" id="btn-load-sample">Load sample</button>
+                  <button type="button" class="mh-btn mh-btn-secondary" data-mh-split-trigger aria-label="More sample templates" aria-expanded="false">&#9662;</button>
+                  <div class="mh-split-menu" hidden>
+                    <button type="button" class="mh-split-item" data-sample="security">Add security audit gate</button>
+                    <button type="button" class="mh-split-item" data-sample="schema">Add schema migration check</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <aside class="mh-studio-rail is-end" aria-label="Canary parameters">
+        <div class="mh-scroll-body mh-stack" style="padding:14px">
+          <strong class="mh-h3">Canary parameters</strong>
+          <div class="mh-tray mh-stack" style="gap:10px">
+            <div class="mh-property-row">
+              <label class="mh-label" for="region-select">Region</label>
+              <select id="region-select" class="mh-select">
+                <option value="ap-southeast">Asia Pacific</option>
+                <option value="eu-central">Europe Central</option>
+                <option value="us-east">North America</option>
+              </select>
+            </div>
+            <div class="mh-property-row">
+              <label class="mh-label" for="traffic-range">Traffic %</label>
+              <input id="traffic-range" type="range" class="mh-range" min="5" max="100" step="5" value="15" />
+            </div>
+            <div class="mh-between">
+              <span class="mh-label" id="auto-rollback-lbl">Auto-rollback</span>
+              <button type="button" role="switch" aria-checked="true" aria-labelledby="auto-rollback-lbl" class="mh-switch is-on"></button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="mh-studio-statusbar">
+      <span>Toggle explorer rail with <kbd class="mh-kbd">Ctrl+\\</kbd></span>
+      <span class="mh-mono" id="audit-readout">Compliance: verified</span>
+    </footer>
+  </div>
+
+  <dialog id="create-check-drawer" class="mh-drawer" aria-label="Add readiness gate">
+    <div class="mh-modal-header">
+      <strong class="mh-h3">Add readiness gate</strong>
+      <button type="button" class="mh-icon-btn is-ghost" data-mh-drawer-close aria-label="Close drawer">&#10005;</button>
+    </div>
+    <div class="mh-scroll-body mh-modal-body mh-stack">
+      <label class="mh-field">
+        <span class="mh-label">Gate title</span>
+        <input class="mh-input" id="new-gate-title" placeholder="For example: Zero-downtime index check" />
+      </label>
+      <label class="mh-field">
+        <span class="mh-label">Owner</span>
+        <input class="mh-input" id="new-gate-owner" placeholder="For example: Platform Reliability" />
+      </label>
+    </div>
+    <div class="mh-modal-footer">
+      <button type="button" class="mh-btn mh-btn-ghost" data-mh-drawer-close>Cancel</button>
+      <button type="button" class="mh-btn mh-btn-primary" id="btn-save-gate">Add gate</button>
+    </div>
+  </dialog>
+
+  <dialog id="reset-confirm-dlg" class="mh-modal" role="alertdialog" aria-labelledby="rc-title" aria-describedby="rc-desc">
+    <div class="mh-scroll-body">
+      <div data-mh-vignette="delete"></div>
+      <div class="mh-modal-body mh-stack" style="gap:6px">
+        <h2 id="rc-title" class="mh-h2">Reset all gate approvals?</h2>
+        <p id="rc-desc" class="mh-muted">Every approved gate will return to pending review before promotion can proceed.</p>
+      </div>
+    </div>
+    <div class="mh-modal-footer">
+      <button type="button" class="mh-btn mh-btn-ghost" data-mh-modal-close>Cancel</button>
+      <button type="button" class="mh-btn mh-btn-danger" id="btn-confirm-reset">Reset approvals</button>
+    </div>
+  </dialog>
+
+  <script>
+${MEHAN_PORTABLE_RUNTIME_MIN_JS}
+  </script>
+  <script>
+    (function () {
+      var initialGates = [
+        { id: 'G-101', title: 'Database migration dry-run', owner: 'Storage Core', status: 'ready' },
+        { id: 'G-102', title: 'WCAG 2.2 AA contrast & keyboard check', owner: 'Design Systems', status: 'ready' },
+        { id: 'G-103', title: 'Regional edge rate-limit rehearsal', owner: 'Edge Networking', status: 'blocked' }
+      ];
+      var gates = initialGates.map(function (g) { return Object.assign({}, g); });
+      var activeFilter = 'all';
+      var query = '';
+
+      var tbody = document.getElementById('gates-tbody');
+      var tableWrap = document.getElementById('table-container');
+      var emptyEl = document.getElementById('empty-state');
+      var readyMetric = document.getElementById('metric-ready');
+
+      function render() {
+        var readyCount = gates.filter(function (g) { return g.status === 'ready'; }).length;
+        readyMetric.textContent = readyCount + ' / ' + gates.length;
+
+        var visible = gates.filter(function (g) {
+          if (activeFilter !== 'all' && g.status !== activeFilter) return false;
+          if (query && (g.title + ' ' + g.owner).toLowerCase().indexOf(query) === -1) return false;
+          return true;
+        });
+
+        tbody.innerHTML = '';
+        if (visible.length === 0) {
+          tableWrap.hidden = true;
+          emptyEl.hidden = false;
+          window.MehanPortable.hydrate(emptyEl);
+          return;
+        }
+        tableWrap.hidden = false;
+        emptyEl.hidden = true;
+
+        visible.forEach(function (g) {
+          var tr = document.createElement('tr');
+          var tdTitle = document.createElement('td');
+          tdTitle.innerHTML = '<strong></strong><div class="mh-muted mh-mono"></div>';
+          tdTitle.querySelector('strong').textContent = g.title;
+          tdTitle.querySelector('div').textContent = g.id;
+
+          var tdOwner = document.createElement('td');
+          tdOwner.textContent = g.owner;
+
+          var tdStatus = document.createElement('td');
+          var badge = document.createElement('span');
+          badge.className = 'mh-badge ' + (g.status === 'ready' ? 'mh-badge-success' : 'mh-badge-warning');
+          badge.textContent = g.status === 'ready' ? 'Ready' : 'Blocked';
+          tdStatus.appendChild(badge);
+
+          var tdAction = document.createElement('td');
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mh-btn mh-btn-secondary mh-btn-sm';
+          btn.textContent = g.status === 'ready' ? 'Mark blocked' : 'Approve';
+          btn.addEventListener('click', function () {
+            g.status = g.status === 'ready' ? 'blocked' : 'ready';
+            render();
+            window.mhToast(g.id + ' marked ' + g.status + '.');
+          });
+          tdAction.appendChild(btn);
+
+          tr.appendChild(tdTitle);
+          tr.appendChild(tdOwner);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdAction);
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('status-filter').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        activeFilter = btn.getAttribute('data-filter') || 'all';
+        render();
+      });
+
+      document.getElementById('search-input').addEventListener('input', function (e) {
+        query = String(e.target.value || '').trim().toLowerCase();
+        render();
+      });
+
+      document.getElementById('btn-clear-filters').addEventListener('click', function () {
+        activeFilter = 'all';
+        query = '';
+        document.getElementById('search-input').value = '';
+        var allBtn = document.querySelector('#status-filter button[data-filter="all"]');
+        if (allBtn) allBtn.click();
+        render();
+      });
+
+      document.getElementById('btn-load-sample').addEventListener('click', function () {
+        gates.push({ id: 'G-' + (101 + gates.length), title: 'Synthetic failover verification', owner: 'SRE Ops', status: 'ready' });
+        activeFilter = 'all';
+        query = '';
+        document.getElementById('search-input').value = '';
+        render();
+        window.mhToast('Added starter gate.');
+      });
+
+      document.querySelectorAll('[data-sample]').forEach(function (item) {
+        item.addEventListener('click', function () {
+          var kind = item.getAttribute('data-sample');
+          gates.push({
+            id: 'G-' + (101 + gates.length),
+            title: kind === 'security' ? 'Dependency provenance signature check' : 'Backward-compatible schema diff',
+            owner: kind === 'security' ? 'AppSec' : 'Data Platform',
+            status: 'ready'
+          });
+          activeFilter = 'all';
+          query = '';
+          render();
+          window.mhToast('Template gate added.');
+        });
+      });
+
+      document.getElementById('traffic-range').addEventListener('input', function (e) {
+        var pct = String(e.target.value || '15') + '%';
+        document.getElementById('metric-traffic').textContent = pct;
+        document.getElementById('traffic-bar').style.width = pct;
+      });
+
+      document.getElementById('btn-approve-next').addEventListener('click', function () {
+        var next = gates.find(function (g) { return g.status !== 'ready'; });
+        if (!next) {
+          window.mhToast('All gates are already verified.');
+          return;
+        }
+        next.status = 'ready';
+        render();
+        window.mhToast('Approved ' + next.id + '.');
+      });
+
+      document.getElementById('btn-save-gate').addEventListener('click', function () {
+        var titleEl = document.getElementById('new-gate-title');
+        var ownerEl = document.getElementById('new-gate-owner');
+        var title = String(titleEl.value || '').trim();
+        if (!title) return;
+        gates.push({
+          id: 'G-' + (101 + gates.length),
+          title: title,
+          owner: String(ownerEl.value || '').trim() || 'Platform Engineering',
+          status: 'blocked'
+        });
+        titleEl.value = '';
+        ownerEl.value = '';
+        document.getElementById('create-check-drawer').close();
+        render();
+        window.mhToast('Added readiness gate.');
+      });
+
+      document.getElementById('btn-confirm-reset').addEventListener('click', function () {
+        var snapshot = gates.map(function (g) { return g.status; });
+        gates.forEach(function (g) { g.status = 'blocked'; });
+        document.getElementById('reset-confirm-dlg').close();
+        render();
+        window.mhToast('All gates reset to blocked.', {
+          undoLabel: 'Undo',
+          onUndo: function () {
+            gates.forEach(function (g, i) { g.status = snapshot[i] || 'ready'; });
+            render();
+          }
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
+`;
+}
+
+export function buildPortableAgentRuleMarkdown(
+  options?: MehanPortableKitOptions,
+): string {
+  const fullOptions: MehanThemeOptions = {
+    ...options,
+    name: options?.name ?? 'mehan-portable',
+    atmosphere: options?.atmosphere ?? 'porcelain',
+  };
+  const dna = resolveMehanDna(fullOptions);
+  const portableTgzUrl = options?.portableTarballUrl ?? DEFAULT_PORTABLE_TGZ_URL;
+
+  return `# Mehan Design System — Consumer UI & UX Compliance Rules (${dna.atmosphere.name} · ${dna.accent.name})
+
+> Active across Antigravity (\`.agents/rules/\`), Claude Code (\`CLAUDE.md\`), Cursor / Codex / Windsurf (\`AGENTS.md\`), and Chat AI attachments.
+
+1. **Closed Vocabulary — Never Invent Utility Classes:**
+   - \`.mh-*\` is a semantic component system, **not** Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-text-sm\`, or \`.mh-btn-outline\`.
+   - Every interactive \`<button>\`, \`<input>\`, \`<select>\`, and \`<textarea>\` must use official Mehan classes (\`.mh-btn\`, \`.mh-icon-btn\`, \`.mh-panel-toggle\`, \`.mh-input\`, \`.mh-select\`, \`.mh-textarea\`, \`.mh-check\`, \`.mh-radio\`, \`.mh-range\`, \`.mh-switch\`, \`.mh-choice\`, \`.mh-chip\`, \`.mh-tab\`) and every HTML \`<button>\` must declare \`type="button"\` (or \`type="submit"\` inside forms).
+2. **Product Identity Lock:**
+   - Give the application its own domain title and a sculpted multi-layer SVG \`.mh-icon-tile\` (\`data-size="sm" data-motion="hover"\` — calm at rest in headers; never a single-letter \`<text>\` monogram).
+   - Never render a 12-theme switcher or theme-preset badge in product headers; use an icon-only Moon/Sun \`[data-mh-theme-toggle]\` button.
+3. **7-Role Tactile Surface Hierarchy (Zero Hard Outlines):**
+   - Derive custom domain widgets strictly from \`var(--mh-socket)\`, \`var(--mh-well)\` (\`.mh-well\`), \`var(--mh-paper)\`, \`var(--mh-tray)\` (\`.mh-tray\` — never nest white \`.mh-card\` inside \`.mh-card\`), \`var(--mh-surface)\` (\`.mh-card\`), \`var(--mh-raised-grad)\`, and \`var(--mh-float)\`.
+   - Separate neutral keyboard \`:focus-visible\` outlines (\`2px solid var(--mh-ink)\`) from brand selection (\`--mh-accent\`).
+4. **Spatial Layout, Calm Visual Forms, 2.5D Empty States & Consequence Vignettes:**
+   - Full-viewport creative/IDE tools use \`.mh-studio-shell\` (\`100dvh\`, zero \`calc(100vh - ...)\`).
+   - Visual choices use \`.mh-choice-tiles\` (\`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\` — never \`aria-selected\` on radio/segmented buttons). Keep \`.mh-seg\` single-row (\`2–4\` short labels).
+   - Empty states use \`.mh-empty\` + \`[data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"]\` with **zero** \`dashed\` borders (reserve \`.mh-dropzone\` strictly for file upload) and \`<= 2\` top-level action buttons (group extras inside \`.mh-split\`).
+   - Destructive/state-replacing confirmations use \`<dialog class="mh-modal" role="alertdialog">\` + \`[data-mh-vignette="delete|reset|replace|restore"]\`, **no** header \`✕\` close button, and auto-focused \`Cancel\`.
+5. **Automated Compliance Verification (\`0\` Issues Required):**
+   - In browser runtime: verify \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\` (or open with \`?mh-doctor=1\`).
+   - In terminal / CI (zero clone required):
+     \`\`\`bash
+     npx -y -p "${portableTgzUrl}" mehan doctor .
+     \`\`\`
+`;
+}
+
+function buildChatAiZipPromptMarkdown(
+  dna: ResolvedMehanDna,
+  defaultMode: 'light' | 'dark',
+  googleFontsUrl: string | null,
+): string {
+  const fontsSnippet = googleFontsUrl
+    ? `  <link rel="preconnect" href="https://fonts.googleapis.com" />\n  <link rel="stylesheet" href="${googleFontsUrl}" />`
+    : '  <!-- Uses active Mehan typography stack -->';
+
+  return `# Prompt Chat AI — Mehan Design System (${dna.atmosphere.name} · ${dna.accent.name})
+
+> **Cara Pakai (ChatGPT / Gemini / Claude Web):**
+> 1. Lampirkan file **\`mehan-portable-kit.zip\`** langsung ke chat (tidak perlu diekstrak).
+> 2. Salin seluruh teks di bawah garis \`---\` ke kotak chat, lalu ganti bagian **\`[DESKRIPSI APLIKASI]\`** di baris paling bawah sesuai aplikasi yang ingin kamu buat.
+
+---
+
+Read the attached **\`mehan-portable-kit.zip\`** archive thoroughly before writing code—specifically:
+1. \`examples/reference-single-file.html\` (golden reference implementation passing \`MehanPortable.audit()\` with \`0\` issues)
+2. \`mehan/mehan-theme.css\` (exact tactile CSS tokens & semantic \`.mh-*\` component rules for **${dna.atmosphere.name} · ${dna.accent.name}**)
+3. \`mehan/mehan-portable.min.js\` (progressive runtime for 2.5D empty scenes, consequence vignettes, dialogs, drawers, tabs, segmented controls, toasts, and \`window.MehanPortable.audit()\`)
+4. \`.agents/rules/mehan-design-system.md\` (strict UI, UX, accessibility, and spatial laws)
+
+### Output & Sandbox CSP Contract (Mandatory so Live Canvas / Artifact Preview Works!)
+- Return **ONE complete, self-contained, runnable \`.html\` file** starting with \`<!doctype html>\` and \`<html lang="en" data-theme="${defaultMode}" data-density="${dna.density}" data-motion="${dna.motion}">\`.
+- **Embed \`mehan/mehan-theme.css\` verbatim inside \`<style>...</style>\`** and **embed \`mehan/mehan-portable.min.js\` verbatim inside \`<script>...</script>\`**. Do **NOT** link external \`*.github.io\` stylesheets or scripts (ChatGPT Canvas, Gemini Canvas, and Claude Artifacts block external scripts/stylesheets via CSP!).
+- Include this progressive Google Fonts block in \`<head>\` so live preview renders authentic **${dna.typography.displayFamily}** / **${dna.typography.bodyFamily}** / **${dna.typography.monoFamily}** typography:
+\`\`\`html
+${fontsSnippet}
+\`\`\`
+- **Closed Vocabulary (Anti-Tailwind Rule):** \`.mh-*\` is a semantic component kit, NOT Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-btn-outline\`, or \`.mh-text-sm\`. Use only real classes from \`mehan/mehan-theme.css\` plus standard CSS / \`var(--mh-*)\` tokens for custom domain widgets.
+- **Strict Mehan Craft Checklist:**
+  1. Product Identity: Custom domain title + multi-layer SVG \`.mh-icon-tile\` (\`data-size="sm" data-motion="hover"\`), icon-only \`[data-mh-theme-toggle]\` Moon/Sun button, zero theme-picker chrome, zero \`<text>\` single-letter monograms.
+  2. Every \`<button>\` has explicit \`type="button"\` (or \`type="submit"\`), and \`.mh-seg\` / \`.mh-choice-tiles\` use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\` (never \`aria-selected\`).
+  3. Empty states use \`.mh-empty\` + \`<div class="mh-empty-scene" data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"></div>\` with zero \`dashed\` borders and \`<= 2\` top-level buttons (group extra samples in \`.mh-split\`).
+  4. Irreversible confirmations use \`<dialog class="mh-modal" role="alertdialog">\` + \`<div data-mh-vignette="delete|reset|replace|restore"></div>\` with no header \`✕\` button.
+  5. Mobile \`375px\` & Desktop \`1366px\` have \`0px\` horizontal overflow, and \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
+
+### Build This Application:
+[DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:
+`;
+}
+
+function buildPortableQuickstartReadme(
+  dna: ResolvedMehanDna,
+  portableTgzUrl: string,
+): string {
+  return `# Mehan Design System — Portable & Chat AI Kit (${dna.atmosphere.name} · ${dna.accent.name})
+
+Paket ini siap dipakai langsung di **Chat AI (ChatGPT, Gemini, Claude)**, **proyek web lokal tanpa bundler**, maupun **AI Coding IDE (Cursor, Claude Code, Antigravity, Windsurf, Codex)**.
+
+---
+
+## Bahasa Indonesia — 3 Cara Pakai (30 Detik)
+
+### 1. Chat AI (ChatGPT Web · Gemini Web · Claude Web)
+1. **Jangan ekstrak ZIP ini** — langsung lampirkan file \`mehan-portable-kit.zip\` ke sesi chat AI.
+2. Buka/salin isi **\`PROMPT-CHAT-AI.md\`**, tempel ke chat, lalu tulis aplikasi yang ingin dibuat di baris paling bawah.
+3. AI akan membaca contoh emas \`examples/reference-single-file.html\`, \`mehan/mehan-theme.css\`, serta \`mehan/mehan-portable.min.js\` langsung dari ZIP dan menghasilkan **1 file \`.html\` mandiri** yang tampil utuh di Canvas / Artifacts tanpa terblokir CSP!
+
+### 2. Proyek Web Lokal (HTML · Vue · Svelte · HTMX · Laravel / Go / Rails)
+1. Ekstrak ZIP ini ke folder proyekmu, lalu klik dua kali **\`index.html\`** (atau \`examples/reference-single-file.html\`) di browser.
+2. Atau pasang/perbarui kapan saja langsung lewat terminal tanpa \`git clone\`:
+   \`\`\`bash
+   npx -y -p "${portableTgzUrl}" mehan init . --portable --atmosphere ${dna.atmosphere.id} --accent "${dna.accent.seed}"
+   \`\`\`
+
+### 3. AI Coding IDE & Pemeriksaan Kepatuhan (\`mehan doctor\`)
+- File **\`AGENTS.md\`**, **\`CLAUDE.md\`**, dan **\`.agents/rules/mehan-design-system.md\`** di paket ini otomatis dibaca oleh Cursor, Claude Code, Antigravity, Codex, dan Windsurf sejak perintah pertama.
+- Cek kepatuhan visual & aksesibilitas kapan saja:
+  - **Di Browser:** tambahkan \`?mh-doctor=1\` di akhir URL atau jalankan \`window.MehanPortable.audit()\` di DevTools Console.
+  - **Di Terminal:**
+    \`\`\`bash
+    npx -y -p "${portableTgzUrl}" mehan doctor .
+    \`\`\`
+
+---
+
+## English — 3 Ways to Use (30 Seconds)
+
+1. **Chat AI (ChatGPT / Gemini / Claude):** Attach \`mehan-portable-kit.zip\` directly to your chat, paste \`PROMPT-CHAT-AI.md\`, and describe your app at the bottom. Output renders natively inside ChatGPT Canvas, Gemini Canvas, and Claude Artifacts with zero CSP blocks.
+2. **Local Web Project (Zero Bundler):** Extract this archive and open \`index.html\` (or copy the \`mehan/\` folder into any HTML, Vue, Svelte, HTMX, or backend template project).
+3. **AI Coding IDEs & Compliance Doctor:** \`AGENTS.md\`, \`CLAUDE.md\`, and \`.agents/rules/mehan-design-system.md\` enforce Mehan rules automatically on Turn 0. Run \`npx -y -p "${portableTgzUrl}" mehan doctor .\` anytime to verify \`0\` issues.
+`;
+}
+
+function buildLocalStarterIndexHtml(
+  dna: ResolvedMehanDna,
+  defaultMode: 'light' | 'dark',
+): string {
+  return `<!doctype html>
+<html lang="en" data-theme="${defaultMode}" data-density="${dna.density}" data-motion="${dna.motion}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mehan Portable Starter — ${dna.atmosphere.name} · ${dna.accent.name}</title>
+  <link rel="icon" href="data:image/svg+xml,${buildPrismFaviconSvg(dna.accent.accentLight, dna.accent.buttonLip)}" />
+  <link rel="stylesheet" href="./mehan/mehan-fonts.css" />
+  <link rel="stylesheet" href="./mehan/mehan-theme.css" />
+</head>
+<body>
+  <div class="mh-app-frame">
+    <header class="mh-topbar">
+      <div class="mh-row">
+        <span class="mh-icon-tile" data-size="sm" data-motion="hover" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <strong class="mh-h2">Product Workspace</strong>
+        <span class="mh-badge">Workspace</span>
+      </div>
+      <div class="mh-row">
+        <button type="button" class="mh-icon-btn is-ghost" data-mh-theme-toggle aria-label="Toggle color mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button type="button" class="mh-btn mh-btn-primary mh-btn-sm" data-mh-toast="Mehan Portable runtime active!">Test toast</button>
+      </div>
+    </header>
+
+    <main class="mh-container mh-stack">
+      <section class="mh-card mh-stack">
+        <div class="mh-between">
+          <div>
+            <h1 class="mh-h1">Ready to build</h1>
+            <p class="mh-muted">Edit <code class="mh-code">index.html</code> or inspect <code class="mh-code">examples/reference-single-file.html</code> for a full interactive workbench.</p>
+          </div>
+          <a class="mh-btn mh-btn-secondary mh-btn-sm" href="./examples/reference-single-file.html">Open full reference app</a>
+        </div>
+        <div class="mh-empty">
+          <div class="mh-empty-scene" data-mh-empty-scene="workbench"></div>
+          <h2 class="mh-h3">Zero build step required</h2>
+          <p class="mh-muted">Tactile surfaces, self-hosted WOFF2 typography, WAI-ARIA dialogs, and 2.5D empty scenes work out of the box.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="./mehan/mehan-portable.min.js"></script>
+</body>
+</html>
+`;
+}
+
+/**
+ * Assembles the complete virtual file tree for `mehan-portable-kit.zip`
+ * (`PROMPT-CHAT-AI.md`, `README-QUICKSTART.md`, `AGENTS.md`, `CLAUDE.md`,
+ * `.agents/rules/mehan-design-system.md`, `index.html`, `examples/reference-single-file.html`,
+ * `mehan/mehan-theme.css`, `mehan/mehan-portable.css`, `mehan/mehan-portable.min.js`,
+ * `mehan/mehan-fonts.css`, and `mehan/fonts/*` WOFF2 + SIL OFL-1.1 license files).
+ */
+export function buildPortableKitFiles(
+  options?: MehanPortableKitOptions,
+): ZipEntryInput[] {
+  const fullOptions: MehanThemeOptions = {
+    ...options,
+    name: options?.name ?? 'mehan-portable',
+    atmosphere: options?.atmosphere ?? 'porcelain',
+  };
+  const dna = resolveMehanDna(fullOptions);
+  const defaultMode = options?.defaultMode ?? 'light';
+  const portableTgzUrl = options?.portableTarballUrl ?? DEFAULT_PORTABLE_TGZ_URL;
+  const googleFontsUrl =
+    options?.includeGoogleFontsLink === false
+      ? null
+      : buildGoogleFontsCss2Url([
+          dna.typography.displayFamily,
+          dna.typography.bodyFamily,
+          dna.typography.monoFamily,
+        ]);
+
+  const themeCss = generatePortableCss({
+    ...fullOptions,
+    name: dna.name,
+    atmosphere: dna.atmosphere.id,
+    accent: dna.accent.seed,
+  });
+  const fullPortableCss = generatePortableCss();
+  const agentRulesMd = buildPortableAgentRuleMarkdown(options);
+  const agentPointerMd = [
+    '# Mehan Design System — AI Agent Pointer',
+    '',
+    'Before generating or editing UI code in this workspace, read and strictly obey **[.agents/rules/mehan-design-system.md](.agents/rules/mehan-design-system.md)**.',
+    '',
+    `- Verify zero compliance issues via \`npx -y -p "${portableTgzUrl}" mehan doctor .\` or \`window.MehanPortable.audit()\`.`,
+    '',
+  ].join('\n');
+
+  const providedFontFiles = options?.fontFiles ?? {};
+  const providedWoff2Names = Object.keys(providedFontFiles).filter(name =>
+    name.toLowerCase().endsWith('.woff2'),
+  );
+  const fontsCss = generatePortableFontsCss({
+    fontBaseUrl: './fonts',
+    ...(providedWoff2Names.length > 0
+      ? {availableFiles: providedWoff2Names}
+      : {
+          families: [
+            dna.typography.displayFamily,
+            dna.typography.bodyFamily,
+            dna.typography.monoFamily,
+          ],
+        }),
+  });
+
+  const entries: ZipEntryInput[] = [
+    {
+      path: 'PROMPT-CHAT-AI.md',
+      data: buildChatAiZipPromptMarkdown(dna, defaultMode, googleFontsUrl),
+    },
+    {
+      path: 'README-QUICKSTART.md',
+      data: buildPortableQuickstartReadme(dna, portableTgzUrl),
+    },
+    {
+      path: 'AGENTS.md',
+      data: agentPointerMd,
+    },
+    {
+      path: 'CLAUDE.md',
+      data: agentPointerMd,
+    },
+    {
+      path: '.agents/rules/mehan-design-system.md',
+      data: agentRulesMd,
+    },
+    {
+      path: 'index.html',
+      data: buildLocalStarterIndexHtml(dna, defaultMode),
+    },
+    {
+      path: 'examples/reference-single-file.html',
+      data: generatePortableReferenceHtml({
+        ...options,
+        includeGoogleFontsLink: false,
+      }),
+    },
+    {
+      path: 'mehan/mehan-theme.css',
+      data: themeCss,
+    },
+    {
+      path: 'mehan/mehan-portable.css',
+      data: fullPortableCss,
+    },
+    {
+      path: 'mehan/mehan-portable.min.js',
+      data: MEHAN_PORTABLE_RUNTIME_MIN_JS,
+    },
+    {
+      path: 'mehan/mehan-fonts.css',
+      data: fontsCss,
+    },
+  ];
+
+  const writtenFontPaths = new Set<string>();
+  for (const [fileName, fileData] of Object.entries(providedFontFiles)) {
+    const cleanName = fileName.replace(/^.*[\\/]/, '');
+    if (!cleanName) continue;
+    entries.push({
+      path: `mehan/fonts/${cleanName}`,
+      data: fileData,
+    });
+    writtenFontPaths.add(cleanName);
+  }
+
+  // Guarantee SIL OFL-1.1 license files accompany every bundled WOFF2 family (including offline browser `file://` extraction)
+  if (providedWoff2Names.length > 0) {
+    const woffSet = new Set(providedWoff2Names);
+    for (const meta of MEHAN_BUNDLED_FONT_FAMILIES) {
+      if (
+        meta.slices.some(s => woffSet.has(s.file)) &&
+        !writtenFontPaths.has(meta.licenseFile)
+      ) {
+        entries.push({
+          path: `mehan/fonts/${meta.licenseFile}`,
+          data: buildBundledFontLicenseText(meta),
+        });
+        writtenFontPaths.add(meta.licenseFile);
+      }
+    }
+  }
+
+  return entries;
+}
+
+/**
+ * Generates the self-contained `mehan-portable-kit.zip` archive (`Uint8Array`)
+ * identically in Node.js build pipelines and offline/online web browsers.
+ */
+export function generatePortableKitZip(
+  options?: MehanPortableKitOptions,
+): Uint8Array {
+  return createZipArchive(buildPortableKitFiles(options));
 }

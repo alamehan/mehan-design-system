@@ -6,7 +6,7 @@
 
 1. **[`packages/dna`](./packages/dna) (`@mehan/dna`):** Pure zero-DOM perceptual OKLCH math, 7-role surface hierarchy (`socket < well < paper < tray < surface < raised < float`), 2.5D floating empty-state & consequence vignette SVG compilers/validators (`scenes.ts`), curated atmospheres & accents, WCAG 2.2 AA contrast auditor, coalescing history store + `createBurstGate`, `Intl` formatters, pure file validator, and symmetric W3C Design Tokens exporter.
 2. **[`packages/astryx`](./packages/astryx) (`@mehan/astryx`):** Official Meta Astryx theme provider ([`createMehanTheme.ts`](./packages/astryx/src/createMehanTheme.ts)), prebuilt CLI-verified themes, universal workspace (`StudioShell` / `AppShell` -> `WorkspaceLayout` -> `CanvasStage`), calm visual forms (`ChoiceTiles`), 2.5D `MehanEmptyState` & `ConfirmDialog`, runtime hooks (`shortcuts.ts`, `scroll.ts`), zero-dependency `@mehan/astryx/eslint` compliance plugin, self-hosted OFL WOFF2 fonts, and `@astryxdesign/cli`-indexed agent documentation ([`packages/astryx/docs/`](./packages/astryx/docs)).
-3. **[`packages/portable`](./packages/portable) (`@mehan/portable`):** Real-engine single-HTML AI Prototype Kit (`MEHAN-AI-PROTOTYPE-KIT.md` + `mehan-astryx-cdn.html` powered by `<script type="text/tsx">`), zero-network Portable AI Kit (`MEHAN-PORTABLE-AI-KIT.md`), orthogonal standalone `.mh-*` CSS generator (`mehan-portable.css` + `mehan-fonts.css`), and progressive 2.5D/ARIA JS runtime (`mehan-portable.js` with `MehanPortable.audit()`).
+3. **[`packages/portable`](./packages/portable) (`@mehan/portable`):** Self-contained `mehan-portable-kit.zip` archive generator (`zip.ts` + `PROMPT-CHAT-AI.md` + `examples/reference-single-file.html`), CSP-safe Portable & Chat AI Kit (`MEHAN-PORTABLE-AI-KIT.md`), real-engine browser React AI Kit (`MEHAN-AI-PROTOTYPE-KIT.md` + `mehan-astryx-cdn.html` powered by `<script type="text/tsx">`), orthogonal standalone `.mh-*` CSS generator (`mehan-portable.css` + `mehan-fonts.css`), standalone `mehan` CLI binary (`npx -y -p ".../mehan-portable.tgz" mehan ...`), and minified progressive 2.5D/ARIA JS runtime (`mehan-portable.min.js` with Closed-Vocabulary `MehanPortable.audit()` & `?mh-doctor=1`).
 4. **[`apps/studio`](./apps/studio) (`@mehan/studio`):** Bilingual (`ID`/`EN`) interactive Studio organized into [`components/`](./apps/studio/src/components), [`views/`](./apps/studio/src/views), [`catalog/`](./apps/studio/src/catalog), [`templates/`](./apps/studio/src/templates), and [`theme-editor/`](./apps/studio/src/theme-editor) — compiled into `apps/studio/dist` (including the self-contained `/cdn/` browser runtime built by [`build-cdn-runtime.mjs`](./apps/studio/scripts/build-cdn-runtime.mjs) for GitHub Pages) plus a 100% offline single-file [`STUDIO.html`](./STUDIO.html).
 5. **[`scripts/`](./scripts) & [`bin/mehan.mjs`](./bin/mehan.mjs):** [`scripts/pack-release.mjs`](./scripts/pack-release.mjs) centralizes [`release/`](./release) tarball & portable asset packaging without cross-package coupling; [`scripts/dev-windows.cmd`](./scripts/dev-windows.cmd) / [`scripts/verify-windows.cmd`](./scripts/verify-windows.cmd) (and `.command` equivalents) provide one-click OS launchers; [`bin/mehan.mjs`](./bin/mehan.mjs) scaffolds consumer projects and audits compliance (`init`, `doctor`, `tokens`, `ai-kit`, `set-scope`).
 6. **[`docs/`](./docs) & [`tests/`](./tests):** [`docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md) documents how to clone this repository into new domain design systems; [`tests/unit/`](./tests/unit) runs Vitest mathematical & governance proofs, and [`tests/e2e/`](./tests/e2e) runs Playwright visual & `axe` WCAG 2.2 AA suites.
@@ -29,6 +29,8 @@
 
 ## 3. Commands & 6-Gate Quality Pipeline
 
+> **Prerequisites:** `Node.js >= 22.13.0` and `pnpm >= 10` for monorepo builds and CLI runs (`@mehan/astryx` targets `React >= 19.0.0`).
+
 | Command | Purpose |
 |---|---|
 | `pnpm build` | Builds `@mehan/dna`, `@mehan/astryx` (+ Astryx theme/doc manifests), `@mehan/portable`, `apps/studio/dist`, offline [`STUDIO.html`](./STUDIO.html), and [`release/`](./release) tarballs via [`scripts/pack-release.mjs`](./scripts/pack-release.mjs). |
@@ -36,7 +38,7 @@
 | `pnpm test:unit` | Runs Vitest mathematical OKLCH contrast proofs, W3C symmetry, CLI E2E, and Evergreen/governance drift locks ([`tests/unit/repo-and-dna-proof.test.ts`](./tests/unit/repo-and-dna-proof.test.ts)). |
 | `pnpm verify:astryx` | Runs official `astryx integration check --strict --next` and `astryx integration verify` against `@mehan/astryx`. |
 | `pnpm test:e2e` | Runs Playwright Chromium specs + `axe-core` WCAG 2.2 AA audits ([`tests/e2e/`](./tests/e2e)) against offline [`STUDIO.html`](./STUDIO.html) and single-HTML `<script type="text/tsx">` prototypes. |
-| `pnpm verify` | Executes **all 6 gates sequentially** — mandatory before every commit or release. |
+| `pnpm verify` | Executes **all 5 automated CLI gates sequentially** (`build` -> `typecheck` -> `test:unit` -> `verify:astryx` -> `test:e2e`), paired with **Gate 6** (multi-viewport Playwright Screenshot Visual QA per [`AGENTS.md`](./AGENTS.md) Lock 4) before every commit or release. |
 
 ---
 

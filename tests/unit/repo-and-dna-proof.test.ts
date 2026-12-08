@@ -50,6 +50,7 @@ import {
   generatePortableCss,
   generatePortableFontsCss,
   generateStarterCdnHtml,
+  readZipArchive,
 } from '@mehan/portable';
 import {
   DEFAULT_SEED_CONFIG,
@@ -61,7 +62,7 @@ import {getBuiltInPresets} from '../../apps/studio/src/studioState';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
-describe('Mehan Design System v1.1 — Mathematical DNA, 2.5D Scenes, Portable Orthogonality, CLI Doctor & Zero-Bias Repo Lock', () => {
+describe('Mehan Design System v1.2 — Mathematical DNA, 2.5D Scenes, Portable PKZIP Kit, Standalone npx CLI & Zero-Bias Repo Lock', () => {
   const atmospheres = Object.keys(MEHAN_ATMOSPHERES) as MehanAtmosphereId[];
   const presetAccents = Object.keys(MEHAN_ACCENT_PRESETS) as MehanPresetAccentId[];
   const customHexSeeds = ['#ffd84d', '#67e8f9', '#111827', '#7c3aed'];
@@ -512,23 +513,45 @@ describe('Mehan Design System v1.1 — Mathematical DNA, 2.5D Scenes, Portable O
       }
     }
 
-    // All 3 publishable tarballs + portable release assets + studio CDN runtime present
+    // All 3 evergreen tarballs + 1-click mehan-portable-kit.zip + minified runtime + studio CDN runtime present
     const releaseFiles = fs.readdirSync(path.join(repoRoot, 'release'));
-    expect(releaseFiles.some(f => f.includes('-dna-') && f.endsWith('.tgz'))).toBe(true);
-    expect(releaseFiles.some(f => f.includes('-astryx-') && f.endsWith('.tgz'))).toBe(true);
-    expect(releaseFiles.some(f => f.includes('-portable-') && f.endsWith('.tgz'))).toBe(true);
+    expect(releaseFiles).toContain('mehan-dna.tgz');
+    expect(releaseFiles).toContain('mehan-astryx.tgz');
+    expect(releaseFiles).toContain('mehan-portable.tgz');
+    expect(releaseFiles).toContain('mehan-portable-kit.zip');
+    expect(releaseFiles).toContain('mehan-portable.min.js');
     expect(releaseFiles).toContain('MEHAN-AI-PROTOTYPE-KIT.md');
+    expect(releaseFiles).toContain('MEHAN-PORTABLE-AI-KIT.md');
     expect(releaseFiles).toContain('mehan-astryx-cdn.html');
+    // Zero duplicate version-suffixed `.tgz` bloat in `release/`
+    expect(releaseFiles.some(f => /-\d+\.\d+\.\d+\.tgz$/.test(f))).toBe(false);
     expect(
       fs.existsSync(path.join(repoRoot, 'apps/studio/dist/cdn/mehan-runtime.js')),
     ).toBe(true);
     expect(
       fs.existsSync(path.join(repoRoot, 'apps/studio/dist/cdn/mehan-runtime.css')),
     ).toBe(true);
+    expect(
+      fs.existsSync(
+        path.join(repoRoot, 'apps/studio/dist/cdn/mehan-portable-kit.zip'),
+      ),
+    ).toBe(true);
+    expect(
+      fs.existsSync(
+        path.join(repoRoot, 'apps/studio/dist/cdn/mehan-portable.min.js'),
+      ),
+    ).toBe(true);
 
-    // Verify CLI MEHAN_THEME_INIT_SCRIPT parity & unescaped external strings in tsup.secondary.config.mjs
+    // Verify CLI MEHAN_THEME_INIT_SCRIPT parity, LF shebang invariant, and 1:1 standalone portable bin sync
     const cliSource = fs.readFileSync(path.join(repoRoot, 'bin/mehan.mjs'), 'utf8');
+    const portableCliSource = fs.readFileSync(
+      path.join(repoRoot, 'packages/portable/bin/mehan.mjs'),
+      'utf8',
+    );
     expect(cliSource).toContain(MEHAN_THEME_INIT_SCRIPT);
+    expect(cliSource.includes('\r\n')).toBe(false);
+    expect(portableCliSource.includes('\r\n')).toBe(false);
+    expect(portableCliSource).toBe(cliSource);
     const tsupSec = fs.readFileSync(
       path.join(repoRoot, 'packages/astryx/tsup.secondary.config.mjs'),
       'utf8',
@@ -708,7 +731,7 @@ describe('Mehan Design System v1.1 — Mathematical DNA, 2.5D Scenes, Portable O
     assertSelectorPlacementBelow(path.join(repoRoot, 'apps/studio/src'));
   });
 
-  it('verifies v1.1 2.5D scene & icon validators (SG1-SG7, G1-G6), burst gate, wheel helper, orthogonal Portable CSS (<95 KB & 80-pair AA), ESLint rules, and CLI doctor/--embed-fonts', () => {
+  it('verifies v1.2 2.5D scene & icon validators (SG1-SG7, G1-G6), burst gate, wheel helper, orthogonal Portable CSS (<95 KB & 80-pair AA), ESLint rules, and CLI doctor/--embed-fonts/npx', () => {
     // 1. 2.5D EmptyScene presets & SG1-SG7 validator
     expect(EMPTY_SCENE_PRESET_IDS).toEqual([
       'workbench',
@@ -969,8 +992,134 @@ export function Panel({count}: {count: number}) {
         doctorFailed = true;
       }
       expect(doctorFailed).toBe(true);
+
+      // 7. Extract `release/mehan-portable-kit.zip` and verify `doctor` passes 0 issues on the full kit (including `examples/reference-single-file.html`)
+      const kitExtractDir = path.join(tmpDir, 'kit-extracted');
+      const rawKitZip = new Uint8Array(
+        fs.readFileSync(path.join(repoRoot, 'release/mehan-portable-kit.zip')),
+      );
+      const kitEntries = readZipArchive(rawKitZip);
+      for (const entry of kitEntries) {
+        const destFile = path.join(kitExtractDir, entry.path);
+        fs.mkdirSync(path.dirname(destFile), {recursive: true});
+        fs.writeFileSync(destFile, entry.data);
+      }
+      const kitDocOk = execFileSync(
+        process.execPath,
+        [cliPath, 'doctor', kitExtractDir],
+        {stdio: 'pipe', encoding: 'utf8'},
+      );
+      expect(kitDocOk).toContain('Mehan Doctor passed');
+
+      // 8. Real zero-clone standalone `npx -y -p <release/mehan-portable.tgz> mehan init` & `mehan doctor` outside monorepo
+      const npxDir = path.join(tmpDir, 'npx-standalone');
+      fs.mkdirSync(npxDir, {recursive: true});
+      const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+      const portableTgzPath = path
+        .join(repoRoot, 'release/mehan-portable.tgz')
+        .replaceAll('\\', '/');
+      execFileSync(
+        npxCmd,
+        [
+          '-y',
+          '-p',
+          portableTgzPath,
+          'mehan',
+          'init',
+          '.',
+          '--portable',
+          '--atmosphere',
+          'stone',
+          '--accent',
+          'emerald',
+        ],
+        {
+          cwd: npxDir,
+          stdio: 'pipe',
+          shell: process.platform === 'win32',
+        },
+      );
+      expect(fs.existsSync(path.join(npxDir, 'index.html'))).toBe(true);
+      expect(fs.existsSync(path.join(npxDir, 'AGENTS.md'))).toBe(true);
+      expect(fs.existsSync(path.join(npxDir, 'CLAUDE.md'))).toBe(true);
+      expect(
+        fs.existsSync(
+          path.join(npxDir, '.agents/rules/mehan-design-system.md'),
+        ),
+      ).toBe(true);
+      expect(
+        fs.existsSync(path.join(npxDir, 'mehan/mehan-portable.min.js')),
+      ).toBe(true);
+
+      const npxDoctorOut = execFileSync(
+        npxCmd,
+        ['-y', '-p', portableTgzPath, 'mehan', 'doctor', '.'],
+        {
+          cwd: npxDir,
+          stdio: 'pipe',
+          encoding: 'utf8',
+          shell: process.platform === 'win32',
+        },
+      );
+      expect(npxDoctorOut).toContain('Mehan Doctor passed');
+
+      // 9. Verify `mehan init . --github` in a fresh directory WITHOUT package.json scaffolds React (`MehanProvider.tsx` + `mehan.css`), and `mehan init . --portable` updates `mehan/mehan-theme.css`
+      const freshReactDir = path.join(tmpDir, 'fresh-react-no-pkg');
+      fs.mkdirSync(freshReactDir, {recursive: true});
+      execFileSync(process.execPath, [cliPath, 'init', freshReactDir, '--github'], {
+        stdio: 'pipe',
+      });
+      expect(fs.existsSync(path.join(freshReactDir, 'MehanProvider.tsx'))).toBe(true);
+      expect(fs.existsSync(path.join(freshReactDir, 'mehan.css'))).toBe(true);
+
+      execFileSync(
+        process.execPath,
+        [cliPath, 'init', kitExtractDir, '--portable', '--atmosphere', 'cacao', '--accent', 'terracotta'],
+        {stdio: 'pipe'},
+      );
+      const updatedThemeCss = fs.readFileSync(
+        path.join(kitExtractDir, 'mehan/mehan-theme.css'),
+        'utf8',
+      );
+      expect(updatedThemeCss).toContain('Cacao');
+
+      // 10. Verify custom sizeBase (28px) overrides :root[data-density="compact"], invalid theme import accents throw cleanly, and packed release/*.tgz tarballs contain zero "workspace:*"
+      const customCompactCss = generatePortableCss({
+        name: 'mh-compact-28',
+        atmosphere: 'porcelain',
+        accent: 'blueberry',
+        sizeBase: 28,
+      });
+      expect(
+        customCompactCss.lastIndexOf('--mh-ctrl-md:28px'),
+      ).toBeGreaterThan(customCompactCss.indexOf(':root[data-density="compact"]{--mh-ctrl-sm:28px;--mh-ctrl-md:32px'));
+
+      const fallbackState: FullThemeEditorState = {
+        seed: {...DEFAULT_SEED_CONFIG},
+        tokenOverrides: {},
+        customOverrides: [],
+      };
+      expect(() =>
+        parseImportedThemeText('{"seed":{"accent":"invalid-word"}}', fallbackState),
+      ).toThrow(/Unsupported accent/);
+      expect(
+        parseImportedThemeText('{"seed":{"accent":"Royal"}}', fallbackState).seed.accent,
+      ).toBe('blueberry');
+
+      for (const tgzName of ['mehan-dna.tgz', 'mehan-astryx.tgz', 'mehan-portable.tgz']) {
+        const unpackCheckDir = path.join(tmpDir, `unpack-${tgzName}`);
+        fs.mkdirSync(unpackCheckDir, {recursive: true});
+        execFileSync('tar', ['-xzf', path.join(repoRoot, 'release', tgzName), '-C', unpackCheckDir], {
+          stdio: 'pipe',
+        });
+        const packedManifest = fs.readFileSync(
+          path.join(unpackCheckDir, 'package/package.json'),
+          'utf8',
+        );
+        expect(packedManifest).not.toContain('workspace:*');
+      }
     } finally {
       fs.rmSync(tmpDir, {recursive: true, force: true});
     }
-  });
+  }, 30_000);
 });

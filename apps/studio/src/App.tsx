@@ -36,11 +36,8 @@ import {
   type HistoryUpdateOptions,
 } from '@mehan/astryx/dna';
 import {
-  MEHAN_PORTABLE_RUNTIME_JS,
   generateAiPrototypeKit,
   generateOfflineAiPrototypeKit,
-  generatePortableCss,
-  generateStarterCdnHtml,
 } from '@mehan/portable';
 import {
   Check,
@@ -63,18 +60,21 @@ import {MehanLogoMark, buildMehanFaviconDataUri} from './components/MehanLogoMar
 import {OverviewManifesto} from './views/OverviewManifesto';
 import {StudioInfoDialog, type StudioInfoTab} from './components/StudioInfoDialog';
 import {
+  GITHUB_PORTABLE_TGZ,
+  PORTABLE_KIT_ZIP_FILENAME,
   STUDIO_CDN_BASE_URL,
   STUDIO_MINOR_VERSION,
   STUDIO_RUNTIME_PREFIX,
   buildAgentSetupPrompt,
+  buildPortableNpxCommand,
   buildReactInstallSnippet,
   copyText,
+  downloadLivePortableKitZip,
   downloadTextFile,
   getBuiltInPresets,
   loadPersistedStudioState,
   savePersistedStudioState,
   type InstallCssMode,
-  type InstallSourceMode,
   type NamedStudioPreset,
   type StudioLang,
 } from './studioState';
@@ -136,7 +136,6 @@ function StudioInner({
 
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [quickstartTab, setQuickstartTab] = useState<string>('ai');
-  const [sourceMode, setSourceMode] = useState<InstallSourceMode>('github');
   const [cssMode, setCssMode] = useState<InstallCssMode>('plain');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -291,10 +290,14 @@ function StudioInner({
     [themeState],
   );
 
+  const activeDensity: 'compact' | 'standard' =
+    seed.sizeBase <= 32 ? 'compact' : 'standard';
+
   const aiKitOptions = useMemo(() => {
     const {tokens, components} = extractThemeExportOverrides(themeState);
     return {
       ...seed,
+      density: activeDensity,
       radiusBase: seed.radiusBase ?? undefined,
       tokens,
       components,
@@ -302,7 +305,7 @@ function StudioInner({
       cdnBaseUrl: STUDIO_CDN_BASE_URL,
       runtimePrefix: STUDIO_RUNTIME_PREFIX,
     };
-  }, [themeState, seed, mode]);
+  }, [themeState, seed, activeDensity, mode]);
 
   const aiKitMarkdown = useMemo(
     () => generateAiPrototypeKit(aiKitOptions),
@@ -313,35 +316,46 @@ function StudioInner({
     () =>
       generateOfflineAiPrototypeKit({
         ...seed,
+        density: activeDensity,
+        defaultMode: mode,
         radiusBase: seed.radiusBase ?? undefined,
       }),
+    [seed, activeDensity, mode],
+  );
+
+  const portableNpxCmd = useMemo(
+    () => buildPortableNpxCommand(seed),
     [seed],
   );
 
   const reactSnippets = useMemo(
-    () =>
-      buildReactInstallSnippet(
-        themeState,
-        sourceMode,
-        cssMode,
-        mode,
-        exportedThemeTs,
-      ),
-    [themeState, sourceMode, cssMode, mode, exportedThemeTs],
+    () => buildReactInstallSnippet(themeState, 'github', cssMode),
+    [themeState, cssMode],
   );
 
   const agentSetupPrompt = useMemo(
-    () => buildAgentSetupPrompt(themeState, sourceMode, cssMode),
-    [themeState, sourceMode, cssMode],
+    () =>
+      buildAgentSetupPrompt(themeState, 'github', cssMode, exportedThemeTs),
+    [themeState, cssMode, exportedThemeTs],
   );
+
+  const handleDownloadPortableKitZip = async () => {
+    await downloadLivePortableKitZip(themeState, mode);
+    showToast({
+      type: 'info',
+      body: isId
+        ? `${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) diunduh — siap dilampirkan ke Chat AI atau diekstrak!`
+        : `Downloaded ${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) — ready for Chat AI or web projects!`,
+    });
+  };
 
   const handleCopyAiKit = async () => {
     await copyText(aiKitMarkdown);
     showToast({
       type: 'info',
       body: isId
-        ? `Kit AI Real-Engine (${atmosphereName} · ${accentName}) disalin ke clipboard.`
-        : `Copied Real-Engine AI Prototype Kit (${atmosphereName} · ${accentName}).`,
+        ? `Kit React Browser (${atmosphereName} · ${accentName}) disalin ke clipboard.`
+        : `Copied Browser React AI Kit (${atmosphereName} · ${accentName}).`,
     });
   };
 
@@ -350,81 +364,18 @@ function StudioInner({
     showToast({
       type: 'info',
       body: isId
-        ? `Kit AI CSS offline (${atmosphereName} · ${accentName}) disalin.`
-        : `Copied Offline CSS AI Kit (${atmosphereName} · ${accentName}).`,
+        ? `Prompt Chat AI mandiri (${atmosphereName} · ${accentName}) disalin — aman dari CSP Canvas / Artifacts!`
+        : `Copied Self-Contained Chat AI Prompt (${atmosphereName} · ${accentName}) — CSP-safe!`,
     });
   };
 
-  const handleDownloadRealStarterHtml = () => {
-    const html = generateStarterCdnHtml(aiKitOptions);
-    downloadTextFile(`mehan-${seed.atmosphere}-prototype.html`, html, 'text/html');
+  const handleCopyPortableNpx = async () => {
+    await copyText(portableNpxCmd);
     showToast({
       type: 'info',
       body: isId
-        ? `mehan-${seed.atmosphere}-prototype.html diunduh.`
-        : `Downloaded mehan-${seed.atmosphere}-prototype.html`,
-    });
-  };
-
-  const handleDownloadStarterHtml = () => {
-    const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
-    const css = generatePortableCss({
-      name: `mehan-${seed.atmosphere}`,
-      ...seed,
-      radiusBase: seed.radiusBase ?? undefined,
-    });
-    const html = `<!doctype html>
-<html lang="${lang}" data-theme="${mode}" data-density="${density}" data-motion="${seed.motion}">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mehan Portable Starter — ${atmosphereName}</title>
-  <style>${css}</style>
-</head>
-<body>
-  <header class="mh-topbar">
-    <div class="mh-row"><strong class="mh-h2">Mehan Design System</strong><span class="mh-badge mh-badge-accent">${atmosphereName} · ${accentName}</span></div>
-    <button class="mh-btn mh-btn-sm mh-btn-secondary" type="button" data-mh-theme-toggle>Light / Dark</button>
-  </header>
-  <main class="mh-container">
-    <section class="mh-card mh-stack" style="max-width:540px;margin:24px auto">
-      <h1 class="mh-h1">Workspace settings</h1>
-      <p class="mh-muted">Single-file HTML prototype powered by Mehan Portable with zero external build tools.</p>
-      <label class="mh-field">
-        <span class="mh-label">Project name</span>
-        <input class="mh-input" value="Porcelain Workspace" />
-      </label>
-      <div class="mh-row">
-        <button class="mh-btn mh-btn-primary" type="button">Save changes</button>
-        <button class="mh-btn mh-btn-secondary" type="button">Export</button>
-        <button class="mh-btn mh-btn-danger" type="button">Delete item</button>
-      </div>
-    </section>
-  </main>
-  <script>${MEHAN_PORTABLE_RUNTIME_JS}</script>
-</body>
-</html>`;
-    downloadTextFile(`mehan-${seed.atmosphere}-starter.html`, html, 'text/html');
-    showToast({
-      type: 'info',
-      body: isId
-        ? `mehan-${seed.atmosphere}-starter.html diunduh.`
-        : `Downloaded mehan-${seed.atmosphere}-starter.html`,
-    });
-  };
-
-  const handleCopyPortableCss = async () => {
-    const css = generatePortableCss({
-      name: `mehan-${seed.atmosphere}`,
-      ...seed,
-      radiusBase: seed.radiusBase ?? undefined,
-    });
-    await copyText(css);
-    showToast({
-      type: 'info',
-      body: isId
-        ? 'mehan-portable.css berhasil disalin.'
-        : 'Copied standalone mehan-portable.css.',
+        ? 'Perintah npx Portable disalin.'
+        : 'Copied zero-clone npx Portable command.',
     });
   };
 
@@ -432,6 +383,7 @@ function StudioInner({
     const w3c = exportW3cDesignTokens({
       name: `mehan-${seed.atmosphere}`,
       ...seed,
+      density: activeDensity,
       radiusBase: seed.radiusBase ?? undefined,
     });
     downloadTextFile(
@@ -665,8 +617,8 @@ function StudioInner({
                           <Button
                             variant="secondary"
                             label={copy.overview.ctaCopyAiKit}
-                            icon={<Sparkles size={15} />}
-                            onClick={() => void handleCopyAiKit()}
+                            icon={<Download size={15} />}
+                            onClick={() => void handleDownloadPortableKitZip()}
                           />
                         </HStack>
 
@@ -959,8 +911,8 @@ function StudioInner({
                       overflow="auto"
                     >
                       <Tab value="ai" label={copy.overview.cardAiTitle} />
-                      <Tab value="react" label={copy.overview.cardReactTitle} />
                       <Tab value="html" label={copy.overview.cardHtmlTitle} />
+                      <Tab value="react" label={copy.overview.cardReactTitle} />
                     </TabList>
 
                     {quickstartTab === 'ai' && (
@@ -973,40 +925,117 @@ function StudioInner({
                             <Button
                               variant="primary"
                               size="sm"
-                              label={copy.overview.cardAiBtn}
-                              icon={<Sparkles size={14} />}
-                              onClick={() => void handleCopyAiKit()}
+                              label={copy.overview.cardAiZipBtn}
+                              icon={<Download size={14} />}
+                              onClick={() => void handleDownloadPortableKitZip()}
                             />
                             <Button
                               variant="secondary"
-                              size="sm"
-                              label={copy.overview.cardAiDownload}
-                              icon={<Download size={14} />}
-                              onClick={handleDownloadRealStarterHtml}
-                            />
-                            <Button
-                              variant="ghost"
                               size="sm"
                               label={copy.overview.cardAiOfflineBtn}
                               icon={<Copy size={14} />}
                               onClick={() => void handleCopyOfflineAiKit()}
                             />
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              label={copy.overview.cardAiRealBtn}
+                              icon={<Sparkles size={14} />}
+                              onClick={() => void handleCopyAiKit()}
+                            />
+                          </HStack>
+                        </HStack>
+
+                        <div className="mh-qs-steps">
+                          <div className="mh-qs-step">
+                            <span className="mh-qs-step-num" aria-hidden="true">1</span>
+                            <span>{copy.overview.cardAiStep1.replace(/^1\.\s*/, '')}</span>
+                          </div>
+                          <div className="mh-qs-step">
+                            <span className="mh-qs-step-num" aria-hidden="true">2</span>
+                            <span>{copy.overview.cardAiStep2.replace(/^2\.\s*/, '')}</span>
+                          </div>
+                          <div className="mh-qs-step">
+                            <span className="mh-qs-step-num" aria-hidden="true">3</span>
+                            <span>{copy.overview.cardAiStep3.replace(/^3\.\s*/, '')}</span>
+                          </div>
+                        </div>
+
+                        <CodeBlock
+                          code={
+                            isId
+                              ? [
+                                  `${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName})`,
+                                  `├── PROMPT-CHAT-AI.md                  # Tempel ke ChatGPT / Gemini / Claude`,
+                                  `├── examples/reference-single-file.html # Aplikasi HTML rujukan (0 isu doctor)`,
+                                  `├── mehan/mehan-theme.css              # Token tema aktif & komponen .mh-*`,
+                                  `├── mehan/mehan-portable.min.js        # Adegan 2.5D, vinyet & audit()`,
+                                  `└── .agents/rules/mehan-design-system.md`,
+                                ].join('\n')
+                              : [
+                                  `${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName})`,
+                                  `├── PROMPT-CHAT-AI.md                  # Paste into ChatGPT / Gemini / Claude`,
+                                  `├── examples/reference-single-file.html # Golden single-HTML app (0 doctor issues)`,
+                                  `├── mehan/mehan-theme.css              # Active theme tokens & semantic .mh-* rules`,
+                                  `├── mehan/mehan-portable.min.js        # 2.5D empty scenes, vignettes & audit()`,
+                                  `└── .agents/rules/mehan-design-system.md`,
+                                ].join('\n')
+                          }
+                          language="text"
+                          title={
+                            isId
+                              ? `${PORTABLE_KIT_ZIP_FILENAME} — Paket Chat AI & Web Mandiri (Bebas CSP)`
+                              : `${PORTABLE_KIT_ZIP_FILENAME} — CSP-Safe Chat AI & Offline Bundle`
+                          }
+                          width="100%"
+                          isWrapped
+                        />
+                      </div>
+                    )}
+
+                    {quickstartTab === 'html' && (
+                      <div className="mh-quickstart-body">
+                        <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
+                          <div style={{minWidth: 0, flex: '1 1 260px'}}>
+                            <Text color="secondary">{copy.overview.cardHtmlDesc}</Text>
+                          </div>
+                          <HStack gap={2} wrap="wrap">
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              label={copy.overview.cardHtmlZipBtn}
+                              icon={<Download size={14} />}
+                              onClick={() => void handleDownloadPortableKitZip()}
+                            />
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              label={copy.overview.cardHtmlNpxBtn}
+                              icon={<Terminal size={14} />}
+                              onClick={() => void handleCopyPortableNpx()}
+                            />
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              label={copy.overview.cardHtmlW3cBtn}
+                              icon={<Download size={14} />}
+                              onClick={handleDownloadW3cTokens}
+                            />
                           </HStack>
                         </HStack>
                         <CodeBlock
                           code={[
-                            `<!-- Single-file .html running 100% real Mehan × Meta Astryx -->`,
-                            `<link rel="stylesheet" href=".../${STUDIO_RUNTIME_PREFIX}-runtime.css" />`,
-                            `<script src=".../${STUDIO_RUNTIME_PREFIX}-runtime.js"></script>`,
-                            `<script type="text/tsx">`,
-                            `  import { Button, Drawer, Table } from '@astryxdesign/core';`,
-                            `  import { WorkspaceLayout, DataChart, createMehanTheme } from '@${STUDIO_RUNTIME_PREFIX}/astryx';`,
-                            `  // Active mood (${atmosphereName} · ${accentName}) + overrides embedded!`,
-                            `</script>`,
+                            `# Zero-clone setup in any folder (Windows, macOS, Linux):`,
+                            portableNpxCmd,
+                            ``,
+                            `# Verify 100% Mehan UI/UX & accessibility compliance anytime:`,
+                            `npx -y -p "${GITHUB_PORTABLE_TGZ}" mehan doctor .`,
                           ].join('\n')}
-                          language="html"
-                          title={`MEHAN-AI-PROTOTYPE-KIT.md (${atmosphereName} · ${accentName})`}
-                          maxHeight={192}
+                          language="bash"
+                          title="Terminal (HTML / Vue / Svelte / Astro / HTMX / Backend)"
+                          hasCopyButton
+                          width="100%"
+                          isWrapped
                         />
                       </div>
                     )}
@@ -1015,27 +1044,6 @@ function StudioInner({
                       <div className="mh-quickstart-body">
                         <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
                           <HStack gap={2} wrap="wrap" vAlign="center">
-                            <SegmentedControl
-                              label="Package source"
-                              size="sm"
-                              value={sourceMode}
-                              onChange={v => setSourceMode(v as InstallSourceMode)}
-                            >
-                              <SegmentedControlItem
-                                value="github"
-                                label={copy.overview.sourceGithub}
-                              />
-                              <SegmentedControlItem
-                                value="local"
-                                label={copy.overview.sourceLocal}
-                              />
-                              <SegmentedControlItem
-                                value="npm"
-                                label={copy.overview.sourceNpm}
-                                isDisabled
-                              />
-                            </SegmentedControl>
-
                             <SegmentedControl
                               label="CSS stack"
                               size="sm"
@@ -1064,8 +1072,8 @@ function StudioInner({
                                 showToast({
                                   type: 'info',
                                   body: isId
-                                    ? 'Prompt Setup disalin ke clipboard.'
-                                    : 'Copied Agent Setup Prompt to clipboard.',
+                                    ? 'Prompt AI IDE disalin ke clipboard.'
+                                    : 'Copied AI IDE Setup Prompt to clipboard.',
                                 });
                               }}
                             />
@@ -1080,7 +1088,7 @@ function StudioInner({
                                   type: 'info',
                                   body: isId
                                     ? 'Perintah CLI disalin.'
-                                    : 'Copied CLI install command.',
+                                    : 'Copied CLI install commands.',
                                 });
                               }}
                             />
@@ -1088,68 +1096,16 @@ function StudioInner({
                         </HStack>
 
                         <CodeBlock
-                          code={`${reactSnippets.cssCode}\n\n${reactSnippets.tsxCode}`}
-                          language="tsx"
+                          code={`${reactSnippets.installCmd}\n\n${reactSnippets.cssCode}`}
+                          language="bash"
                           title={
                             cssMode === 'tailwind'
-                              ? 'src/mehan.css (Tailwind v4) + src/App.tsx'
-                              : 'src/mehan.css + src/App.tsx'
+                              ? 'Zero-Clone Setup + src/mehan.css (Tailwind v4)'
+                              : 'Zero-Clone Setup + src/mehan.css'
                           }
                           hasCopyButton
-                          maxHeight={216}
-                        />
-                      </div>
-                    )}
-
-                    {quickstartTab === 'html' && (
-                      <div className="mh-quickstart-body">
-                        <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
-                          <div style={{minWidth: 0, flex: '1 1 260px'}}>
-                            <Text color="secondary">{copy.overview.cardHtmlDesc}</Text>
-                          </div>
-                          <HStack gap={2} wrap="wrap">
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              label={copy.overview.cardHtmlCssBtn}
-                              icon={<Copy size={14} />}
-                              onClick={() => void handleCopyPortableCss()}
-                            />
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              label={copy.overview.cardHtmlCdnBtn}
-                              icon={<Download size={14} />}
-                              onClick={handleDownloadStarterHtml}
-                            />
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              label={isId ? 'Token Figma W3C' : 'Figma W3C tokens'}
-                              icon={<Download size={14} />}
-                              onClick={handleDownloadW3cTokens}
-                            />
-                          </HStack>
-                        </HStack>
-                        <CodeBlock
-                          code={[
-                            `<html lang="${lang}" data-theme="${mode}" data-motion="${seed.motion}">`,
-                            `  <link rel="stylesheet" href="./mehan-portable.css" />`,
-                            `  <body class="mh-container">`,
-                            `    <section class="mh-card mh-stack">`,
-                            `      <h1 class="mh-h1">${atmosphereName} · ${accentName}</h1>`,
-                            `      <button type="button" class="mh-btn mh-btn-primary">`,
-                            `        Ship tactile UI`,
-                            `      </button>`,
-                            `    </section>`,
-                            `    <script src="./mehan-portable.js"></script>`,
-                            `  </body>`,
-                            `</html>`,
-                          ].join('\n')}
-                          language="html"
-                          title="index.html (Vanilla HTML / Vue / Svelte / Astro)"
-                          hasCopyButton
-                          maxHeight={196}
+                          width="100%"
+                          isWrapped
                         />
                       </div>
                     )}

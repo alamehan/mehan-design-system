@@ -56,9 +56,11 @@ import {
   X,
 } from 'lucide-react';
 import {
+  PORTABLE_KIT_ZIP_FILENAME,
   STUDIO_CDN_BASE_URL,
   STUDIO_RUNTIME_PREFIX,
   copyText,
+  downloadLivePortableKitZip,
   downloadTextFile,
   getBuiltInPresets,
   type NamedStudioPreset,
@@ -829,12 +831,49 @@ export function DockedThemeEditor({
               },
               {type: 'divider'},
               {
+                label: isId
+                  ? 'Unduh Kit Portable & AI (.zip)'
+                  : 'Download Portable & AI Kit (.zip)',
+                onClick: async () => {
+                  await downloadLivePortableKitZip(themeState, mode);
+                  showToast({
+                    type: 'info',
+                    body: isId
+                      ? `${PORTABLE_KIT_ZIP_FILENAME} (${dna.atmosphere.name} · ${dna.accent.name}) diunduh.`
+                      : `Downloaded ${PORTABLE_KIT_ZIP_FILENAME} (${dna.atmosphere.name} · ${dna.accent.name}).`,
+                  });
+                },
+              },
+              {
+                label: isId
+                  ? 'Salin Prompt Chat AI Mandiri'
+                  : 'Copy Self-Contained Chat AI Prompt',
+                onClick: async () => {
+                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+                  const md = generateOfflineAiPrototypeKit({
+                    ...seed,
+                    radiusBase: seed.radiusBase ?? undefined,
+                    density,
+                    defaultMode: mode,
+                  });
+                  await copyText(md);
+                  showToast({
+                    type: 'info',
+                    body: isId
+                      ? 'Prompt Chat AI mandiri disalin.'
+                      : 'Copied Self-Contained Chat AI Prompt',
+                  });
+                },
+              },
+              {
                 label: isId ? 'Salin Portable CSS' : 'Copy Portable CSS (.css)',
                 onClick: async () => {
+                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
                   const css = generatePortableCss({
                     name: `mehan-${seed.atmosphere}`,
                     ...seed,
                     radiusBase: seed.radiusBase ?? undefined,
+                    density,
                   });
                   await copyText(css);
                   showToast({
@@ -846,11 +885,15 @@ export function DockedThemeEditor({
                 },
               },
               {
-                label: isId ? 'Salin Kit Prototipe AI' : 'Copy AI Prototype Kit',
+                label: isId
+                  ? 'Salin Kit React Browser (.md)'
+                  : 'Copy Browser React AI Kit (.md)',
                 onClick: async () => {
                   const {tokens, components} = extractThemeExportOverrides(themeState);
+                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
                   const md = generateAiPrototypeKit({
                     ...seed,
+                    density,
                     radiusBase: seed.radiusBase ?? undefined,
                     tokens,
                     components,
@@ -862,19 +905,21 @@ export function DockedThemeEditor({
                   showToast({
                     type: 'info',
                     body: isId
-                      ? 'Kit Prototipe AI (Real-Engine) disalin.'
-                      : 'Copied Real-Engine AI Prototype Kit',
+                      ? 'Kit React Browser disalin.'
+                      : 'Copied Browser React AI Kit',
                   });
                 },
               },
               {
                 label: isId
-                  ? 'Unduh Starter HTML Prototipe'
-                  : 'Download Prototype Starter HTML',
+                  ? 'Unduh Starter HTML React'
+                  : 'Download Browser React Starter HTML',
                 onClick: () => {
                   const {tokens, components} = extractThemeExportOverrides(themeState);
+                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
                   const html = generateStarterCdnHtml({
                     ...seed,
+                    density,
                     radiusBase: seed.radiusBase ?? undefined,
                     tokens,
                     components,
@@ -892,27 +937,13 @@ export function DockedThemeEditor({
                 },
               },
               {
-                label: isId ? 'Salin Kit AI CSS Offline' : 'Copy Offline CSS AI Kit',
-                onClick: async () => {
-                  const md = generateOfflineAiPrototypeKit({
-                    ...seed,
-                    radiusBase: seed.radiusBase ?? undefined,
-                  });
-                  await copyText(md);
-                  showToast({
-                    type: 'info',
-                    body: isId
-                      ? 'Kit AI CSS offline disalin.'
-                      : 'Copied Offline CSS AI Kit',
-                  });
-                },
-              },
-              {
                 label: isId ? 'Token Figma W3C (.w3c.json)' : 'W3C Figma tokens (.w3c.json)',
                 onClick: () => {
+                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
                   const w3c = exportW3cDesignTokens({
                     name: `mehan-${seed.atmosphere}`,
                     ...seed,
+                    density,
                     radiusBase: seed.radiusBase ?? undefined,
                   });
                   downloadTextFile(

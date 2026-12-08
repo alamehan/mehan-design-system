@@ -150,6 +150,39 @@ export const noCalcViewportOffsetRule: EslintRuleModule = {
 };
 
 const DASHED_BORDER_RE = /\b\d+(?:\.\d+)?px\s+dashed\b/i;
+const DROPZONE_EXEMPT_RE = /\b(?:drop[-_]?zone|file[-_]?drop|upload[-_]?zone|divider)\b/i;
+
+function isDropzoneContext(node: EslintAstNode, rawText = ''): boolean {
+  if (DROPZONE_EXEMPT_RE.test(rawText)) return true;
+  const seen = new Set<EslintAstNode>();
+  let cur: EslintAstNode | undefined = node;
+  while (cur && !seen.has(cur)) {
+    seen.add(cur);
+    if (cur.type === 'JSXOpeningElement') {
+      const attrs = readJsxAttrMap(cur);
+      const cls = `${attrs.get('className') ?? ''} ${attrs.get('class') ?? ''} ${attrs.get('id') ?? ''} ${attrs.get('data-testid') ?? ''}`;
+      if (DROPZONE_EXEMPT_RE.test(cls)) return true;
+    } else if (cur.type === 'JSXElement') {
+      const opening = cur.openingElement as EslintAstNode | undefined;
+      if (opening) {
+        const attrs = readJsxAttrMap(opening);
+        const cls = `${attrs.get('className') ?? ''} ${attrs.get('class') ?? ''} ${attrs.get('id') ?? ''}`;
+        if (DROPZONE_EXEMPT_RE.test(cls)) return true;
+      }
+    } else if (cur.type === 'VariableDeclarator' || cur.type === 'Property') {
+      const idNode = (cur.id ?? cur.key) as EslintAstNode | undefined;
+      const ident =
+        typeof idNode?.name === 'string'
+          ? idNode.name
+          : typeof idNode?.value === 'string'
+            ? idNode.value
+            : '';
+      if (DROPZONE_EXEMPT_RE.test(ident)) return true;
+    }
+    cur = cur.parent as EslintAstNode | undefined;
+  }
+  return false;
+}
 
 export const noDashedEmptyStateRule: EslintRuleModule = {
   meta: {
@@ -165,14 +198,25 @@ export const noDashedEmptyStateRule: EslintRuleModule = {
     schema: [],
   },
   create(context) {
+    const checkText = (node: EslintAstNode, raw: string) => {
+      if (DASHED_BORDER_RE.test(raw) && !isDropzoneContext(node, raw)) {
+        context.report({
+          node,
+          messageId: 'dashedEmpty',
+          data: {text: raw.trim().slice(0, 48)},
+        });
+      }
+    };
     return {
       Literal(node) {
-        if (typeof node.value === 'string' && DASHED_BORDER_RE.test(node.value)) {
-          context.report({
-            node,
-            messageId: 'dashedEmpty',
-            data: {text: node.value.trim().slice(0, 48)},
-          });
+        if (typeof node.value === 'string') {
+          checkText(node, node.value);
+        }
+      },
+      TemplateElement(node) {
+        const val = node.value as {raw?: string} | undefined;
+        if (typeof val?.raw === 'string') {
+          checkText(node, val.raw);
         }
       },
       Property(node) {
@@ -187,7 +231,8 @@ export const noDashedEmptyStateRule: EslintRuleModule = {
         if (
           keyName === 'borderStyle' &&
           valNode?.type === 'Literal' &&
-          valNode.value === 'dashed'
+          valNode.value === 'dashed' &&
+          !isDropzoneContext(node)
         ) {
           context.report({
             node,
@@ -209,7 +254,7 @@ export const mehanEslintRules: Record<string, EslintRuleModule> = {
 export const mehanEslintPlugin = {
   meta: {
     name: '@mehan/astryx/eslint',
-    version: '1.1.1',
+    version: '1.2.0',
   },
   rules: mehanEslintRules,
   configs: {

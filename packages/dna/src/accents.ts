@@ -1,6 +1,6 @@
 /**
  * Parametric Brand Accent Engine.
- * Supports 6 curated Mehan brand accents AND any custom #rrggbb hex seed,
+ * Supports 10 curated Mehan brand accents (plus 23 human/LLM aliases) AND any custom #rrggbb hex seed,
  * computing smooth 3-stop sculptural button gradients (500 -> 600@40% -> 700),
  * 1-shade-darker harmonious bottom lips (800, deltaL ~ -0.063), 3-layer colored
  * ambient shadows, and WCAG AA (>= 4.5:1) foreground/link stops in Light & Dark.
@@ -51,6 +51,39 @@ export const MEHAN_ACCENT_PRESETS: Record<
   crimson: {id: 'crimson', name: 'Crimson', seed: '#c81e45'},
 };
 
+/**
+ * Case-insensitive human & LLM synonym aliases mapped to canonical Mehan preset IDs.
+ * Keeps `MEHAN_ACCENT_PRESETS` strictly 10 canonical keys while preventing human/AI
+ * display labels (e.g. "Royal", "Cherry", "Emerald", "Iris", "Terracotta") from failing hex parsing.
+ */
+export const MEHAN_ACCENT_ALIASES: Readonly<
+  Record<string, MehanPresetAccentId>
+> = {
+  royal: 'blueberry',
+  blue: 'blueberry',
+  cherry: 'strawberry',
+  berry: 'strawberry',
+  rose: 'strawberry',
+  emerald: 'mint',
+  green: 'mint',
+  iris: 'grape',
+  purple: 'grape',
+  violet: 'grape',
+  terracotta: 'tangerine',
+  orange: 'tangerine',
+  amber: 'tangerine',
+  cyan: 'teal',
+  aqua: 'teal',
+  indigo: 'cobalt',
+  sage: 'matcha',
+  olive: 'matcha',
+  espresso: 'cacao',
+  chocolate: 'cacao',
+  brown: 'cacao',
+  ruby: 'crimson',
+  red: 'crimson',
+};
+
 export interface ResolvedMehanAccent {
   id: string;
   name: string;
@@ -99,12 +132,26 @@ export function isPresetAccent(value: string): value is MehanPresetAccentId {
   return Object.prototype.hasOwnProperty.call(MEHAN_ACCENT_PRESETS, value);
 }
 
+export function resolvePresetAccentId(
+  value: string,
+): MehanPresetAccentId | null {
+  if (typeof value !== 'string') return null;
+  const normalized = value.trim().toLowerCase();
+  if (!normalized) return null;
+  if (isPresetAccent(normalized)) return normalized;
+  if (Object.prototype.hasOwnProperty.call(MEHAN_ACCENT_ALIASES, normalized)) {
+    return MEHAN_ACCENT_ALIASES[normalized];
+  }
+  return null;
+}
+
 export function resolveMehanAccent(
   accentInput: MehanPresetAccentId | string,
   atmosphere: MehanAtmosphere,
 ): ResolvedMehanAccent {
-  const preset = isPresetAccent(accentInput)
-    ? MEHAN_ACCENT_PRESETS[accentInput]
+  const resolvedPresetId = resolvePresetAccentId(accentInput);
+  const preset = resolvedPresetId
+    ? MEHAN_ACCENT_PRESETS[resolvedPresetId]
     : null;
   const rawSeed = preset ? preset.seed : normalizeHex(accentInput);
   const {l: seedL, c: seedC, h} = hexToOklch(rawSeed);

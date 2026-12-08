@@ -2,14 +2,31 @@
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import {generatePortableRuntime} from './generate-runtime.mjs';
 import {syncAstryxCatalog} from './sync-astryx-catalog.mjs';
 
 const pkgRoot = path.resolve(import.meta.dirname, '..');
 const repoRoot = path.resolve(pkgRoot, '../..');
 const astryxDir = path.resolve(pkgRoot, '../astryx');
 const distDir = path.join(pkgRoot, 'dist');
+const portableBinDir = path.join(pkgRoot, 'bin');
 
 await syncAstryxCatalog();
+await generatePortableRuntime();
+
+// Sync standalone LF-normalized CLI binary into `packages/portable/bin/mehan.mjs` (`0o755`)
+// so `npx -y -p ".../mehan-portable.tgz" mehan ...` works cross-OS on macOS, Linux, and Windows.
+fs.mkdirSync(portableBinDir, {recursive: true});
+const rootCliSource = fs
+  .readFileSync(path.join(repoRoot, 'bin/mehan.mjs'), 'utf8')
+  .replace(/\r\n/g, '\n');
+const portableCliPath = path.join(portableBinDir, 'mehan.mjs');
+fs.writeFileSync(portableCliPath, rootCliSource, {encoding: 'utf8', mode: 0o755});
+try {
+  fs.chmodSync(portableCliPath, 0o755);
+} catch {
+  // Windows ignores POSIX execute bits; tar/npm pack preserves mode where supported.
+}
 
 fs.rmSync(distDir, {recursive: true, force: true});
 fs.mkdirSync(distDir, {recursive: true});
@@ -37,13 +54,15 @@ const homepage =
 const cdnBaseUrl = `${homepage}/cdn`;
 
 const {
-  generatePortableCss,
-  generatePortableFontsCss,
+  KNOWN_PORTABLE_CLASSES,
+  MEHAN_PORTABLE_RUNTIME_JS,
+  MEHAN_PORTABLE_RUNTIME_MIN_JS,
+  exportW3cDesignTokens,
   generateAiPrototypeKit,
   generateOfflineAiPrototypeKit,
+  generatePortableCss,
+  generatePortableFontsCss,
   generateStarterCdnHtml,
-  exportW3cDesignTokens,
-  MEHAN_PORTABLE_RUNTIME_JS,
 } = await import(new URL('../dist/index.js', import.meta.url).href);
 
 const fullCss = generatePortableCss();
@@ -78,11 +97,40 @@ const w3cJson = `${JSON.stringify(
   2,
 )}\n`;
 
+// Build union dictionary of official `.mh-*` and `.mehan-*` classes for standalone `mehan doctor`
+const unionClassSet = new Set(KNOWN_PORTABLE_CLASSES);
+const astryxStylesPath = path.join(astryxDir, 'src/styles.css');
+const cssSources = [
+  fullCss,
+  fs.existsSync(astryxStylesPath)
+    ? fs.readFileSync(astryxStylesPath, 'utf8')
+    : '',
+];
+for (const cssText of cssSources) {
+  const stripped = cssText.replace(/\/\*[\s\S]*?\*\//g, '');
+  const re = /\.((?:mh|mehan)-[a-z0-9-]+)/g;
+  let m;
+  while ((m = re.exec(stripped)) !== null) {
+    unionClassSet.add(m[1]);
+  }
+}
+const knownClassesJson = `${JSON.stringify([...unionClassSet].sort(), null, 2)}\n`;
+
 fs.writeFileSync(path.join(distDir, 'mehan-portable.css'), fullCss, 'utf8');
 fs.writeFileSync(path.join(distDir, 'mehan-fonts.css'), fontsCss, 'utf8');
 fs.writeFileSync(
   path.join(distDir, 'mehan-portable.js'),
   MEHAN_PORTABLE_RUNTIME_JS,
+  'utf8',
+);
+fs.writeFileSync(
+  path.join(distDir, 'mehan-portable.min.js'),
+  MEHAN_PORTABLE_RUNTIME_MIN_JS,
+  'utf8',
+);
+fs.writeFileSync(
+  path.join(distDir, 'known-classes.json'),
+  knownClassesJson,
   'utf8',
 );
 fs.writeFileSync(
@@ -111,5 +159,5 @@ for (const entry of fs.readdirSync(srcFontsDir, {withFileTypes: true})) {
 }
 
 console.log(
-  '✅ @mehan/portable built CSS, WOFF2 fonts + mehan-fonts.css, runtime JS, Real-Engine & Portable AI Kits, W3C tokens, and CDN HTML in dist/.',
+  `✅ @mehan/portable built CSS (${(Buffer.byteLength(fullCss, 'utf8') / 1024).toFixed(1)} KB), WOFF2 fonts, raw & minified runtime JS, known-classes.json, AI Kits, W3C tokens, and standalone CLI bin.`,
 );

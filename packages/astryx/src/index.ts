@@ -1,6 +1,7 @@
 // 1 · Parametric DNA, OKLCH Color Math, W3C Tokens, 2.5D Scenes & Open Astryx Theme Builder
 export {
   EMPTY_SCENE_PRESET_IDS,
+  MEHAN_ACCENT_ALIASES,
   MEHAN_ACCENT_PRESETS,
   MEHAN_ATMOSPHERE_IDS,
   MEHAN_ATMOSPHERES,
@@ -45,6 +46,7 @@ export {
   renderModalVignetteSvg,
   resolveMehanAccent,
   resolveMehanDna,
+  resolvePresetAccentId,
   rgbToHex,
   scopeSceneSvg,
   suggestOklchHarmonies,

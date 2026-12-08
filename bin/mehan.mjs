@@ -1,31 +1,41 @@
 #!/usr/bin/env node
 /**
- * Mehan Design System Universal Helper CLI (`node bin/mehan.mjs`)
- * Works identically on Windows, macOS, and Linux:
- *   node bin/mehan.mjs init [target-dir] [--from theme.json] [--atmosphere porcelain|confectionery|stone] [--accent blueberry|#hex]
- *        [--depth 1] [--radius 1] [--radius-base <px>] [--type-base 14] [--type-ratio 1.22] [--size-base 36]
- *        [--spacing-base 4] [--duration-step 1] [--density standard|compact] [--motion expressive|standard|crisp|calm]
- *        [--tailwind] [--github|--local|--npm] [--portable] [--embed-fonts] [--no-agent-rules]
- *   node bin/mehan.mjs doctor [target-dir-or-file]
- *   node bin/mehan.mjs ai-kit [--from theme.json] [--atmosphere porcelain] [--accent blueberry] [--offline] [--out prototype-kit.md]
- *   node bin/mehan.mjs tokens [--from theme.json] [--atmosphere porcelain] [--accent blueberry] [--out mehan-tokens.w3c.json]
- *   node bin/mehan.mjs set-scope <@newscope>
+ * Mehan Design System Universal Helper CLI
+ * Runs identically from a cloned monorepo (`node bin/mehan.mjs ...`) OR zero-clone via npx:
+ *   npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan init . --portable
+ *   npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan init . --github
+ *   npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan doctor .
+ *   npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan ai-kit --offline --out kit.md
+ *   npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan tokens --out mehan-tokens.w3c.json
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 
-const repoRoot = path.resolve(import.meta.dirname, '..');
+const cliRoot = path.resolve(import.meta.dirname, '..');
+const isMonorepo =
+  fs.existsSync(path.join(cliRoot, 'packages/dna/package.json')) &&
+  fs.existsSync(path.join(cliRoot, 'packages/portable/package.json'));
+const portableDistDir = isMonorepo
+  ? path.join(cliRoot, 'packages/portable/dist')
+  : path.join(cliRoot, 'dist');
+const bundledFontsDir = isMonorepo
+  ? path.join(cliRoot, 'packages/astryx/fonts')
+  : path.join(cliRoot, 'dist/fonts');
+
 const args = process.argv.slice(2);
 const cmd = args[0] ?? 'help';
 
+function readJsonSafe(filePath) {
+  return JSON.parse(fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, ''));
+}
+
 function readWorkspaceVersion() {
   try {
-    const pkg = JSON.parse(
-      fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8').replace(/^\uFEFF/, ''),
-    );
-    return typeof pkg.version === 'string' ? pkg.version : '1.1.1';
+    const pkg = readJsonSafe(path.join(cliRoot, 'package.json'));
+    return typeof pkg.version === 'string' ? pkg.version : '1.2.0';
   } catch {
-    return '1.1.1';
+    return '1.2.0';
   }
 }
 
@@ -41,24 +51,37 @@ function readNumberFlag(name, fallback = undefined) {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-function readJsonSafe(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, ''));
-}
-
 function readCurrentScope() {
-  const dnaPkg = readJsonSafe(path.join(repoRoot, 'packages/dna/package.json'));
-  const match = /^(@[^/]+)\//.exec(dnaPkg.name);
-  return match ? match[1] : '@mehan';
+  try {
+    const selfPkg = readJsonSafe(path.join(cliRoot, 'package.json'));
+    const selfMatch = /^(@[^/]+)\//.exec(String(selfPkg?.name ?? ''));
+    if (selfMatch) return selfMatch[1];
+  } catch {
+    // Fallback below
+  }
+  try {
+    const dnaPkg = readJsonSafe(path.join(cliRoot, 'packages/dna/package.json'));
+    const match = /^(@[^/]+)\//.exec(String(dnaPkg?.name ?? ''));
+    if (match) return match[1];
+  } catch {
+    // Fallback below
+  }
+  return '@mehan';
 }
 
 function readGithubRepoUrl() {
   try {
-    const rootPkg = readJsonSafe(path.join(repoRoot, 'package.json'));
-    const rawUrl = typeof rootPkg?.repository === 'string'
-      ? rootPkg.repository
-      : rootPkg?.repository?.url;
+    const rootPkg = readJsonSafe(path.join(cliRoot, 'package.json'));
+    const rawUrl =
+      typeof rootPkg?.repository === 'string'
+        ? rootPkg.repository
+        : rootPkg?.repository?.url;
     if (typeof rawUrl === 'string' && rawUrl.trim().length > 0) {
-      return rawUrl.trim().replace(/^git\+/, '').replace(/\.git$/, '').replace(/\/$/, '');
+      return rawUrl
+        .trim()
+        .replace(/^git\+/, '')
+        .replace(/\.git$/, '')
+        .replace(/\/$/, '');
     }
   } catch {
     // Fallback below
@@ -68,14 +91,39 @@ function readGithubRepoUrl() {
 
 function readHomepageCdnUrl() {
   try {
-    const rootPkg = readJsonSafe(path.join(repoRoot, 'package.json'));
-    if (typeof rootPkg?.homepage === 'string' && rootPkg.homepage.trim().length > 0) {
-      return `${rootPkg.homepage.trim().replace(/\/+$/, '')}/cdn`;
+    const rootPkg = readJsonSafe(path.join(cliRoot, 'package.json'));
+    const rawHomepage =
+      typeof rootPkg?.homepage === 'string' ? rootPkg.homepage.trim() : '';
+    // Subpackage `package.json` points homepage to `https://github.com/.../tree/main/packages/portable`;
+    // only use `homepage` when it is an actual deployed Pages/Web root, never a GitHub `/tree/` URL.
+    if (
+      rawHomepage.length > 0 &&
+      !rawHomepage.includes('github.com/') &&
+      !rawHomepage.includes('/tree/')
+    ) {
+      return `${rawHomepage.replace(/\/+$/, '')}/cdn`;
     }
   } catch {
     // Fallback below
   }
+  const ghMatch = /^https?:\/\/github\.com\/([^/]+)\/([^/]+)$/i.exec(
+    readGithubRepoUrl(),
+  );
+  if (ghMatch) {
+    return `https://${ghMatch[1].toLowerCase()}.github.io/${ghMatch[2]}/cdn`;
+  }
   return 'https://alamehan.github.io/mehan-design-system/cdn';
+}
+
+async function importPortableModule() {
+  const entryPath = path.join(portableDistDir, 'index.js');
+  if (!fs.existsSync(entryPath)) {
+    console.error(
+      `❌ Built @mehan/portable runtime not found at ${entryPath}. Run \`pnpm build\` first.`,
+    );
+    process.exit(1);
+  }
+  return import(pathToFileURL(entryPath).href);
 }
 
 function defaultAccentForAtmosphere(atm) {
@@ -106,7 +154,9 @@ function defaultAccentForAtmosphere(atm) {
  */
 function loadFromJsonSeed() {
   const fromPath = readFlag('--from', null);
-  if (!fromPath) return {seed: {}, tokenOverrides: undefined, customOverrides: undefined};
+  if (!fromPath) {
+    return {seed: {}, tokenOverrides: undefined, customOverrides: undefined};
+  }
   const resolved = path.resolve(process.cwd(), fromPath);
   if (!fs.existsSync(resolved)) {
     console.error(`❌ Theme JSON file not found: ${resolved}`);
@@ -127,7 +177,9 @@ function loadFromJsonSeed() {
       raw && typeof raw.tokenOverrides === 'object' && raw.tokenOverrides !== null
         ? raw.tokenOverrides
         : undefined,
-    customOverrides: Array.isArray(raw?.customOverrides) ? raw.customOverrides : undefined,
+    customOverrides: Array.isArray(raw?.customOverrides)
+      ? raw.customOverrides
+      : undefined,
   };
 }
 
@@ -241,7 +293,10 @@ function splitOverridesForTheme(tokenOverrides, customOverrides) {
 
 function resolveCliSeedOptions() {
   const {seed: fromSeed, tokenOverrides, customOverrides} = loadFromJsonSeed();
-  const {rawTokens, components} = splitOverridesForTheme(tokenOverrides, customOverrides);
+  const {rawTokens, components} = splitOverridesForTheme(
+    tokenOverrides,
+    customOverrides,
+  );
   const themeFlag = readFlag('--theme', null);
   const atmosphere =
     themeFlag?.replace(/^mehan-/, '') ??
@@ -269,7 +324,10 @@ function resolveCliSeedOptions() {
   const density = readFlag('--density', fromSeed.density ?? derivedDensity);
   const motion = readFlag('--motion', fromSeed.motion ?? 'expressive');
   const lipStyle = readFlag('--lip', fromSeed.lipStyle ?? 'candy');
-  const segmentedStyle = readFlag('--segmented', fromSeed.segmentedStyle ?? 'raised');
+  const segmentedStyle = readFlag(
+    '--segmented',
+    fromSeed.segmentedStyle ?? 'raised',
+  );
   const wellStyle = readFlag('--well', fromSeed.wellStyle ?? 'recessed');
   const headingFont = readFlag(
     '--heading-font',
@@ -312,9 +370,8 @@ if (cmd === 'ai-kit') {
   const {dnaOptions, tokenOverrides, components} = resolveCliSeedOptions();
   const out = readFlag('--out', null);
   const isOffline = args.includes('--offline');
-  const {generateAiPrototypeKit, generateOfflineAiPrototypeKit} = await import(
-    new URL('../packages/portable/dist/index.js', import.meta.url).href
-  );
+  const {generateAiPrototypeKit, generateOfflineAiPrototypeKit} =
+    await importPortableModule();
   const kit = isOffline
     ? generateOfflineAiPrototypeKit(dnaOptions)
     : generateAiPrototypeKit({
@@ -328,7 +385,7 @@ if (cmd === 'ai-kit') {
     const dest = path.resolve(process.cwd(), out);
     fs.writeFileSync(dest, kit, 'utf8');
     console.log(
-      `✅ Wrote Mehan ${isOffline ? 'Offline CSS ' : ''}AI Prototype Kit to ${dest}`,
+      `✅ Wrote Mehan ${isOffline ? 'Self-Contained Portable ' : ''}AI Prototype Kit to ${dest}`,
     );
   } else {
     process.stdout.write(kit);
@@ -339,9 +396,7 @@ if (cmd === 'ai-kit') {
 if (cmd === 'tokens') {
   const {dnaOptions} = resolveCliSeedOptions();
   const out = readFlag('--out', 'mehan-tokens.w3c.json');
-  const {exportW3cDesignTokens} = await import(
-    new URL('../packages/portable/dist/index.js', import.meta.url).href
-  );
+  const {exportW3cDesignTokens} = await importPortableModule();
   const json = `${JSON.stringify(
     exportW3cDesignTokens({
       name: `mehan-${dnaOptions.atmosphere}`,
@@ -357,6 +412,12 @@ if (cmd === 'tokens') {
 }
 
 if (cmd === 'set-scope') {
+  if (!isMonorepo) {
+    console.error(
+      '❌ `set-scope` must be executed inside a cloned mehan-design-system monorepo workspace.',
+    );
+    process.exit(1);
+  }
   const rawScope = args[1];
   if (!rawScope || !/^@[a-z0-9-]+$/i.test(rawScope)) {
     console.error('Usage: node bin/mehan.mjs set-scope @yourscope');
@@ -372,7 +433,16 @@ if (cmd === 'set-scope') {
   const prevBare = prevScope.slice(1);
   const nextBare = nextScope.slice(1);
 
-  const textExts = new Set(['.json', '.ts', '.tsx', '.mjs', '.md', '.css', '.yml', '.yaml']);
+  const textExts = new Set([
+    '.json',
+    '.ts',
+    '.tsx',
+    '.mjs',
+    '.md',
+    '.css',
+    '.yml',
+    '.yaml',
+  ]);
   const skipDirs = new Set([
     'node_modules',
     'dist',
@@ -401,6 +471,13 @@ if (cmd === 'set-scope') {
           .replaceAll(`${prevScope}/astryx`, `${nextScope}/astryx`)
           .replaceAll(`${prevScope}/portable`, `${nextScope}/portable`)
           .replaceAll(`${prevScope}/studio`, `${nextScope}/studio`)
+          .replaceAll(`${prevBare}-astryx.tgz`, `${nextBare}-astryx.tgz`)
+          .replaceAll(`${prevBare}-dna.tgz`, `${nextBare}-dna.tgz`)
+          .replaceAll(`${prevBare}-portable.tgz`, `${nextBare}-portable.tgz`)
+          .replaceAll(
+            `${prevBare}-portable-kit.zip`,
+            `${nextBare}-portable-kit.zip`,
+          )
           .replaceAll(`${prevBare}-astryx-`, `${nextBare}-astryx-`)
           .replaceAll(`${prevBare}-dna-`, `${nextBare}-dna-`)
           .replaceAll(`${prevBare}-portable-`, `${nextBare}-portable-`);
@@ -412,47 +489,91 @@ if (cmd === 'set-scope') {
     }
   }
 
-  walk(repoRoot);
+  walk(cliRoot);
   console.log(
     `✅ Updated package scope from ${prevScope}/* to ${nextScope}/* across ${touched} source/manifest files.`,
   );
-  console.log('   Next step: run `pnpm install && pnpm verify` to rebuild tarballs and STUDIO.html.');
+  console.log(
+    '   Next step: run `pnpm install && pnpm verify` to rebuild tarballs and STUDIO.html.',
+  );
   process.exit(0);
 }
 
-function buildConsumerAgentRulesMarkdown(track, dnaOptions, scope) {
+function buildConsumerAgentRulesMarkdown(
+  track,
+  dnaOptions,
+  scope,
+  portableTgzUrl,
+) {
   const isReact = track === 'react';
   return `# Mehan Design System — Consumer Compliance Contract (${dnaOptions.atmosphere} · ${dnaOptions.accent})
 
 Follow these binding UI & UX rules whenever creating or editing views in this project:
 
 1. **Product Identity Lock:** Give this product its own domain name and a sculpted multi-element geometric emblem (${isReact ? '`<IconTile motion="hover" size="sm">`' : '`.mh-icon-tile[data-motion="hover"]`'} — calm at rest in topbars). **Never** render Mehan Studio's 12-theme picker, a theme-preset badge, or a single-letter \`"M"\` monogram; expose only an icon-only Moon/Sun Light/Dark toggle in the header.
-2. **Zero Raw Unstyled HTML Controls:** Never leave raw \`<button>\`, \`<input>\`, \`<select>\`, or \`<textarea>\` elements unstyled (${isReact ? `use \`@astryxdesign/core\` + \`${scope}/astryx\` components, and enable \`${scope}/astryx/eslint\`` : 'use `.mh-btn`, `.mh-input`, `.mh-select`, `.mh-textarea`, and always declare `type="button"` on non-submit buttons'}). Never invent ghost \`.mh-*\` or \`.mehan-*\` class names.
+2. **Closed Vocabulary & Zero Raw Unstyled HTML Controls:** Never leave raw \`<button>\`, \`<input>\`, \`<select>\`, or \`<textarea>\` elements unstyled (${isReact ? `use \`@astryxdesign/core\` + \`${scope}/astryx\` components, and enable \`${scope}/astryx/eslint\`` : 'use `.mh-btn`, `.mh-input`, `.mh-select`, `.mh-textarea`, and always declare `type="button"` on non-submit buttons'}). Never invent Tailwind-like utility classes (\`.mh-flex\`, \`.mh-p-4\`, \`.mh-btn-outline\`).
 3. **7-Role Tactile Surface Hierarchy & Custom Widgets:** Derive all custom domain surfaces strictly from Mehan tokens (\`socket < well < paper < tray < surface < raised < float\`). Place inner groups inside \`tray\` (${isReact ? '`var(--mehan-tray)` + `var(--mehan-shadow-tray)`' : '`.mh-tray`'}) rather than nesting white card-inside-card, keep \`:focus-visible\` neutral ink (\`Focus != Selection\`), and guarantee \`>= 44px\` touch targets on coarse pointers.
 4. **Spatial Shell Ergonomics (Zero \`calc(100dvh - ...)\`):** Use ${isReact ? '`<StudioShell>` (`100dvh` flex chain with `minHeight: 0` panes) for full-viewport studios/IDEs or `<WorkspaceLayout>` for multi-pane apps' : '`.mh-studio-shell` (`100dvh` flex chain with `min-height: 0` panes) or `.mh-workspace`'}, releasing outer height cleanly at \`<= 560px\` height (\`200%\` zoom) and \`<= 768px\` mobile while capping mobile sticky headers at \`<= 240px\`.
 5. **Calm Visual Forms, 2-Tier 2.5D Empty States & Role-Based Dialogs:**
    - Use ${isReact ? '`<ChoiceTiles>` (`<VisualTile>` / `<MaterialGem>`)' : '`.mh-choice-tiles > .mh-choice` (`role="radiogroup"` + `role="radio" aria-checked="true|false"`)'} so unselected tiles stay calm neutral and only the active choice lights up in brand accent. Keep segmented controls single-row (\`2–4\` items); switch \`4+\` mobile items to ${isReact ? '`<Selector placement="below">`' : '`.mh-select`'}.
    - Use ${isReact ? '`<MehanEmptyState scene="workbench | canvas | document | atlas | media | vault" />`' : '`.mh-empty` + `[data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"]`'} with **zero** \`1px dashed\` borders (reserve dashed borders strictly for file dropzones) and **at most 2 top-level action buttons** (pack extra sample presets into a secondary \`SplitButton\`).
-   - Standard modals/drawers allow \`X\`, \`Escape\`, and backdrop click; irreversible/state-replacing confirmations use ${isReact ? '`<ConfirmDialog kind="delete | reset | replace | restore" />`' : '`<dialog class="mh-modal" role="alertdialog">` + `[data-mh-vignette="delete|reset|replace|restore"]`'} (**no** \`X\` button, backdrop-click blocked, \`Cancel\` auto-focused, verb-first action label).
-6. **Automated Compliance Verification:** Run \`node <path-to-mehan-design-system>/bin/mehan.mjs doctor .\` (or \`window.MehanPortable.audit()\` in portable HTML) before completing UI changes and resolve all reported issues.
+   - Standard modals/drawers allow \`X\`, \`Escape\`, and backdrop click; irreversible/state-replacing confirmations use ${isReact ? '`<ConfirmDialog kind="delete | reset | replace | restore" />`' : '`<dialog class="mh-modal" role="alertdialog">` + `[data-mh-vignette="delete|reset|replace|restore"]`'} (**no** header \`X\` button, backdrop-click blocked, \`Cancel\` auto-focused, verb-first action label).
+6. **Automated Compliance Verification:** Run \`npx -y -p "${portableTgzUrl}" mehan doctor .\` (or \`window.MehanPortable.audit()\` in portable HTML) before completing UI changes and resolve all reported issues.
 `;
 }
 
-function writeConsumerAgentRulesIfEnabled(targetDir, track, dnaOptions, scope) {
+function ensureAgentPointerFile(filePath, portableTgzUrl) {
+  const relRuleLink = '.agents/rules/mehan-design-system.md';
+  const pointerSection = [
+    '## Mehan Design System Compliance',
+    '',
+    `Before creating or editing UI views, read and follow **[${relRuleLink}](${relRuleLink})**.`,
+    `- Verify zero compliance issues via \`npx -y -p "${portableTgzUrl}" mehan doctor .\`.`,
+    '',
+  ].join('\n');
+
+  if (!fs.existsSync(filePath)) {
+    fs.writeFileSync(
+      filePath,
+      `# AI Coding Agent Charter\n\n${pointerSection}`,
+      'utf8',
+    );
+    return;
+  }
+  const existing = fs.readFileSync(filePath, 'utf8');
+  if (existing.includes('mehan-design-system.md')) return;
+  const sep = existing.endsWith('\n') ? '\n' : '\n\n';
+  fs.writeFileSync(filePath, `${existing}${sep}${pointerSection}`, 'utf8');
+}
+
+function writeConsumerAgentRulesIfEnabled(
+  targetDir,
+  track,
+  dnaOptions,
+  scope,
+  githubRepoUrl,
+) {
   if (args.includes('--no-agent-rules')) return null;
+  if (isMonorepo && path.resolve(targetDir) === path.resolve(cliRoot)) {
+    return null;
+  }
+  const portableTgzUrl = `${githubRepoUrl}/raw/main/release/${scope.slice(1)}-portable.tgz`;
   const rulesDir = path.join(targetDir, '.agents', 'rules');
   fs.mkdirSync(rulesDir, {recursive: true});
   const rulesPath = path.join(rulesDir, 'mehan-design-system.md');
   fs.writeFileSync(
     rulesPath,
-    buildConsumerAgentRulesMarkdown(track, dnaOptions, scope),
+    buildConsumerAgentRulesMarkdown(track, dnaOptions, scope, portableTgzUrl),
     'utf8',
   );
+  ensureAgentPointerFile(path.join(targetDir, 'AGENTS.md'), portableTgzUrl);
+  ensureAgentPointerFile(path.join(targetDir, 'CLAUDE.md'), portableTgzUrl);
   return rulesPath;
 }
 
 function collectDefinedMehanClasses(extraCssTexts = []) {
   const known = new Set([
+    'mh-theme-toggle',
     'is-active',
     'is-ghost',
     'is-open',
@@ -462,19 +583,38 @@ function collectDefinedMehanClasses(extraCssTexts = []) {
     'is-compact',
     'is-stacked',
     'is-inline',
+    'is-on',
+    'is-selected',
+    'is-done',
+    'is-error',
+    'is-success',
   ]);
+  const knownJsonPath = path.join(portableDistDir, 'known-classes.json');
+  if (fs.existsSync(knownJsonPath)) {
+    try {
+      const list = readJsonSafe(knownJsonPath);
+      if (Array.isArray(list)) {
+        for (const cls of list) {
+          if (typeof cls === 'string') known.add(cls);
+        }
+      }
+    } catch {
+      // Fallback to CSS scan below
+    }
+  }
   const sources = [...extraCssTexts];
-  for (const rel of [
-    'packages/portable/dist/mehan-portable.css',
-    'packages/astryx/src/styles.css',
-  ]) {
-    const p = path.join(repoRoot, rel);
+  const candidateCssPaths = [
+    path.join(portableDistDir, 'mehan-portable.css'),
+    ...(isMonorepo ? [path.join(cliRoot, 'packages/astryx/src/styles.css')] : []),
+  ];
+  for (const p of candidateCssPaths) {
     if (fs.existsSync(p)) {
       sources.push(fs.readFileSync(p, 'utf8'));
     }
   }
   for (const css of sources) {
-    for (const m of css.matchAll(/\.((?:mh|mehan)-[a-zA-Z0-9_-]+)/g)) {
+    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of stripped.matchAll(/\.((?:mh|mehan)-[a-zA-Z0-9_-]+)/g)) {
       known.add(m[1]);
     }
   }
@@ -569,7 +709,10 @@ if (cmd === 'doctor') {
       if (ch === '/' && next === '*') {
         out += '  ';
         i += 2;
-        while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) {
+        while (
+          i < source.length &&
+          !(source[i] === '*' && source[i + 1] === '/')
+        ) {
           out += source[i] === '\n' ? '\n' : ' ';
           i += 1;
         }
@@ -597,7 +740,8 @@ if (cmd === 'doctor') {
 
   function scanRawHtmlControlOpeningTags(source) {
     const results = [];
-    const openRe = /<(button|input|select|textarea|BUTTON|INPUT|SELECT|TEXTAREA)(?=[\s/>])/g;
+    const openRe =
+      /<(button|input|select|textarea|BUTTON|INPUT|SELECT|TEXTAREA)(?=[\s/>])/g;
     let m;
     while ((m = openRe.exec(source)) !== null) {
       const tagName = m[1].toLowerCase();
@@ -653,7 +797,9 @@ if (cmd === 'doctor') {
         const body = block[1];
         if (/\bposition\s*:\s*(?:sticky|fixed)\b/i.test(body)) continue;
         const bodyOffset = (block.index ?? 0) + 1;
-        for (const cm of body.matchAll(/(?:^|;)\s*(?:min-)?height\s*:\s*calc\(\s*100d?vh\s*-/gi)) {
+        for (const cm of body.matchAll(
+          /(?:^|;)\s*(?:min-)?height\s*:\s*calc\(\s*100d?vh\s*-/gi,
+        )) {
           violations.push(
             `${rel}:${lineOfIndex(raw, baseOffset + bodyOffset + (cm.index ?? 0))} — Fragile viewport height math (${cm[0].replace(/^;/, '').trim()}...); use .mh-studio-shell / <StudioShell> 100dvh flex chain with min-height: 0.`,
           );
@@ -661,15 +807,21 @@ if (cmd === 'doctor') {
       }
     };
     if (ext === '.css') {
-      const cssNoComments = raw.replace(/\/\*[\s\S]*?\*\//g, s => s.replace(/[^\n]/g, ' '));
+      const cssNoComments = raw.replace(/\/\*[\s\S]*?\*\//g, s =>
+        s.replace(/[^\n]/g, ' '),
+      );
       findShellCalcViolations(cssNoComments, 0);
     } else {
       for (const sm of raw.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
         const styleOffset = (sm.index ?? 0) + sm[0].indexOf(sm[1]);
-        const cssBody = sm[1].replace(/\/\*[\s\S]*?\*\//g, s => s.replace(/[^\n]/g, ' '));
+        const cssBody = sm[1].replace(/\/\*[\s\S]*?\*\//g, s =>
+          s.replace(/[^\n]/g, ' '),
+        );
         findShellCalcViolations(cssBody, styleOffset);
       }
-      for (const im of raw.matchAll(/(?:style\s*=\s*["'][^"']*(?:^|;)\s*(?:min-)?height\s*:\s*calc\(\s*100d?vh\s*-|\b(?:minHeight|height)\s*:\s*['"`]calc\(\s*100d?vh\s*-)/gi)) {
+      for (const im of raw.matchAll(
+        /(?:style\s*=\s*["'][^"']*(?:^|;)\s*(?:min-)?height\s*:\s*calc\(\s*100d?vh\s*-|\b(?:minHeight|height)\s*:\s*['"`]calc\(\s*100d?vh\s*-)/gi,
+      )) {
         violations.push(
           `${rel}:${lineOfIndex(raw, im.index ?? 0)} — Fragile inline viewport height math; use .mh-studio-shell / <StudioShell> 100dvh flex chain with min-height: 0.`,
         );
@@ -678,7 +830,9 @@ if (cmd === 'doctor') {
 
     // 2. Check dashed border on .mh-empty / empty-state rules in CSS or inline styles
     if (ext === '.css') {
-      for (const dm of raw.matchAll(/\.(?:mh-empty|mehan-empty-state)[^{]*\{[^}]*\bdashed\b/gi)) {
+      for (const dm of raw.matchAll(
+        /\.(?:mh-empty|mehan-empty-state)[^{]*\{[^}]*\bdashed\b/gi,
+      )) {
         violations.push(
           `${rel}:${lineOfIndex(raw, dm.index ?? 0)} — Non-dropzone empty state uses a dashed border; use floating 2.5D EmptyScene without dashed box outlines.`,
         );
@@ -715,7 +869,9 @@ if (cmd === 'doctor') {
     }
 
     // 4. Check ghost .mh-* / .mehan-* classes in static class / className attributes
-    for (const clm of scrubbed.matchAll(/\b(?:class|className)\s*=\s*["']([^"']+)["']/g)) {
+    for (const clm of scrubbed.matchAll(
+      /\b(?:class|className)\s*=\s*["']([^"']+)["']/g,
+    )) {
       const tokens = clm[1].trim().split(/\s+/).filter(Boolean);
       for (const tok of tokens) {
         if (
@@ -730,7 +886,10 @@ if (cmd === 'doctor') {
       if (
         tokens.includes('mh-empty') &&
         /style\s*=\s*["'][^"']*dashed/i.test(
-          scrubbed.slice(Math.max(0, (clm.index ?? 0) - 80), (clm.index ?? 0) + clm[0].length + 120),
+          scrubbed.slice(
+            Math.max(0, (clm.index ?? 0) - 80),
+            (clm.index ?? 0) + clm[0].length + 120,
+          ),
         )
       ) {
         violations.push(
@@ -740,25 +899,35 @@ if (cmd === 'doctor') {
     }
 
     // 5. Check raw native HTML controls (<button>, <input>, <select>, <textarea>)
-    // Case-sensitive tag scan ensures PascalCase React/Vue/Svelte components (<Button>, <TextArea>) are never false-flagged,
-    // and brace/quote balancing handles JSX callbacks like `onClick={() => ...}` cleanly.
-    for (const {tagName, attrs, index} of scanRawHtmlControlOpeningTags(scrubbed)) {
+    for (const {tagName, attrs, index} of scanRawHtmlControlOpeningTags(
+      scrubbed,
+    )) {
       const line = lineOfIndex(raw, index);
 
       if (/\bhidden\b/i.test(attrs)) continue;
-      if (tagName === 'input' && /\btype\s*=\s*["']hidden["']/i.test(attrs)) continue;
+      if (tagName === 'input' && /\btype\s*=\s*["']hidden["']/i.test(attrs)) {
+        continue;
+      }
       if (
         tagName === 'input' &&
         /\btype\s*=\s*["']file["']/i.test(attrs) &&
-        (/\bdisplay\s*:\s*['"]?none['"]?/i.test(attrs) || /\bstyle\s*=\s*\{/.test(attrs))
+        (/\bdisplay\s*:\s*['"]?none['"]?/i.test(attrs) ||
+          /\bstyle\s*=\s*\{/.test(attrs))
       ) {
         continue;
       }
-      if (tagName === 'input' && /\bmaxlength\s*=\s*(?:["']?1["']?|\{1\})\b/i.test(attrs)) {
+      if (
+        tagName === 'input' &&
+        /\bmaxlength\s*=\s*(?:["']?1["']?|\{1\})\b/i.test(attrs)
+      ) {
         continue;
       }
 
-      if (ext === '.html' && tagName === 'button' && !/\btype\s*=\s*(?:["']|\{)/i.test(attrs)) {
+      if (
+        ext === '.html' &&
+        tagName === 'button' &&
+        !/\btype\s*=\s*(?:["']|\{)/i.test(attrs)
+      ) {
         violations.push(
           `${rel}:${line} — HTML <button> missing explicit type="button" or type="submit".`,
         );
@@ -787,7 +956,9 @@ if (cmd === 'doctor') {
         continue;
       }
 
-      const staticClassMatch = /\b(?:class|className)\s*=\s*["']([^"']*)["']/.exec(attrs);
+      const staticClassMatch = /\b(?:class|className)\s*=\s*["']([^"']*)["']/.exec(
+        attrs,
+      );
       if (!staticClassMatch || staticClassMatch[1].trim().length === 0) {
         violations.push(
           `${rel}:${line} — Raw unstyled <${tagName}> element missing Mehan class (.mh-* or component wrapper).`,
@@ -797,14 +968,18 @@ if (cmd === 'doctor') {
   }
 
   if (violations.length > 0) {
-    console.error(`❌ Mehan Doctor found ${violations.length} compliance issue(s) across ${files.length} scanned file(s):`);
+    console.error(
+      `❌ Mehan Doctor found ${violations.length} compliance issue(s) across ${files.length} scanned file(s):`,
+    );
     for (const v of violations) {
       console.error(`   • ${v}`);
     }
     process.exit(1);
   }
 
-  console.log(`✅ Mehan Doctor passed (${files.length} UI/CSS file(s) audited, 0 compliance issues).`);
+  console.log(
+    `✅ Mehan Doctor passed (${files.length} UI/CSS file(s) audited, 0 compliance issues).`,
+  );
   process.exit(0);
 }
 
@@ -852,9 +1027,10 @@ if (cmd === 'init') {
   } = dnaOptions;
 
   const forcePortable = args.includes('--portable');
-  const preferGithub = args.includes('--github');
+  const preferLocal = args.includes('--local');
   const preferNpm = args.includes('--npm');
   const scope = readCurrentScope();
+  const scopeBare = scope.slice(1);
   const githubRepoUrl = readGithubRepoUrl();
 
   fs.mkdirSync(targetDir, {recursive: true});
@@ -862,9 +1038,19 @@ if (cmd === 'init') {
   const hasPkg = fs.existsSync(pkgPath);
   const pkg = hasPkg ? readJsonSafe(pkgPath) : null;
   const allDeps = pkg
-    ? {...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {})}
+    ? {
+        ...(pkg.dependencies ?? {}),
+        ...(pkg.devDependencies ?? {}),
+        ...(pkg.peerDependencies ?? {}),
+      }
     : {};
-  const isReactProject = Boolean(allDeps.react) && !forcePortable;
+  const explicitReactFlag =
+    args.includes('--github') ||
+    args.includes('--local') ||
+    args.includes('--npm') ||
+    args.includes('--tailwind');
+  const isReactProject =
+    (Boolean(allDeps.react) || explicitReactFlag) && !forcePortable;
   const usesTailwind =
     args.includes('--tailwind') || Boolean(allDeps.tailwindcss);
 
@@ -873,15 +1059,13 @@ if (cmd === 'init') {
     const outFontsDir = path.join(outDir, 'fonts');
     fs.mkdirSync(outFontsDir, {recursive: true});
     const embedFonts = args.includes('--embed-fonts');
-    const srcFontsDir = path.join(repoRoot, 'packages/astryx/fonts');
     const {
       MEHAN_BUNDLED_FONT_FAMILIES,
       MEHAN_PORTABLE_RUNTIME_JS,
+      MEHAN_PORTABLE_RUNTIME_MIN_JS,
       generatePortableCss,
       generatePortableFontsCss,
-    } = await import(
-      new URL('../packages/portable/dist/index.js', import.meta.url).href
-    );
+    } = await importPortableModule();
 
     const portableCssCore = generatePortableCss({
       name: `mehan-${atmosphere}`,
@@ -890,7 +1074,11 @@ if (cmd === 'init') {
 
     if (embedFonts) {
       const wantedNames = new Set(
-        [headingFont, bodyFont, codeFont].map(f => String(f ?? '').trim().toLowerCase()),
+        [headingFont, bodyFont, codeFont].map(f =>
+          String(f ?? '')
+            .trim()
+            .toLowerCase(),
+        ),
       );
       const selectedFamilies = MEHAN_BUNDLED_FONT_FAMILIES.filter(entry =>
         wantedNames.has(entry.family.toLowerCase()),
@@ -906,13 +1094,13 @@ if (cmd === 'init') {
       const embeddedFontDataUris = {};
       for (const fam of familiesToEmbed) {
         for (const slice of fam.slices) {
-          const woffPath = path.join(srcFontsDir, slice.file);
+          const woffPath = path.join(bundledFontsDir, slice.file);
           if (fs.existsSync(woffPath)) {
             const b64 = fs.readFileSync(woffPath).toString('base64');
             embeddedFontDataUris[slice.file] = `data:font/woff2;base64,${b64}`;
           }
         }
-        const licPath = path.join(srcFontsDir, fam.licenseFile);
+        const licPath = path.join(bundledFontsDir, fam.licenseFile);
         if (fs.existsSync(licPath)) {
           fs.copyFileSync(licPath, path.join(outFontsDir, fam.licenseFile));
         }
@@ -921,14 +1109,27 @@ if (cmd === 'init') {
         families: familiesToEmbed.map(f => f.family),
         embeddedFontDataUris,
       });
+      const finalEmbeddedCss = `${embeddedFontsCss}\n\n${portableCssCore}`;
       fs.writeFileSync(
         path.join(outDir, 'mehan-portable.css'),
-        `${embeddedFontsCss}\n\n${portableCssCore}`,
+        finalEmbeddedCss,
         'utf8',
       );
+      if (fs.existsSync(path.join(outDir, 'mehan-theme.css'))) {
+        fs.writeFileSync(
+          path.join(outDir, 'mehan-theme.css'),
+          finalEmbeddedCss,
+          'utf8',
+        );
+      }
     } else {
       fs.writeFileSync(
         path.join(outDir, 'mehan-portable.css'),
+        portableCssCore,
+        'utf8',
+      );
+      fs.writeFileSync(
+        path.join(outDir, 'mehan-theme.css'),
         portableCssCore,
         'utf8',
       );
@@ -937,11 +1138,13 @@ if (cmd === 'init') {
         generatePortableFontsCss({fontBaseUrl: './fonts'}),
         'utf8',
       );
-      if (fs.existsSync(srcFontsDir)) {
-        for (const entry of fs.readdirSync(srcFontsDir, {withFileTypes: true})) {
+      if (fs.existsSync(bundledFontsDir)) {
+        for (const entry of fs.readdirSync(bundledFontsDir, {
+          withFileTypes: true,
+        })) {
           if (entry.isFile()) {
             fs.copyFileSync(
-              path.join(srcFontsDir, entry.name),
+              path.join(bundledFontsDir, entry.name),
               path.join(outFontsDir, entry.name),
             );
           }
@@ -954,27 +1157,96 @@ if (cmd === 'init') {
       MEHAN_PORTABLE_RUNTIME_JS,
       'utf8',
     );
+    fs.writeFileSync(
+      path.join(outDir, 'mehan-portable.min.js'),
+      MEHAN_PORTABLE_RUNTIME_MIN_JS,
+      'utf8',
+    );
+
+    const starterIndexPath = path.join(targetDir, 'index.html');
+    let createdIndex = false;
+    if (!fs.existsSync(starterIndexPath) && !hasPkg) {
+      const fontsLink = embedFonts
+        ? ''
+        : '  <link rel="stylesheet" href="./mehan/mehan-fonts.css" />\n';
+      const starterHtml = `<!doctype html>
+<html lang="en" data-theme="light" data-density="${density}" data-motion="${motion}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workspace Application</title>
+${fontsLink}  <link rel="stylesheet" href="./mehan/mehan-portable.css" />
+</head>
+<body>
+  <div class="mh-app-frame">
+    <header class="mh-topbar">
+      <div class="mh-row">
+        <span class="mh-icon-tile" data-size="sm" data-motion="hover" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <strong class="mh-h2">Workspace Application</strong>
+      </div>
+      <div class="mh-row">
+        <button type="button" class="mh-icon-btn is-ghost" data-mh-theme-toggle aria-label="Toggle color mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+    <main class="mh-container mh-stack">
+      <section class="mh-card mh-stack">
+        <div class="mh-empty">
+          <div class="mh-empty-scene" data-mh-empty-scene="workbench"></div>
+          <h1 class="mh-h2">Mehan Portable Ready</h1>
+          <p class="mh-muted">Start building inside <code class="mh-code">index.html</code> with semantic <code class="mh-code">.mh-*</code> components.</p>
+          <div class="mh-empty-actions">
+            <button type="button" class="mh-btn mh-btn-primary" data-mh-toast="Mehan Portable active!">Test action</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="./mehan/mehan-portable.min.js"></script>
+</body>
+</html>
+`;
+      fs.writeFileSync(starterIndexPath, starterHtml, 'utf8');
+      createdIndex = true;
+    }
+
     const rulesPath = writeConsumerAgentRulesIfEnabled(
       targetDir,
       'portable',
       dnaOptions,
       scope,
+      githubRepoUrl,
     );
     console.log(
-      `✅ Installed Mehan Portable (${atmosphere} · ${accent}${embedFonts ? ' · embedded WOFF2' : ' + WOFF2 fonts'}) into ${outDir}`,
+      `✅ Installed Mehan Portable (${atmosphere} · ${accent}${embedFonts ? ' · embedded WOFF2' : ' + WOFF2 fonts'}) into ${path.relative(process.cwd(), outDir) || './mehan'}`,
     );
-    if (!embedFonts) {
-      console.log('   Add to HTML <head>: <link rel="stylesheet" href="./mehan/mehan-fonts.css" />');
+    if (createdIndex) {
+      console.log('   Created starter HTML: index.html');
+    } else {
+      if (!embedFonts) {
+        console.log(
+          '   Add to HTML <head>: <link rel="stylesheet" href="./mehan/mehan-fonts.css" />',
+        );
+      }
+      console.log(
+        '   Add to HTML <head>: <link rel="stylesheet" href="./mehan/mehan-portable.css" />',
+      );
+      console.log(
+        '   Add before </body>: <script src="./mehan/mehan-portable.min.js"></script>',
+      );
     }
-    console.log('   Add to HTML <head>: <link rel="stylesheet" href="./mehan/mehan-portable.css" />');
-    console.log('   Add before </body>: <script src="./mehan/mehan-portable.js"></script>');
     if (rulesPath) {
-      console.log(`   Scaffolded AI compliance rules: ${rulesPath}`);
+      console.log(
+        '   Scaffolded AI compliance rules: .agents/rules/mehan-design-system.md (+ AGENTS.md & CLAUDE.md pointers)',
+      );
     }
     process.exit(0);
   }
 
-  if (!pkg.browserslist) {
+  if (pkg && !pkg.browserslist) {
     pkg.browserslist = ['Chrome >= 123', 'Firefox >= 120', 'Safari >= 17.5'];
     fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
   }
@@ -998,7 +1270,6 @@ if (cmd === 'init') {
     (atmosphere === 'confectionery' ||
       atmosphere === 'porcelain' ||
       atmosphere === 'stone') &&
-    fs.existsSync(path.join(repoRoot, 'packages/astryx/themes', slug)) &&
     !hasExtraScaleOverrides &&
     accent === defaultAccentForAtmosphere(atmosphere) &&
     depth === 1 &&
@@ -1124,35 +1395,35 @@ export function MehanProvider({
 `;
   fs.writeFileSync(providerPath, providerSource, 'utf8');
 
-  const releaseFiles = fs.existsSync(path.join(repoRoot, 'release'))
-    ? fs
-        .readdirSync(path.join(repoRoot, 'release'))
-        .filter(f => f.endsWith('.tgz'))
-    : [];
-  const astryxTgz =
-    releaseFiles.find(f => f.includes('-astryx-')) ?? releaseFiles[0];
-  const localTgz = astryxTgz
-    ? path
-        .join(repoRoot, 'release', astryxTgz)
-        .replaceAll('\\', '/')
+  const evergreenAstryxName = `${scopeBare}-astryx.tgz`;
+  const githubTgz = `${githubRepoUrl}/raw/main/release/${evergreenAstryxName}`;
+  const localTgzCandidate = isMonorepo
+    ? path.join(cliRoot, 'release', evergreenAstryxName)
     : null;
-  const wsVersion = readWorkspaceVersion();
-  const githubTgz = `${githubRepoUrl}/raw/main/release/${astryxTgz ?? `mehan-astryx-${wsVersion}.tgz`}`;
+  const relLocalTgz =
+    preferLocal && localTgzCandidate && fs.existsSync(localTgzCandidate)
+      ? path.relative(targetDir, localTgzCandidate).replaceAll('\\', '/')
+      : null;
   const pkgSpec = preferNpm
     ? `${scope}/astryx`
-    : preferGithub || !localTgz
-      ? `"${githubTgz}"`
-      : `"${localTgz}"`;
+    : relLocalTgz
+      ? `"${relLocalTgz.startsWith('.') ? relLocalTgz : `./${relLocalTgz}`}"`
+      : `"${githubTgz}"`;
   const rulesPath = writeConsumerAgentRulesIfEnabled(
     targetDir,
     'react',
     dnaOptions,
     scope,
+    githubRepoUrl,
   );
 
-  console.log(`✅ Created ${cssPath} and ${providerPath}!`);
+  console.log(
+    `✅ Created ${path.relative(targetDir, cssPath) || 'mehan.css'} and ${path.relative(targetDir, providerPath) || 'MehanProvider.tsx'}!`,
+  );
   if (rulesPath) {
-    console.log(`✅ Scaffolded AI compliance rules at ${rulesPath}`);
+    console.log(
+      '✅ Scaffolded AI compliance rules: .agents/rules/mehan-design-system.md (+ AGENTS.md & CLAUDE.md pointers)',
+    );
   }
   console.log('\nRun in your project:');
   console.log(
@@ -1161,16 +1432,21 @@ export function MehanProvider({
   console.log(
     '  pnpm add -D @astryxdesign/cli@~0.7.17 && pnpm exec astryx init --features agents',
   );
-  console.log('\nThen wrap your root app with <MehanProvider>{children}</MehanProvider>.');
+  console.log(
+    '\nThen wrap your root app with <MehanProvider>{children}</MehanProvider>.',
+  );
   process.exit(0);
 }
 
+const portableHelpTgz = `${readGithubRepoUrl()}/raw/main/release/${readCurrentScope().slice(1)}-portable.tgz`;
 console.log(`Mehan Design System CLI (v${readWorkspaceVersion()})
-Usage:
-  • Double-click STUDIO.html (Windows / macOS / Linux) to open Interactive Studio offline!
-  • node bin/mehan.mjs init <project-folder> [--from theme.json] [--atmosphere porcelain|confectionery|stone] [--accent blueberry|#hex] [--lip candy|subtle|flat] [--segmented raised|espresso] [--well recessed|bordered] [--density standard|compact] [--motion expressive|standard|crisp|calm] [--type-base 14] [--type-ratio 1.22] [--size-base 36] [--spacing-base 4] [--radius-base 8] [--duration-step 1] [--tailwind] [--github|--local|--npm] [--portable] [--embed-fonts] [--no-agent-rules]
-  • node bin/mehan.mjs doctor [project-folder-or-html]
-  • node bin/mehan.mjs ai-kit [--from theme.json] [--atmosphere porcelain|confectionery|stone] [--accent blueberry|#hex] [--offline] [--out kit.md]
-  • node bin/mehan.mjs tokens [--from theme.json] [--atmosphere porcelain] [--accent blueberry] [--out mehan-tokens.w3c.json]
+Zero-Clone Universal Usage (works in any folder on Windows, macOS, and Linux):
+  • npx -y -p "${portableHelpTgz}" mehan init . --portable [--atmosphere porcelain] [--accent blueberry|#hex] [--embed-fonts]
+  • npx -y -p "${portableHelpTgz}" mehan init . --github [--tailwind] [--from theme.json]
+  • npx -y -p "${portableHelpTgz}" mehan doctor [project-folder-or-html]
+  • npx -y -p "${portableHelpTgz}" mehan ai-kit [--offline] [--from theme.json] [--out kit.md]
+  • npx -y -p "${portableHelpTgz}" mehan tokens [--from theme.json] [--out mehan-tokens.w3c.json]
+Monorepo Maintainer Usage:
+  • Double-click STUDIO.html to open Interactive Studio offline
   • node bin/mehan.mjs set-scope @yourscope
 `);

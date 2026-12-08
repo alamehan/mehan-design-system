@@ -5,17 +5,35 @@ export {
 } from './astryx-catalog.generated';
 export {
   MEHAN_BUNDLED_FONT_FAMILIES,
+  buildBundledFontLicenseText,
+  buildGoogleFontsCss2Url,
   generatePortableFontsCss,
   type BundledFontFaceSlice,
   type BundledFontFamilyMeta,
   type GeneratePortableFontsCssOptions,
 } from './fonts';
 export {
+  KNOWN_PORTABLE_CLASSES,
   MEHAN_PORTABLE_RUNTIME_JS,
+  MEHAN_PORTABLE_RUNTIME_MIN_JS,
+  buildPortableAgentRuleMarkdown,
+  buildPortableKitFiles,
   generateAiPrototypeKit,
   generateOfflineAiPrototypeKit,
   generatePortableCss,
+  generatePortableKitZip,
+  generatePortableReferenceHtml,
   generateStarterCdnHtml,
   type MehanAiKitOptions,
+  type MehanPortableCssOptions,
+  type MehanPortableKitOptions,
 } from './generator';
+export {
+  computeCrc32,
+  createZipArchive,
+  listZipEntryPaths,
+  readZipArchive,
+  type ZipDecodedEntry,
+  type ZipEntryInput,
+} from './zip';
 export {exportW3cDesignTokens} from '@mehan/dna';

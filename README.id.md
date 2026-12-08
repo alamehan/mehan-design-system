@@ -35,7 +35,7 @@ Saat membangun aplikasi digital modern, banyak tim terjebak di antara dua piliha
 |---|---|
 | **Menjelajahi 12 tema visual, komponen interaktif & contoh halaman utuh** | Kunjungi **[alamehan.github.io/mehan-design-system](https://alamehan.github.io/mehan-design-system/)** |
 | **Membuka aplikasi Studio secara penuh tanpa koneksi internet** | Unduh lalu klik dua kali **[STUDIO.html](./STUDIO.html)** |
-| **Mengubah ide aplikasi menjadi prototipe jadi lewat chat Claude, Gemini, atau ChatGPT** | Buka Studio → klik **Salin AI Kit** *(atau buka [MEHAN-AI-PROTOTYPE-KIT.md](./release/MEHAN-AI-PROTOTYPE-KIT.md))* |
+| **Mengubah ide aplikasi menjadi prototipe jadi lewat chat ChatGPT, Gemini, atau Claude** | Unduh **[mehan-portable-kit.zip](./release/mehan-portable-kit.zip)**, lampirkan langsung ke chat, lalu tempel `PROMPT-CHAT-AI.md` *(atau buka [MEHAN-PORTABLE-AI-KIT.md](./release/MEHAN-PORTABLE-AI-KIT.md))* |
 | **Memadukan sistem UI ini dengan playbook AI siap pakai atau mereplikasi arsitekturnya** | Kunjungi **[Mehan Skills Studio](https://alamehan.github.io/mehan-skills/)** ([GitHub](https://github.com/alamehan/mehan-skills)) · **[Replication Playbook](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** |
 
 ---
@@ -53,28 +53,34 @@ Saat membangun aplikasi digital modern, banyak tim terjebak di antara dua piliha
 ## Detail Teknis & Panduan Developer
 
 <details>
-<summary><strong>🛠️ Quickstart, Instalasi React / Tailwind &amp; Perintah CLI</strong></summary>
+<summary><strong>🛠️ Quickstart 30 Detik (Chat AI, Web Tanpa React &amp; React / Next.js)</strong></summary>
 
-### 1. Aplikasi React, Next.js, atau Vite (`@mehan/astryx` + `@astryxdesign/core`)
-Pasang mesin dasar Meta Astryx dari `npm` bersama paket rilis Mehan dari repositori ini:
+### 1. Prototipe Chat AI (ChatGPT, Gemini, Claude — Bebas Blokir CSP)
+1. Unduh **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** (atau klik **Unduh ZIP + Prompt (.zip)** di Live Studio untuk membawa tema kustommu).
+2. Lampirkan file `.zip` langsung ke ChatGPT, Gemini, atau Claude (tanpa perlu diekstrak), tempel isi `PROMPT-CHAT-AI.md` dari dalam ZIP, lalu tulis aplikasi yang ingin dibuat.
+3. AI membaca langsung contoh referensi emas `examples/reference-single-file.html`, `mehan/mehan-theme.css`, dan `mehan/mehan-portable.min.js` dari lampiran dan menghasilkan 1 file `.html` mandiri yang tampil utuh di ChatGPT Canvas, Gemini Canvas, maupun Claude Artifacts. *(Ingin salin 1 teks tanpa lampiran file? Gunakan [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) atau [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md).)*
 
-```bash
-pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx-1.1.1.tgz"
-pnpm add -D @astryxdesign/cli@~0.7.17 && pnpm exec astryx init --features agents
-```
-
-Atau buat otomatis file `src/mehan.css`, `src/MehanProvider.tsx`, dan aturan AI `.agents/rules/mehan-design-system.md` dari JSON tema hasil ekspor Studio (lalu periksa kepatuhan kapan saja lewat `node ./bin/mehan.mjs doctor`):
+### 2. Proyek Web Tanpa React (HTML, Vue, Svelte, Astro, HTMX, Backend — Tanpa Bundler)
+Ekstrak **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** ke folder proyekmu (tanpa perlu Node.js), atau pasang dan audit langsung lewat `npx` (`Node.js >= 22.13`) tanpa `git clone`:
 
 ```bash
-node ./bin/mehan.mjs init ./my-app --from mehan-porcelain-theme.json --github
-node ./bin/mehan.mjs doctor ./my-app
+npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan init . --portable
+npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan doctor .
 ```
 
-### 2. Prototipe Chat AI, Vanilla HTML, Vue, Svelte, atau Figma (Tanpa Bundler)
-Ambil langsung file mandiri siap pakai dari folder [`release/`](./release) (atau pasang otomatis ke `./mehan/` lewat `node ./bin/mehan.mjs init ./my-site --portable`):
-- **AI Prototype Kit Satu Prompt:** [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md) + [`mehan-astryx-cdn.html`](./release/mehan-astryx-cdn.html) untuk aplikasi `<script type="text/tsx">` bermesin asli, atau [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) (`--offline`) untuk aplikasi HTML/CSS satu-file tanpa jaringan internet
-- **CSS, Font Offline & JS Mandiri Tanpa React:** [`mehan-fonts.css`](./release/mehan-fonts.css) + [`mehan-portable.css`](./release/mehan-portable.css) + [`mehan-portable.js`](./release/mehan-portable.js)
-- **Token Desain W3C Figma:** [`mehan-tokens.w3c.json`](./release/mehan-tokens.w3c.json)
+- **Aset Mandiri di [`release/`](./release):** [`mehan-fonts.css`](./release/mehan-fonts.css) + [`mehan-portable.css`](./release/mehan-portable.css) + [`mehan-portable.min.js`](./release/mehan-portable.min.js) + [`mehan-tokens.w3c.json`](./release/mehan-tokens.w3c.json) (token W3C Figma).
+
+### 3. Aplikasi React 19, Next.js, atau Vite (`@mehan/astryx` + `@astryxdesign/core`)
+Buat otomatis `MehanProvider.tsx`, `mehan.css`, dan aturan kepatuhan multi-agent (`.agents/rules/mehan-design-system.md`, `AGENTS.md`, `CLAUDE.md`) di proyek **React 19 (`>= 19.0.0`)** mana pun (`Node.js >= 22.13`) tanpa clone lokal, lalu pasang dari paket rilis GitHub:
+
+```bash
+npx -y -p "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz" mehan init . --github
+pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react "https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-astryx.tgz"
+pnpm add -D @astryxdesign/cli@~0.7.17
+pnpm exec astryx init --features agents
+```
+
+*(Tips: Ganti `/raw/main/` menjadi `/raw/<commit-atau-tag>/` di `package.json` jika ingin mengunci versi tarball secara permanen.)*
 
 </details>
 
@@ -119,11 +125,11 @@ flowchart LR
 | [`apps/studio`](./apps/studio) | `@mehan/studio` — Aplikasi Studio interaktif (`ID`/`EN`) yang tertata dalam `components/`, `views/`, `catalog/`, `templates/`, dan `theme-editor/`. |
 | [`bin/mehan.mjs`](./bin/mehan.mjs) | CLI lintas sistem operasi untuk inisialisasi proyek, pemeriksaan kepatuhan & ekspor token (`init`, `doctor`, `tokens`, `ai-kit`, `set-scope`). |
 | [`scripts/`](./scripts) | Orkestrator rilis [`pack-release.mjs`](./scripts/pack-release.mjs) serta skrip jalan pintas satu klik untuk Windows (`.cmd`) dan macOS/Linux (`.command`). |
-| [`release/`](./release) | Paket siap pasang (`mehan-dna-1.1.1.tgz`, `mehan-astryx-1.1.1.tgz`, `mehan-portable-1.1.1.tgz`), CSS/Font/JS Portable, AI Kits, HTML CDN, dan token W3C. |
+| [`release/`](./release) | Paket siap pasang evergreen (`mehan-dna.tgz`, `mehan-astryx.tgz`, `mehan-portable.tgz`), bundel 1-klik `mehan-portable-kit.zip`, CSS/Font/JS Portable, AI Kits, HTML CDN, dan token W3C. |
 | [`docs/`](./docs) | **[`DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** — Cetak biru lengkap membangun Design System saudara. |
 | [`tests/`](./tests) | [`tests/unit/`](./tests/unit) (tes matematika warna, CLI & kerapian repo via Vitest) dan [`tests/e2e/`](./tests/e2e) (tes visual browser & aksesibilitas `axe` via Playwright). |
 
-Jalankan `pnpm install && pnpm verify` *(atau klik dua kali [`scripts/verify-windows.cmd`](./scripts/verify-windows.cmd) / [`scripts/verify-mac-linux.command`](./scripts/verify-mac-linux.command))* untuk menjalankan seluruh 6 gerbang pemeriksaan kualitas.
+Jalankan `pnpm install && pnpm verify` *(membutuhkan `Node.js >= 22.13.0` dan `pnpm >= 10`; atau klik dua kali [`scripts/verify-windows.cmd`](./scripts/verify-windows.cmd) / [`scripts/verify-mac-linux.command`](./scripts/verify-mac-linux.command))* untuk menjalankan rangkaian verifikasi otomatis (`build`, `typecheck`, `test:unit`, `verify:astryx`, dan `test:e2e`).
 
 </details>
 

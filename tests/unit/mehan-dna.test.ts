@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {
+  MEHAN_ACCENT_ALIASES,
   MEHAN_ACCENT_PRESETS,
   MEHAN_ATMOSPHERES,
   contrastRatio,
@@ -7,15 +8,22 @@ import {
   hexToOklch,
   relativeLuminance,
   resolveMehanDna,
+  resolvePresetAccentId,
   type MehanAtmosphereId,
   type MehanPresetAccentId,
 } from '@mehan/dna';
 import {createMehanTheme} from '@mehan/astryx/dna';
 import {MEHAN_THEME_INIT_SCRIPT} from '@mehan/astryx';
 import {
+  KNOWN_PORTABLE_CLASSES,
+  MEHAN_PORTABLE_RUNTIME_MIN_JS,
+  buildGoogleFontsCss2Url,
   generateAiPrototypeKit,
   generateOfflineAiPrototypeKit,
   generatePortableCss,
+  generatePortableKitZip,
+  listZipEntryPaths,
+  readZipArchive,
 } from '@mehan/portable';
 import {
   DEFAULT_SEED_CONFIG,
@@ -157,8 +165,13 @@ describe('@mehan/dna optical depth, silky button physics & WCAG AA contrast laws
       density: 'compact',
       motion: 'calm',
     });
-    expect(offlineKit).toContain('Visual Surfaces, Buttons & UX Standards');
+    expect(offlineKit).toContain('Visual Surfaces, Closed Vocabulary & UX Laws');
+    expect(offlineKit).toContain('Closed Vocabulary — Never Invent Utility Classes');
+    expect(offlineKit).toContain('https://fonts.googleapis.com/css2?');
     expect(offlineKit).toContain('data-density="compact"');
+    expect(MEHAN_PORTABLE_RUNTIME_MIN_JS).not.toMatch(/<\/script/i);
+    expect(KNOWN_PORTABLE_CLASSES).toContain('mh-studio-shell');
+    expect(KNOWN_PORTABLE_CLASSES).toContain('mh-theme-toggle');
   });
 
   it('supports Shotcandy 1:1 Espresso segmented pills, lip/well modes, data viz tokens, and unrestricted Astryx overrides', () => {
@@ -321,11 +334,118 @@ describe('@mehan/dna optical depth, silky button physics & WCAG AA contrast laws
     expect(reimportedAstryx.seed.typeBase).toBe(15);
     expect(reimportedAstryx.seed.typeRatio).toBe(1.25);
 
-    // 3. Studio JSON roundtrip
+    // 3. Studio JSON roundtrip + human/LLM accent alias normalization
     const reimportedJson = parseImportedThemeText(
       JSON.stringify(pureSeedState),
       fallback,
     );
     expect(reimportedJson.seed).toEqual(pureSeedState.seed);
+
+    const aliasedImport = parseImportedThemeText(
+      JSON.stringify({seed: {atmosphere: 'porcelain', accent: 'Royal'}}),
+      fallback,
+    );
+    expect(aliasedImport.seed.accent).toBe('blueberry');
+  });
+
+  it('resolves human/LLM accent aliases, static vs variable Google Fonts specs, and deterministic PKZIP archives', () => {
+    expect(Object.keys(MEHAN_ACCENT_ALIASES).length).toBeGreaterThanOrEqual(20);
+    expect(resolvePresetAccentId('royal')).toBe('blueberry');
+    expect(resolvePresetAccentId('  Royal  ')).toBe('blueberry');
+    expect(resolvePresetAccentId('Blueberry')).toBe('blueberry');
+    expect(resolvePresetAccentId('cherry')).toBe('strawberry');
+    expect(resolvePresetAccentId('EMERALD')).toBe('mint');
+    expect(resolvePresetAccentId('iris')).toBe('grape');
+    expect(resolvePresetAccentId('terracotta')).toBe('tangerine');
+    expect(resolvePresetAccentId('#2563eb')).toBeNull();
+
+    const royalDna = resolveMehanDna({
+      name: 'alias-test',
+      atmosphere: 'porcelain',
+      accent: 'Royal',
+    });
+    const blueberryDna = resolveMehanDna({
+      name: 'canonical-test',
+      atmosphere: 'porcelain',
+      accent: 'blueberry',
+    });
+    expect(royalDna.accent.seed).toBe(blueberryDna.accent.seed);
+    expect(royalDna.accent.id).toBe('blueberry');
+
+    const fullCss = generatePortableCss();
+    expect(fullCss).toContain(':root[data-accent="royal"]');
+    expect(fullCss).toContain(':root[data-theme="dark"][data-accent="emerald"]');
+
+    const standardSeedCss = generatePortableCss({
+      name: 's1',
+      atmosphere: 'porcelain',
+    });
+    const explicitOnlyCss = generatePortableCss({
+      name: 's1',
+      atmosphere: 'porcelain',
+      explicitThemeAttrOnly: true,
+    });
+    expect(explicitOnlyCss.length).toBeLessThan(standardSeedCss.length - 3000);
+
+    // Static vs variable Google Fonts CSS2 query specs
+    const gUrl = buildGoogleFontsCss2Url([
+      'Poppins',
+      'Poppins',
+      'Crimson Text',
+      'Bricolage Grotesque',
+      'Unknown Custom Font',
+    ]);
+    expect(gUrl).toContain('family=Poppins:wght@400;500;600;700');
+    expect(gUrl).toContain('family=Crimson+Text:wght@400;600;700');
+    expect(gUrl).toContain('family=Bricolage+Grotesque:opsz,wght@12..96,200..800');
+    expect(gUrl).not.toContain('Unknown');
+    expect(buildGoogleFontsCss2Url(['System UI'])).toBeNull();
+
+    // Deterministic PKZIP archive + automatic SIL OFL-1.1 license synthesis
+    const fakeWoff = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 0x00, 0x01]);
+    const zipA = generatePortableKitZip({
+      atmosphere: 'stone',
+      accent: 'emerald',
+      defaultMode: 'dark',
+      fontFiles: {
+        'figtree-latin-wght-normal.woff2': fakeWoff,
+      },
+    });
+    const zipB = generatePortableKitZip({
+      atmosphere: 'stone',
+      accent: 'emerald',
+      defaultMode: 'dark',
+      fontFiles: {
+        'figtree-latin-wght-normal.woff2': fakeWoff,
+      },
+    });
+    expect(zipA[0]).toBe(0x50); // 'P'
+    expect(zipA[1]).toBe(0x4b); // 'K'
+    expect(Buffer.from(zipA).equals(Buffer.from(zipB))).toBe(true);
+
+    const entryPaths = listZipEntryPaths(zipA);
+    for (const expectedPath of [
+      'PROMPT-CHAT-AI.md',
+      'README-QUICKSTART.md',
+      'AGENTS.md',
+      'CLAUDE.md',
+      '.agents/rules/mehan-design-system.md',
+      'index.html',
+      'examples/reference-single-file.html',
+      'mehan/mehan-theme.css',
+      'mehan/mehan-portable.css',
+      'mehan/mehan-portable.min.js',
+      'mehan/mehan-fonts.css',
+      'mehan/fonts/figtree-latin-wght-normal.woff2',
+      'mehan/fonts/LICENSE-Figtree.txt',
+    ]) {
+      expect(entryPaths).toContain(expectedPath);
+    }
+
+    const decoded = readZipArchive(zipA);
+    const fontsCssEntry = decoded.find(e => e.path === 'mehan/mehan-fonts.css');
+    const fontsCssText = new TextDecoder().decode(fontsCssEntry!.data);
+    expect(fontsCssText).toContain('figtree-latin-wght-normal.woff2');
+    expect(fontsCssText).not.toContain('figtree-latin-ext-wght-normal.woff2');
   });
 });

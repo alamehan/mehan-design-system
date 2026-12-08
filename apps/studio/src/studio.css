@@ -1835,6 +1835,45 @@ body,
   box-sizing: border-box;
 }
 
+.mh-quickstart-body code,
+.mh-quickstart-body code * {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+.mh-qs-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.mh-qs-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: var(--radius-element, 10px);
+  background-color: var(--mehan-tray);
+  box-shadow: var(--mehan-shadow-tray);
+  color: var(--color-text-primary);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.mh-qs-step-num {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background-color: var(--mehan-well);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-code);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .mh-author-pill {
   display: inline-flex;
   align-items: center;

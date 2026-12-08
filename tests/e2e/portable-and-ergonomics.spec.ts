@@ -6,6 +6,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import {expect, test} from '@playwright/test';
+import {readZipArchive} from '@mehan/portable';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 const releaseDir = path.join(repoRoot, 'release');
@@ -85,7 +86,7 @@ const PORTABLE_SHOWCASE_HTML = `<!doctype html>
 
     <footer class="mh-studio-statusbar">
       <span class="mh-mono">ap-southeast-1 · 14ms</span>
-      <span class="mh-muted">Mehan Portable v1.1</span>
+      <span class="mh-muted">Mehan Portable v1.2</span>
     </footer>
   </div>
 
@@ -107,7 +108,7 @@ const PORTABLE_SHOWCASE_HTML = `<!doctype html>
 </body>
 </html>`;
 
-test.describe('Mehan v1.1 — Portable 1:1 Parity, 2.5D Hydration, Role-Based Alertdialog & Modal Shortcut Isolation', () => {
+test.describe('Mehan v1.2 — Portable 1:1 Parity, PKZIP Offline Font Slices, 2.5D Hydration, Alertdialog & Modal Shortcut Isolation', () => {
   test('renders Portable HTML with real WOFF2 fonts, standalone data-accent, 2.5D scenes/vignettes, roving radio keys, alertdialog guard, 100dvh StudioShell & 0 axe violations', async ({
     page,
   }) => {
@@ -298,7 +299,109 @@ test.describe('Mehan v1.1 — Portable 1:1 Parity, 2.5D Hydration, Role-Based Al
     }
   });
 
-  test('enforces modal shortcut isolation in STUDIO.html and exercises v1.1 StudioShell, ChoiceTiles, EmptyScene & ConfirmDialog specimens', async ({
+  test('renders examples/reference-single-file.html from mehan-portable-kit.zip with 0 audit/axe issues and verifies Closed-Vocabulary MehanPortable.audit() diagnostics', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', err => errors.push(err.message));
+    page.on('console', msg => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+
+    const zipBytes = new Uint8Array(
+      fs.readFileSync(path.join(releaseDir, 'mehan-portable-kit.zip')),
+    );
+    const entries = readZipArchive(zipBytes);
+    const refEntry = entries.find(
+      e => e.path === 'examples/reference-single-file.html',
+    );
+    expect(refEntry).toBeDefined();
+    const refHtml = new TextDecoder().decode(refEntry!.data);
+
+    await page.setViewportSize({width: 1366, height: 900});
+    await page.setContent(refHtml, {waitUntil: 'load'});
+
+    // 1. Golden reference single-file HTML passes audit() + WCAG 2.2 AA with 0 issues
+    const refAudit = await page.evaluate(() => {
+      const runtime = (
+        window as unknown as {
+          MehanPortable: {
+            version: string;
+            knownClasses: string[];
+            audit: () => {ok: boolean; issues: string[]};
+          };
+        }
+      ).MehanPortable;
+      return {
+        version: runtime.version,
+        knownCount: runtime.knownClasses.length,
+        report: runtime.audit(),
+        emptySvgCount: document.querySelectorAll('[data-mh-vignette="delete"] svg')
+          .length,
+      };
+    });
+    expect(refAudit.version).toBe('1.2.0');
+    expect(refAudit.knownCount).toBeGreaterThanOrEqual(130);
+    expect(refAudit.report).toEqual({ok: true, issues: []});
+    expect(refAudit.emptySvgCount).toBe(1);
+    expect(
+      (
+        await new AxeBuilder({page})
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+
+    // 2. Verify mobile 375x812 zero overflow on golden reference app
+    await page.setViewportSize({width: 375, height: 812});
+    await page.waitForTimeout(80);
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(mobileOverflow).toBeLessThanOrEqual(1);
+
+    // 3. Inject intentional violations (Tailwind-like ghost `.mh-flex-gap-4` + illegal `aria-selected` on `.mh-seg button` + header close button inside `role="alertdialog"`) and prove `audit()` catches all three!
+    const caughtViolations = await page.evaluate(() => {
+      const sandbox = document.createElement('div');
+      sandbox.innerHTML = [
+        '<div class="mh-flex-gap-4"></div>',
+        '<div class="mh-seg"><button type="button" aria-selected="true">Bad</button></div>',
+        '<dialog class="mh-modal" role="alertdialog"><div class="mh-modal-header"><button type="button" class="mh-icon-btn" data-mh-modal-close>X</button></div></dialog>',
+      ].join('');
+      document.body.appendChild(sandbox);
+      const runtime = (
+        window as unknown as {
+          MehanPortable: {
+            hydrate: (root?: Element) => void;
+            audit: (root?: Element) => {ok: boolean; issues: string[]};
+          };
+        }
+      ).MehanPortable;
+      runtime.hydrate(sandbox);
+      const report = runtime.audit(sandbox);
+      sandbox.remove();
+      return report;
+    });
+    expect(caughtViolations.ok).toBe(false);
+    expect(
+      caughtViolations.issues.some(msg => msg.includes('.mh-flex-gap-4')),
+    ).toBe(true);
+    expect(
+      caughtViolations.issues.some(msg =>
+        msg.includes('Illegal aria-selected'),
+      ),
+    ).toBe(true);
+    expect(
+      caughtViolations.issues.some(msg =>
+        msg.includes('Consequence alertdialog'),
+      ),
+    ).toBe(true);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('enforces modal shortcut isolation in STUDIO.html, verifies offline file:// ZIP WOFF2 latin vs latin-ext slice integrity, and exercises StudioShell, ChoiceTiles, EmptyScene & ConfirmDialog specimens', async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -312,6 +415,35 @@ test.describe('Mehan v1.1 — Portable 1:1 Parity, 2.5D Hydration, Role-Based Al
     await page.setViewportSize({width: 1366, height: 900});
     await page.goto(studioFileUrl, {waitUntil: 'load'});
     await page.getByText('EN', {exact: true}).click();
+
+    // 0. Verify live offline `file://` STUDIO.html `.zip` export preserves BOTH `latin` and `latin-ext` WOFF2 slices with valid `wOF2` magic headers!
+    const [zipDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page
+        .getByRole('button', {name: 'Download ZIP + Prompt (.zip)'})
+        .first()
+        .click(),
+    ]);
+    const tmpZipPath = path.join(shotDir, 'offline-studio-verified-kit.zip');
+    await zipDownload.saveAs(tmpZipPath);
+    const zipEntries = readZipArchive(new Uint8Array(fs.readFileSync(tmpZipPath)));
+    fs.rmSync(tmpZipPath, {force: true});
+    const bricolageLatin = zipEntries.find(
+      e => e.path === 'mehan/fonts/bricolage-grotesque-latin-opsz-normal.woff2',
+    );
+    const bricolageLatinExt = zipEntries.find(
+      e =>
+        e.path === 'mehan/fonts/bricolage-grotesque-latin-ext-opsz-normal.woff2',
+    );
+    expect(bricolageLatin).toBeDefined();
+    expect(bricolageLatinExt).toBeDefined();
+    expect(bricolageLatin!.data.byteLength).toBeGreaterThan(60_000);
+    expect(bricolageLatinExt!.data.byteLength).toBeLessThan(45_000);
+    for (const fontEntry of zipEntries.filter(e => e.path.endsWith('.woff2'))) {
+      expect(Array.from(fontEntry.data.slice(0, 4))).toEqual([
+        0x77, 0x4f, 0x46, 0x32,
+      ]);
+    }
 
     // 1. Open `?` ShortcutSheet on Overview tab, blur filter input, press `/` -> background tab MUST stay Overview!
     await expect(

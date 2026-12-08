@@ -1,5 +1,6 @@
 node_modules/
 dist/
+packages/portable/bin/
 dist-single/
 .turbo/
 .vite/

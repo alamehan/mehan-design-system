@@ -1,8 +1,16 @@
 import rootPkg from '../../../package.json';
 import astryxPkg from '../../../packages/astryx/package.json';
 import {copyTextSafe} from '@mehan/astryx';
-import {isMehanAtmosphereId, isPresetAccent} from '@mehan/astryx/dna';
-import {MEHAN_ASTRYX_CATALOG} from '@mehan/portable';
+import {
+  isMehanAtmosphereId,
+  isPresetAccent,
+  resolvePresetAccentId,
+} from '@mehan/astryx/dna';
+import {
+  MEHAN_ASTRYX_CATALOG,
+  MEHAN_BUNDLED_FONT_FAMILIES,
+  generatePortableKitZip,
+} from '@mehan/portable';
 import {
   DEFAULT_SEED_CONFIG,
   SHOTCANDY_AUTHENTIC_SEED,
@@ -23,13 +31,17 @@ export const GITHUB_REPO_URL =
   rawRepoField.trim().length > 0
     ? rawRepoField.trim().replace(/^git\+/, '').replace(/\.git$/, '').replace(/\/$/, '')
     : 'https://github.com/alamehan/mehan-design-system';
-export const STUDIO_VERSION = rootPkg.version ?? '1.1.1';
+export const STUDIO_VERSION = rootPkg.version ?? '1.2.0';
 export const STUDIO_MINOR_VERSION = STUDIO_VERSION.split('.').slice(0, 2).join('.');
 export const STUDIO_RUNTIME_PREFIX =
   /^@([a-z0-9-]+)\//i.exec(astryxPkg.name ?? '')?.[1]?.toLowerCase() ?? 'mehan';
-export const ASTRYX_TGZ_FILENAME = `${STUDIO_RUNTIME_PREFIX}-astryx-${astryxPkg.version ?? STUDIO_VERSION}.tgz`;
+export const ASTRYX_TGZ_FILENAME = `${STUDIO_RUNTIME_PREFIX}-astryx.tgz`;
+export const PORTABLE_TGZ_FILENAME = `${STUDIO_RUNTIME_PREFIX}-portable.tgz`;
+export const PORTABLE_KIT_ZIP_FILENAME = `${STUDIO_RUNTIME_PREFIX}-portable-kit.zip`;
 export const LOCAL_ASTRYX_TGZ_REL = `release/${ASTRYX_TGZ_FILENAME}`;
+export const LOCAL_PORTABLE_TGZ_REL = `release/${PORTABLE_TGZ_FILENAME}`;
 export const GITHUB_ASTRYX_TGZ = `${GITHUB_REPO_URL}/raw/main/${LOCAL_ASTRYX_TGZ_REL}`;
+export const GITHUB_PORTABLE_TGZ = `${GITHUB_REPO_URL}/raw/main/${LOCAL_PORTABLE_TGZ_REL}`;
 export const STUDIO_CDN_BASE_URL =
   typeof rootPkg.homepage === 'string' && rootPkg.homepage.trim().length > 0
     ? `${rootPkg.homepage.trim().replace(/\/+$/, '')}/cdn`
@@ -288,13 +300,40 @@ export function getBuiltInPresets(): NamedStudioPreset[] {
   ];
 }
 
+const HEX_3_OR_6_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+export function resolveSeedDensity(
+  seed: Pick<StudioSeedConfig, 'sizeBase'>,
+): 'compact' | 'standard' {
+  return seed.sizeBase <= 32 ? 'compact' : 'standard';
+}
+
+function sanitizeAccentSeed(raw: unknown): string {
+  if (typeof raw !== 'string' || raw.trim().length === 0) return 'blueberry';
+  const trimmed = raw.trim();
+  const preset = resolvePresetAccentId(trimmed);
+  if (preset) return preset;
+  if (HEX_3_OR_6_RE.test(trimmed)) return trimmed.toLowerCase();
+  return 'blueberry';
+}
+
+function isWoff2Bytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.byteLength >= 4 &&
+    bytes[0] === 0x77 &&
+    bytes[1] === 0x4f &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x32
+  );
+}
+
 function sanitizeSeed(raw?: Partial<StudioSeedConfig>): StudioSeedConfig {
   if (!raw) return {...DEFAULT_SEED_CONFIG};
   return {
     atmosphere: isMehanAtmosphereId(raw.atmosphere)
       ? raw.atmosphere
       : 'porcelain',
-    accent: typeof raw.accent === 'string' && raw.accent ? raw.accent : 'blueberry',
+    accent: sanitizeAccentSeed(raw.accent),
     depth: typeof raw.depth === 'number' ? raw.depth : DEFAULT_SEED_CONFIG.depth,
     radiusScale:
       typeof raw.radiusScale === 'number'
@@ -452,6 +491,202 @@ export function downloadTextFile(
   URL.revokeObjectURL(url);
 }
 
+export function downloadBinaryFile(
+  filename: string,
+  bytes: Uint8Array,
+  mime = 'application/zip',
+): void {
+  const safeCopy = new Uint8Array(bytes.byteLength);
+  safeCopy.set(bytes);
+  const blob = new Blob([safeCopy], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+function decodeBase64ToBytes(base64: string): Uint8Array {
+  const bin = atob(base64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) {
+    out[i] = bin.charCodeAt(i);
+  }
+  return out;
+}
+
+/**
+ * Extracts bundled WOFF2 font binaries in the browser without triggering forbidden
+ * `fetch()` errors on offline `file://` (`STUDIO.html`):
+ * - On `file://` (and single-file builds), decodes `data:font/woff2;base64,...` `@font-face`
+ *   rules directly from `document.styleSheets` matched against `MEHAN_BUNDLED_FONT_FAMILIES`.
+ * - On `http(s)://` (deployed GitHub Pages or dev server), supplements any non-inlined
+ *   core/active WOFF2 slices from `./cdn/fonts/*`.
+ */
+export async function extractBundledFontsForBrowserZip(
+  wantedFamilies: ReadonlyArray<string> = [],
+): Promise<Record<string, Uint8Array>> {
+  const files: Record<string, Uint8Array> = {};
+  if (typeof document === 'undefined') return files;
+
+  const wantedSet = new Set(
+    [
+      'bricolage grotesque',
+      'figtree',
+      'fraunces',
+      'geist mono',
+      ...wantedFamilies.map(f => f.trim().toLowerCase()),
+    ].filter(Boolean),
+  );
+  const selectedMetas = MEHAN_BUNDLED_FONT_FAMILIES.filter(m =>
+    wantedSet.has(m.family.toLowerCase()),
+  );
+
+  // 1. Offline-safe extraction from in-memory `document.styleSheets` (`data:font/woff2;base64,...`)
+  try {
+    for (const sheet of Array.from(document.styleSheets)) {
+      let rules: CSSRuleList;
+      try {
+        rules = sheet.cssRules;
+      } catch {
+        continue;
+      }
+      for (const rule of Array.from(rules)) {
+        const text = rule.cssText;
+        if (!text.startsWith('@font-face') || !text.includes('data:font/woff2;base64,')) {
+          continue;
+        }
+        const famMatch = /font-family:\s*['"]?([^'";]+)['"]?/i.exec(text);
+        const weightMatch = /font-weight:\s*([^;}]+)/i.exec(text);
+        const rangeMatch = /unicode-range:\s*([^;}]+)/i.exec(text);
+        const b64Match = /data:font\/woff2;base64,([A-Za-z0-9+/=]+)/.exec(text);
+        if (!famMatch || !b64Match) continue;
+
+        const famLower = famMatch[1].trim().toLowerCase();
+        const meta = selectedMetas.find(m => m.family.toLowerCase() === famLower);
+        if (!meta) continue;
+
+        const weightNorm = (weightMatch?.[1] ?? '').trim().replace(/\s+/g, ' ');
+        // W3C CSSOM serializes `U+0100-02BA` without leading zeros (`U+100-2BA`), so match `U+0*100`
+        const isExt = /U\+0*100\b/i.test(rangeMatch?.[1] ?? '');
+        const matchedSlice =
+          meta.slices.find(s => {
+            const sliceIsExt = /U\+0*100\b/i.test(s.unicodeRange);
+            return s.weight === weightNorm && sliceIsExt === isExt;
+          }) ??
+          (rangeMatch
+            ? undefined
+            : meta.slices.find(s => s.weight === weightNorm && !files[s.file]));
+        if (matchedSlice && !files[matchedSlice.file]) {
+          const decoded = decodeBase64ToBytes(b64Match[1]);
+          if (isWoff2Bytes(decoded)) {
+            files[matchedSlice.file] = decoded;
+          }
+        }
+      }
+    }
+  } catch {
+    // Ignore cross-origin stylesheet inspection limits
+  }
+
+  // 2. When served over HTTP/HTTPS (never on `file:`), fetch any remaining slices from `./cdn/fonts/`
+  if (
+    typeof window !== 'undefined' &&
+    (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+  ) {
+    const missingSlices = selectedMetas.flatMap(m =>
+      m.slices.filter(s => !files[s.file]),
+    );
+    await Promise.all(
+      missingSlices.map(async slice => {
+        try {
+          const res = await fetch(`./cdn/fonts/${slice.file}`);
+          if (res.ok) {
+            const buf = await res.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            if (isWoff2Bytes(bytes)) {
+              files[slice.file] = bytes;
+            }
+          }
+        } catch {
+          // Graceful degradation if running vite dev without built `./cdn/fonts`
+        }
+      }),
+    );
+  }
+
+  return files;
+}
+
+export async function downloadLivePortableKitZip(
+  themeState: FullThemeEditorState,
+  mode: 'light' | 'dark',
+): Promise<void> {
+  const {seed} = themeState;
+  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+  const fontFiles = await extractBundledFontsForBrowserZip([
+    seed.headingFont,
+    seed.bodyFont,
+    seed.codeFont,
+  ]);
+  const zipBytes = generatePortableKitZip({
+    ...seed,
+    radiusBase: seed.radiusBase ?? undefined,
+    density,
+    defaultMode: mode,
+    runtimePrefix: STUDIO_RUNTIME_PREFIX,
+    cdnBaseUrl: STUDIO_CDN_BASE_URL,
+    portableTarballUrl: GITHUB_PORTABLE_TGZ,
+    fontFiles,
+  });
+  downloadBinaryFile(PORTABLE_KIT_ZIP_FILENAME, zipBytes, 'application/zip');
+}
+
+export function buildCliSeedFlagString(seed: StudioSeedConfig): string {
+  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+  const parts = [
+    `--atmosphere ${seed.atmosphere}`,
+    `--accent "${seed.accent}"`,
+  ];
+  if (density !== 'standard') parts.push(`--density ${density}`);
+  if (seed.motion !== 'expressive') parts.push(`--motion ${seed.motion}`);
+  if (seed.lipStyle !== 'candy') parts.push(`--lip ${seed.lipStyle}`);
+  if (seed.segmentedStyle !== 'raised') {
+    parts.push(`--segmented ${seed.segmentedStyle}`);
+  }
+  if (seed.wellStyle !== 'recessed') parts.push(`--well ${seed.wellStyle}`);
+  if (seed.depth !== 1) parts.push(`--depth ${seed.depth}`);
+  if (seed.radiusBase !== null) {
+    parts.push(`--radius-base ${seed.radiusBase}`);
+  } else if (seed.radiusScale !== 1) {
+    parts.push(`--radius ${seed.radiusScale}`);
+  }
+  if (seed.typeBase !== 14) parts.push(`--type-base ${seed.typeBase}`);
+  if (seed.typeRatio !== 1.22) parts.push(`--type-ratio ${seed.typeRatio}`);
+  if (seed.sizeBase !== 36) parts.push(`--size-base ${seed.sizeBase}`);
+  if (seed.spacingBase !== 4) parts.push(`--spacing-base ${seed.spacingBase}`);
+  if (seed.durationStep !== 1) {
+    parts.push(`--duration-step ${seed.durationStep}`);
+  }
+  if (seed.headingFont !== 'Bricolage Grotesque') {
+    parts.push(`--heading-font "${seed.headingFont}"`);
+  }
+  if (seed.bodyFont !== 'Figtree') {
+    parts.push(`--body-font "${seed.bodyFont}"`);
+  }
+  if (seed.codeFont !== 'Geist Mono') {
+    parts.push(`--code-font "${seed.codeFont}"`);
+  }
+  return parts.join(' ');
+}
+
+export function buildPortableNpxCommand(seed: StudioSeedConfig): string {
+  return `npx -y -p "${GITHUB_PORTABLE_TGZ}" mehan init . --portable ${buildCliSeedFlagString(seed)}`;
+}
+
 export function isDefaultPresetState(state: FullThemeEditorState): boolean {
   const {seed, tokenOverrides, customOverrides} = state;
   if (Object.keys(tokenOverrides).length > 0 || customOverrides.length > 0) {
@@ -494,69 +729,39 @@ export function buildReactInstallSnippet(
   state: FullThemeEditorState,
   sourceMode: InstallSourceMode,
   cssMode: InstallCssMode,
-  mode: 'light' | 'dark',
-  exportedThemeTs: string,
-): {installCmd: string; cssCode: string; tsxCode: string} {
+): {installCmd: string; cssCode: string} {
   const {seed} = state;
-  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
   const pkgTarget =
-    sourceMode === 'github'
-      ? `"${GITHUB_ASTRYX_TGZ}"`
-      : sourceMode === 'local'
-        ? `"../mehan-design-system/${LOCAL_ASTRYX_TGZ_REL}"`
-        : '@mehan/astryx';
+    sourceMode === 'local'
+      ? `"../mehan-design-system/${LOCAL_ASTRYX_TGZ_REL}"`
+      : sourceMode === 'npm'
+        ? '@mehan/astryx'
+        : `"${GITHUB_ASTRYX_TGZ}"`;
   const twFlag = cssMode === 'tailwind' ? ' --tailwind' : '';
   const srcFlag =
-    sourceMode === 'github'
-      ? ' --github'
-      : sourceMode === 'local'
-        ? ' --local'
-        : ' --npm';
-  const fontFlags = [
-    seed.headingFont !== 'Bricolage Grotesque'
-      ? ` --heading-font "${seed.headingFont}"`
-      : '',
-    seed.bodyFont !== 'Figtree' ? ` --body-font "${seed.bodyFont}"` : '',
-    seed.codeFont !== 'Geist Mono' ? ` --code-font "${seed.codeFont}"` : '',
-  ].join('');
-  const scaleFlags = [
-    seed.depth !== 1 ? ` --depth ${seed.depth}` : '',
-    seed.radiusBase !== null
-      ? ` --radius-base ${seed.radiusBase}`
-      : seed.radiusScale !== 1
-        ? ` --radius ${seed.radiusScale}`
-        : '',
-    seed.typeBase !== 14 ? ` --type-base ${seed.typeBase}` : '',
-    seed.typeRatio !== 1.22 ? ` --type-ratio ${seed.typeRatio}` : '',
-    seed.sizeBase !== 36 ? ` --size-base ${seed.sizeBase}` : '',
-    seed.spacingBase !== 4 ? ` --spacing-base ${seed.spacingBase}` : '',
-    seed.durationStep !== 1 ? ` --duration-step ${seed.durationStep}` : '',
-  ].join('');
-  const tactileFlags = ` --lip ${seed.lipStyle} --segmented ${seed.segmentedStyle} --well ${seed.wellStyle}`;
-  const cliInitArgs = `init . --atmosphere ${seed.atmosphere} --accent "${seed.accent}" --density ${density} --motion ${seed.motion}${tactileFlags}${scaleFlags}${fontFlags}${twFlag}${srcFlag}`;
-  const installCmd =
-    sourceMode === 'github'
-      ? [
-          `# Option 1 — Install directly from GitHub release tarball (no local clone needed):`,
-          `pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react ${pkgTarget}`,
-          `pnpm add -D @astryxdesign/cli@~0.7.17 && pnpm exec astryx init --features agents`,
-          ``,
-          `# Option 2 — Clone repo & auto-scaffold MehanProvider.tsx + mehan.css (or pass --from mehan-${seed.atmosphere}-theme.json):`,
-          `git clone --depth 1 ${GITHUB_REPO_URL}.git ../mehan-design-system`,
-          `node "../mehan-design-system/bin/mehan.mjs" ${cliInitArgs}`,
-        ].join('\n')
-      : [
-          `# Option 1 — Auto-scaffold from a local clone (or pass --from mehan-${seed.atmosphere}-theme.json):`,
-          `node "../mehan-design-system/bin/mehan.mjs" ${cliInitArgs}`,
-          ``,
-          `# Option 2 — Install packages directly:`,
-          `pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react ${pkgTarget}`,
-          `pnpm add -D @astryxdesign/cli@~0.7.17 && pnpm exec astryx init --features agents`,
-        ].join('\n');
+    sourceMode === 'local'
+      ? ' --local'
+      : sourceMode === 'npm'
+        ? ' --npm'
+        : ' --github';
+  const seedFlags = buildCliSeedFlagString(seed);
+  const overrideCount =
+    Object.keys(state.tokenOverrides).length + state.customOverrides.length;
+  const installCmd = [
+    `npx -y -p "${GITHUB_PORTABLE_TGZ}" mehan init . ${seedFlags}${twFlag}${srcFlag}`,
+    `pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react ${pkgTarget}`,
+    `pnpm add -D @astryxdesign/cli@~0.7.17`,
+    `pnpm exec astryx init --features agents`,
+  ].join('\n');
 
   const isPreset = isDefaultPresetState(state);
   const slug = `mehan-${seed.atmosphere}`;
-  const camel = `${slug.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())}Theme`;
+  const overrideNotice =
+    overrideCount > 0
+      ? [
+          `/* + ${overrideCount} active token/component override(s) included automatically in "Copy AI IDE prompt" */`,
+        ]
+      : [];
 
   const cssCode =
     cssMode === 'tailwind'
@@ -570,6 +775,7 @@ export function buildReactInstallSnippet(
           `@import "@mehan/astryx/fonts.css";`,
           ...(isPreset ? [`@import "@mehan/astryx/themes/${slug}.css";`] : []),
           `@import "@mehan/astryx/styles.css";`,
+          ...overrideNotice,
         ].join('\n')
       : [
           `/* src/mehan.css — Standard CSS Cascade */`,
@@ -578,107 +784,47 @@ export function buildReactInstallSnippet(
           `@import "@mehan/astryx/fonts.css";`,
           ...(isPreset ? [`@import "@mehan/astryx/themes/${slug}.css";`] : []),
           `@import "@mehan/astryx/styles.css";`,
+          ...overrideNotice,
         ].join('\n');
 
-  const tsxCode = isPreset
-    ? `'use client';
-
-import './mehan.css';
-import {
-  Button,
-  Card,
-  Heading,
-  LayerProvider,
-  Stack,
-  TextInput,
-} from '@astryxdesign/core';
-import {Theme} from '@astryxdesign/core/theme';
-import {${camel}} from '@mehan/astryx/themes/${slug}';
-
-export function App() {
-  return (
-    <Theme theme={${camel}} mode="${mode}">
-      <LayerProvider>
-        <Card maxWidth={480}>
-          <Stack gap={4}>
-            <Heading level={2}>Workspace settings</Heading>
-            <TextInput
-              label="Project name"
-              value="Porcelain Workspace"
-              onChange={() => {}}
-            />
-            <Button variant="primary" label="Save changes" />
-          </Stack>
-        </Card>
-      </LayerProvider>
-    </Theme>
-  );
-}`
-    : `${exportedThemeTs}
-
-// src/App.tsx
-import './mehan.css';
-import {
-  Button,
-  Card,
-  Heading,
-  LayerProvider,
-  Stack,
-  TextInput,
-} from '@astryxdesign/core';
-import {Theme} from '@astryxdesign/core/theme';
-
-export function App() {
-  return (
-    <Theme theme={customMehanTheme} mode="${mode}">
-      <LayerProvider>
-        <Card maxWidth={480}>
-          <Stack gap={4}>
-            <Heading level={2}>Workspace settings</Heading>
-            <TextInput
-              label="Project name"
-              value="Porcelain Workspace"
-              onChange={() => {}}
-            />
-            <Button variant="primary" label="Save changes" />
-          </Stack>
-        </Card>
-      </LayerProvider>
-    </Theme>
-  );
-}`;
-
-  return {installCmd, cssCode, tsxCode};
+  return {installCmd, cssCode};
 }
 
 export function buildAgentSetupPrompt(
   state: FullThemeEditorState,
   sourceMode: InstallSourceMode,
   cssMode: InstallCssMode,
+  exportedThemeTs?: string,
 ): string {
   const {seed} = state;
-  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+  const density = resolveSeedDensity(seed);
   const pkgTarget =
-    sourceMode === 'github'
-      ? `"${GITHUB_ASTRYX_TGZ}"`
-      : sourceMode === 'local'
-        ? `"../mehan-design-system/${LOCAL_ASTRYX_TGZ_REL}"`
-        : `@mehan/astryx`;
+    sourceMode === 'local'
+      ? `"../mehan-design-system/${LOCAL_ASTRYX_TGZ_REL}"`
+      : sourceMode === 'npm'
+        ? `@mehan/astryx`
+        : `"${GITHUB_ASTRYX_TGZ}"`;
   const srcFlag =
-    sourceMode === 'github'
-      ? ' --github'
-      : sourceMode === 'local'
-        ? ' --local'
-        : ' --npm';
+    sourceMode === 'local'
+      ? ' --local'
+      : sourceMode === 'npm'
+        ? ' --npm'
+        : ' --github';
+  const twFlag = cssMode === 'tailwind' ? ' --tailwind' : '';
+  const seedFlags = buildCliSeedFlagString(seed);
   const accentNote = isPresetAccent(seed.accent)
     ? seed.accent
     : `${seed.accent} (custom OKLCH hex)`;
   const overrideCount =
     Object.keys(state.tokenOverrides).length + state.customOverrides.length;
+  const themeOverrideBlock =
+    overrideCount > 0 && exportedThemeTs
+      ? `\n\nExact customized \`src/theme.ts\` (including all ${overrideCount} active token/component overrides — pass this theme object into \`<MehanProvider>\` / \`<Theme>\`):\n\`\`\`ts\n${exportedThemeTs}\n\`\`\``
+      : '';
 
   return `Set up Mehan Design System (powered by Meta Astryx ~0.7.17) in this repository with these exact settings:
 - Repository source: ${GITHUB_REPO_URL}
-- Atmosphere: ${seed.atmosphere}
+- Atmosphere: ${seed.atmosphere} (${density} density)
 - Accent: ${accentNote}
 - Tactile surface: lip=${seed.lipStyle}, segmented=${seed.segmentedStyle}, input=${seed.wellStyle}, depth=${seed.depth}
 - Typography & Scale: heading="${seed.headingFont}", body="${seed.bodyFont}", base=${seed.typeBase}px, ratio=${seed.typeRatio}, sizeBase=${seed.sizeBase}px, spacingBase=${seed.spacingBase}px
@@ -686,12 +832,16 @@ export function buildAgentSetupPrompt(
 - Custom token/component overrides: ${overrideCount}
 - CSS stack: ${cssMode === 'tailwind' ? 'Tailwind CSS v4 (@layer bridge + @astryxdesign/core/tailwind-theme.css)' : 'Plain CSS'}
 
-Steps to execute:
-1. Install packages directly from GitHub: \`pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react ${pkgTarget}\` and dev dependency \`pnpm add -D @astryxdesign/cli@~0.7.17\` (or if \`mehan-design-system\` is cloned alongside this repo, run \`node "../mehan-design-system/bin/mehan.mjs" init . --atmosphere ${seed.atmosphere} --accent "${seed.accent}" --depth ${seed.depth} --density ${density} --motion ${seed.motion} --lip ${seed.lipStyle} --segmented ${seed.segmentedStyle} --well ${seed.wellStyle} --heading-font "${seed.headingFont}" --body-font "${seed.bodyFont}"${cssMode === 'tailwind' ? ' --tailwind' : ''}${srcFlag}\`).
-2. Run \`pnpm exec astryx init --features agents\` so Astryx + Mehan UX & Copywriting docs are indexed for AI agents.
-3. Wrap the root application in \`<MehanProvider>\` (generated by \`mehan.mjs init\`) or \`<Theme theme={customMehanTheme}><LayerProvider>{children}</LayerProvider></Theme>\`, and include \`MEHAN_THEME_INIT_SCRIPT\` (exported from \`@mehan/astryx\`) in \`<head>\` if using Next.js / SSR to prevent dark-mode FOUC.
+Steps to execute (zero local clone required):
+1. Auto-scaffold \`MehanProvider.tsx\`, \`mehan.css\`, and AI compliance rules (\`.agents/rules/mehan-design-system.md\`, \`AGENTS.md\`, \`CLAUDE.md\`):
+   \`npx -y -p "${GITHUB_PORTABLE_TGZ}" mehan init . ${seedFlags}${twFlag}${srcFlag}\`
+2. Install packages directly from the evergreen GitHub release tarball (requires Node.js >= 22.13 & React >= 19):
+   \`pnpm add @astryxdesign/core@~0.7.17 @stylexjs/stylex@^0.19.0 lucide-react ${pkgTarget}\`
+   \`pnpm add -D @astryxdesign/cli@~0.7.17\`
+   \`pnpm exec astryx init --features agents\`
+3. Wrap the root application in \`<MehanProvider>\` and include \`MEHAN_THEME_INIT_SCRIPT\` (exported from \`@mehan/astryx\`) in \`<head>\` if using Next.js / SSR to prevent dark-mode FOUC.
 4. Read all 7 Mehan UX, Copywriting, Spatial Hierarchy & Runtime Hook guides before building screens: \`pnpm exec astryx docs mehan-design-rules\`, \`mehan-ux-complexity\`, \`mehan-copy-and-states\`, \`mehan-ergonomics-and-motion\`, \`mehan-forms-and-i18n\`, \`mehan-page-archetypes\`, and \`mehan-runtime-hooks\`.
-5. Use \`@astryxdesign/core\`'s WAI-ARIA primitives as the core foundation alongside \`@${STUDIO_RUNTIME_PREFIX}/astryx\`'s ${MEHAN_ASTRYX_CATALOG.length} universal extension components & layouts (${MEHAN_ASTRYX_CATALOG.map(c => `\`${c.name}\``).join(', ')}), ergonomic runtime hooks (\`useMehanShortcuts\`, \`usePrimaryAction\`, \`useAutoDraft\`, \`useUnsavedGuard\`, \`useMehanViewport\`), and \`@${STUDIO_RUNTIME_PREFIX}/astryx/dna\` utilities (\`createHistoryStore\`, \`formatNumber\`, \`formatCurrency\`, \`formatBytes\`, \`validateFile\`, \`auditMehanThemeContrast\`).`;
+5. Use \`@astryxdesign/core\`'s WAI-ARIA primitives alongside \`@${STUDIO_RUNTIME_PREFIX}/astryx\`'s ${MEHAN_ASTRYX_CATALOG.length} universal extension components (${MEHAN_ASTRYX_CATALOG.map(c => `\`${c.name}\``).join(', ')}), and verify \`npx -y -p "${GITHUB_PORTABLE_TGZ}" mehan doctor .\` passes with 0 compliance issues.${themeOverrideBlock}`;
 }
 
 export function buildThemeCommitPrompt(exportedThemeTs: string): string {

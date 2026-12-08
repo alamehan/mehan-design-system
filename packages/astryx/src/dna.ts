@@ -1,5 +1,6 @@
 export {
   EMPTY_SCENE_PRESET_IDS,
+  MEHAN_ACCENT_ALIASES,
   MEHAN_ACCENT_PRESETS,
   MEHAN_ATMOSPHERE_IDS,
   MEHAN_ATMOSPHERES,
@@ -39,6 +40,7 @@ export {
   renderModalVignetteSvg,
   resolveMehanAccent,
   resolveMehanDna,
+  resolvePresetAccentId,
   rgbToHex,
   scopeSceneSvg,
   suggestOklchHarmonies,
