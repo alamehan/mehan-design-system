@@ -391,7 +391,7 @@ export function generatePortableCss(
           ]
         : [];
     return [
-      `/* Mehan Portable CSS v1.2.0 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
+      `/* Mehan Portable CSS v1.3.0 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
       `:root{color-scheme:light;${baseParameterizedVarsBlock(dna, 'light')}}`,
       ...(customOptions.explicitThemeAttrOnly
         ? []
@@ -405,7 +405,7 @@ export function generatePortableCss(
   }
 
   const lines: string[] = [
-    '/* Mehan Portable CSS v1.2.0 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
+    '/* Mehan Portable CSS v1.3.0 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
   ];
 
   const def = resolveMehanDna({
@@ -607,11 +607,13 @@ Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile
    - **Focused Sequential Flow / Wizard:** \`<Stepper>\` + \`useAutoDraft\` + calm single-column task card.
    - **Executive Analytics & Operations:** \`<= 4\` \`<MetricCard>\`s + \`<DataChart>\` + filterable \`<Table>\` inside \`<div className="mehan-table-scroll">\` + slide-over \`<Drawer>\`.
 
-## 2. Mehan Spatial, UX & Copywriting Standards ("Zero Dead Controls")
-1. **Calm Monochrome-to-Primary Visual Forms:** Use \`<ChoiceTiles>\` paired with \`<VisualTile>\` (\`88×44\` \`currentColor\` schematics) or \`<MaterialGem>\` (\`22px\` 3D spheres) for 2–6 visual choices so unselected tiles stay calm neutral and only the selected \`aria-checked="true"\` tile lights up in brand accent. Keep \`<SegmentedControl>\` strictly single-row (\`2–4\` concise items); switch \`4+\` or long mobile options to \`<Selector placement="below">\`.
-2. **Two-Tier Floating 2.5D Empty States (\`<= 2\` Controls):** Use \`<MehanEmptyState scene="workbench | canvas | document | atlas | media | vault" />\` (or \`tier="compact"\` in side rails) with **zero** stage baseplate rectangles and **zero** \`1px dashed\` borders (reserve dashed borders strictly for \`<FileInput mode="dropzone">\` / \`<ImageWell>\`). Keep empty-state actions to **at most 2 top-level controls**, grouping extra starter samples inside \`secondaryAction.items\` (\`<SplitButton variant="secondary">\`).
-3. **Role-Based Dialogs & Consequence Vignettes:** Standard \`<Dialog>\` / \`<Drawer>\` overlays include \`<DialogHeader onOpenChange={...}>\` (\`X\`, \`Escape\`, backdrop click). Irreversible or state-replacing confirmations use \`<ConfirmDialog kind="delete | reset | replace | restore" />\` (\`role="alertdialog"\`, top 2.5D \`<ModalVignette>\`, **no** \`X\` button, backdrop-click disabled, \`Cancel\` auto-focused, verb-first \`actionLabel\`).
-4. **7-Role Custom Component Derivation Recipe:** Whenever a domain requires a custom widget (timeline track, node graph, audio deck, Kanban card), build it strictly from Mehan tokens: \`var(--mehan-socket)\` (grooves), \`var(--mehan-well)\` + \`var(--mehan-shadow-well)\` (recessed inputs), \`var(--mehan-paper)\` (canvas), \`var(--mehan-tray)\` + \`var(--mehan-shadow-tray)\` (inner groups — never white card-inside-card!), \`var(--color-background-card)\` + \`var(--shadow-low)\` (cards), \`var(--mehan-raised-grad)\` + \`var(--mehan-shadow-raised)\` (buttons/pills), and \`var(--mehan-float)\` + \`var(--shadow-med)\` (popovers), with \`--focus-outline-color\` on \`:focus-visible\` and \`>= 44px\` touch targets.
+## 2. Mehan Spatial, UX & Copywriting Standards ("Zero Dead Controls & Zero Native Leakage")
+1. **Flow-Safe UI/UX Co-Evolution (\`Preserve-or-Compress\`):** When redesigning or refactoring a screen, preserve \`100%\` of existing user capabilities, shortcuts, and state recovery while keeping primary-task interaction steps \`<= before\`. Never hide frequent actions behind extra menus/drawers for faux minimalism, and keep at most \`1\` dominant \`variant="primary"\` CTA per decision group.
+2. **Zero-Tolerance Strict Component Governance (4-Step Ladder):** Never render unstyled native HTML controls (\`button\`, \`input\`, \`select\`, \`textarea\`, \`details\`, \`dialog\`, \`progress\`, \`meter\`, or bare \`table\`), and never use \`<TextInput type="date|color|range|number">\` (route to \`<DateInput>\`, \`<ColorPicker>\`, \`<PrecisionSlider>\`, \`<NumberInput>\`). Always use \`@astryxdesign/core\` + \`@${prefix}/astryx\` first; if a bespoke domain widget has no catalog primitive, derive it strictly from Mehan's 7-role tactile tokens and mark the root element with \`data-mehan-custom="<reason>"\`.
+3. **Calm Monochrome-to-Primary Visual Forms:** Use \`<ChoiceTiles>\` paired with \`<VisualTile>\` (\`88×44\` \`currentColor\` schematics) or \`<MaterialGem>\` (\`22px\` 3D spheres) for 2–6 visual choices so unselected tiles stay calm neutral and only the selected \`aria-checked="true"\` tile lights up in brand accent. Keep \`<SegmentedControl>\` strictly single-row (\`2–4\` concise items); switch \`4+\` or long mobile options to \`<Selector placement="below">\`.
+4. **Two-Tier Floating 2.5D Empty States (\`<= 2\` Controls):** Use \`<MehanEmptyState scene="workbench | canvas | document | atlas | media | vault" />\` (or \`tier="compact"\` in side rails) with **zero** stage baseplate rectangles and **zero** \`1px dashed\` borders (reserve dashed borders strictly for \`<FileInput mode="dropzone">\` / \`<ImageWell>\`). Keep empty-state actions to **at most 2 top-level controls**, grouping extra starter samples inside \`secondaryAction.items\` (\`<SplitButton variant="secondary">\`).
+5. **Role-Based Dialogs & Consequence Vignettes:** Standard \`<Dialog>\` / \`<Drawer>\` overlays include \`<DialogHeader onOpenChange={...}>\` (\`X\`, \`Escape\`, backdrop click). Irreversible or state-replacing confirmations use \`<ConfirmDialog kind="delete | reset | replace | restore" />\` (\`role="alertdialog"\`, top 2.5D \`<ModalVignette>\`, **no** \`X\` button, backdrop-click disabled, \`Cancel\` auto-focused, verb-first \`actionLabel\`).
+6. **7-Role Custom Component Derivation Recipe:** Whenever a domain requires a custom widget (timeline track, node graph, audio deck, Kanban card), build it strictly from Mehan tokens: \`var(--mehan-socket)\` (grooves), \`var(--mehan-well)\` + \`var(--mehan-shadow-well)\` (recessed inputs), \`var(--mehan-paper)\` (canvas), \`var(--mehan-tray)\` + \`var(--mehan-shadow-tray)\` (inner groups — never white card-inside-card!), \`var(--color-background-card)\` + \`var(--shadow-low)\` (cards), \`var(--mehan-raised-grad)\` + \`var(--mehan-shadow-raised)\` (buttons/pills), and \`var(--mehan-float)\` + \`var(--shadow-med)\` (popovers), with \`--focus-outline-color\` on \`:focus-visible\`, \`>= 44px\` touch targets, and explicit \`data-mehan-custom="<reason>"\`.
 
 ## 3. Verified Core & Extension Prop Quick Reference (Do Not Invent Props!)
 - **\`StudioShell\`** (\`@mehan/astryx\`): \`<StudioShell topbar={<HStack ... />} startRail={{ title: 'Layers', content: ... }} endInspector={{ title: 'Properties', content: ... }} statusBar={<Text type="supporting">Ready</Text>}>{stage}</StudioShell>\`
@@ -631,7 +633,8 @@ ${autoSyncedExtensionLines}
 ## 5. Pre-Delivery Self-Audit Checklist
 - [ ] Zero Studio theme-picker UI, zero theme badge in the header, and zero \`"M"\` monogram.
 - [ ] Zero \`1px dashed\` borders on non-dropzone empty states and zero \`calc(100dvh - ...)\` height math.
-- [ ] Mobile \`375px\`: sticky header \`<= 240px\`, \`SegmentedControl\` stays single-row (or switches to \`Selector placement="below"\`), and \`0px\` horizontal overflow.
+- [ ] Zero raw unstyled HTML controls (\`<select>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, bare \`<table>\`, or \`<TextInput type="date|color|range|number">\`); custom widgets carry \`data-mehan-custom="..."\`.
+- [ ] Mobile \`360px–375px\`: sticky header \`<= 240px\`, long status badges wrap cleanly inside cards, \`SegmentedControl\` stays single-row (or switches to \`Selector placement="below"\`), and \`0px\` horizontal overflow.
 - [ ] Every \`<Selector>\` has \`placement="below"\` and every custom HTML \`<button type="button">\` declares \`type="button"\`.
 
 ## 6. Starter Single-File HTML Template (Build Inside \`<script type="text/tsx">\`)
@@ -1409,18 +1412,19 @@ export function generateOfflineAiPrototypeKit(
 Use the embedded **Mehan Portable CSS + Minified Progressive Runtime** below to build a tactile, clear, accessible single-file HTML app (or Vue / Svelte / HTMX / lightweight React view) that renders **100% natively inside ChatGPT Canvas, Gemini Canvas, Claude Artifacts, and local offline browsers** with zero external \`<script src>\` tags, zero build step, and 100% Mehan visual & UX compliance.
 
 ## 1. Visual Surfaces, Closed Vocabulary & UX Laws (Non-Negotiable)
-1. **Closed Vocabulary — Never Invent Utility Classes:** \`.mh-*\` is a semantic component kit, **NOT** Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-text-sm\`, \`.mh-btn-outline\`, or \`.mh-card-header\`. Use only the documented \`.mh-*\` classes below plus standard CSS / \`var(--mh-*)\` tokens for custom domain layout, and ensure \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
-2. **Product Identity Lock:** Give the app its own domain title and a sculpted \`.mh-icon-tile\` multi-layer geometric SVG emblem (\`data-size="sm" data-motion="hover"\` — calm at rest in topbars; never a single-letter \`<text>\` \`"M"\` monogram). **Never** render a 12-theme picker or theme-preset badge; use an icon-only Moon/Sun \`<button type="button" class="mh-icon-btn is-ghost" data-mh-theme-toggle aria-label="Toggle color mode">\` in the header.
-3. **7-Role Tactile Surface Hierarchy (Zero Hard Outlines):**
+1. **Closed Vocabulary — Never Invent Utility Classes (Zero Native HTML Leakage):** \`.mh-*\` is a semantic component kit, **NOT** Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-text-sm\`, \`.mh-btn-outline\`, or \`.mh-card-header\`. Every interactive \`button\`, \`input\`, \`select\`, \`textarea\`, \`details\`, \`dialog\`, \`progress\`, \`meter\`, and \`table\` must carry an official \`.mh-*\` class (or explicit \`data-mh-custom="<reason>"\` when built strictly from \`var(--mh-*)\` tokens). Note: \`<select class="mh-select">\` automatically hydrates into a tactile custom floating Listbox (top-layer \`<dialog>\`-safe!) with zero stiff OS-native dropdown chrome. Ensure \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
+2. **Flow-Safe UI/UX Co-Evolution (\`Preserve-or-Compress\`):** Preserve \`100%\` of user tasks, shortcuts, and state recovery; keep primary-task steps \`<= before\` and \`<= 1\` dominant \`.mh-btn-primary\` CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`). On narrow mobile (\`360px–375px\`), long \`.mh-badge\` pills and standalone buttons wrap gracefully with \`0px\` outer or inner card overflow.
+3. **Product Identity Lock:** Give the app its own domain title and a sculpted \`.mh-icon-tile\` multi-layer geometric SVG emblem (\`data-size="sm" data-motion="hover"\` — calm at rest in topbars; never a single-letter \`<text>\` \`"M"\` monogram). **Never** render a 12-theme picker or theme-preset badge; use an icon-only Moon/Sun \`<button type="button" class="mh-icon-btn is-ghost" data-mh-theme-toggle aria-label="Toggle color mode">\` in the header.
+4. **7-Role Tactile Surface Hierarchy (Zero Hard Outlines):**
    - Page background: \`var(--mh-paper)\` · Primary card: \`.mh-card\` (\`var(--mh-surface)\` + \`var(--mh-shadow-card)\`) · Inner grouping box: \`.mh-tray\` (\`var(--mh-tray)\` + \`var(--mh-shadow-tray)\` — never nest white \`.mh-card\` inside \`.mh-card\`) · Recessed input/track: \`.mh-well\` (\`var(--mh-well)\` + \`var(--mh-shadow-well)\`) · Control groove: \`var(--mh-socket)\` · Raised button/pill: \`var(--mh-raised-grad)\` + \`var(--mh-shadow-raised)\` · Floating overlay: \`var(--mh-float)\`.
-   - **Custom Component Derivation:** Build any custom domain widget (timeline, node graph, audio deck, Kanban card) strictly from these 7 token roles, with neutral \`--mh-ink\` \`:focus-visible\` outlines (\`Focus != Selection\`) and \`>= 44px\` coarse-pointer hit areas.
-4. **Choose the Matching Spatial Archetype:**
+   - **Custom Component Derivation:** Build any custom domain widget (timeline, node graph, audio deck, Kanban card) strictly from these 7 token roles, with neutral \`--mh-ink\` \`:focus-visible\` outlines (\`Focus != Selection\`), \`>= 44px\` coarse-pointer hit areas, and explicit \`data-mh-custom="<reason>"\`.
+5. **Choose the Matching Spatial Archetype:**
    - **Full-Viewport Creative / IDE Studio:** \`.mh-studio-shell\` (\`100dvh\` zero-outer-scroll flex chain: \`.mh-studio-topbar\` + \`.mh-studio-body\` > \`aside.mh-studio-rail\` + \`.mh-studio-stage\` + \`aside.mh-studio-rail.is-end\` + \`.mh-studio-statusbar\`), toggled via \`<button type="button" class="mh-panel-toggle" data-mh-panel-toggle="left-rail" aria-label="Toggle explorer">\` (\`Ctrl/⌘ + \\\`).
    - **2-Pane Form + Live Result:** \`.mh-workspace.is-2col\` (\`.mh-ws-pane\` + \`.mh-ws-main\`).
    - **3-Pane Explorer:** \`.mh-workspace\` or \`.mh-column-view\` + \`<dialog class="mh-drawer">\`.
    - **Focused Wizard / Utility:** \`.mh-stepper > .mh-step\` + centered \`.mh-card\`.
    - **Operations / Analytics Dashboard:** \`<= 4\` \`.mh-metric\` cards + \`.mh-chart\` + \`.mh-table-wrap > .mh-table\` + slide-over \`<dialog class="mh-drawer">\`.
-5. **Every HTML Button Must Declare \`type="button"\`** (unless submitting a \`<form>\` via \`type="submit"\`), and **never** put \`aria-selected\` on segmented/choice buttons (use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\`).
+6. **Every HTML Button Must Declare \`type="button"\`** (unless submitting a \`<form>\` via \`type="submit"\`), and **never** put \`aria-selected\` on segmented/choice buttons (use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\`).
 
 ## 2. Verified \`.mh-*\` Component Markup Recipes
 - **Buttons & SplitButton (\`<= 2\` top-level actions per empty state / section header):**
@@ -1613,6 +1617,7 @@ ${compactCss}
               <div>
                 <h1 id="gates-heading" class="mh-h2">Deployment checklist</h1>
                 <p class="mh-muted">Verify automated gates before promoting the production bundle.</p>
+                <span class="mh-badge mh-badge-info" id="canary-status-badge" style="margin-top:6px">Canary promotion · Asia Pacific edge checks active</span>
               </div>
               <button type="button" class="mh-btn mh-btn-ghost mh-btn-sm" data-mh-modal-open="reset-confirm-dlg">Reset gates</button>
             </div>
@@ -1695,6 +1700,14 @@ ${compactCss}
       <label class="mh-field">
         <span class="mh-label">Owner</span>
         <input class="mh-input" id="new-gate-owner" placeholder="For example: Platform Reliability" />
+      </label>
+      <label class="mh-field">
+        <span class="mh-label">Rollout tier</span>
+        <select class="mh-select" id="new-gate-tier">
+          <option value="canary">Regional canary (5%)</option>
+          <option value="staging">Pre-production staging</option>
+          <option value="global">Global production</option>
+        </select>
       </label>
     </div>
     <div class="mh-modal-footer">
@@ -1910,21 +1923,24 @@ export function buildPortableAgentRuleMarkdown(
 
 > Active across Antigravity (\`.agents/rules/\`), Claude Code (\`CLAUDE.md\`), Cursor / Codex / Windsurf (\`AGENTS.md\`), and Chat AI attachments.
 
-1. **Closed Vocabulary — Never Invent Utility Classes:**
+1. **Closed Vocabulary & Zero Raw Native HTML Leakage (4-Step Ladder):**
    - \`.mh-*\` is a semantic component system, **not** Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-text-sm\`, or \`.mh-btn-outline\`.
-   - Every interactive \`<button>\`, \`<input>\`, \`<select>\`, and \`<textarea>\` must use official Mehan classes (\`.mh-btn\`, \`.mh-icon-btn\`, \`.mh-panel-toggle\`, \`.mh-input\`, \`.mh-select\`, \`.mh-textarea\`, \`.mh-check\`, \`.mh-radio\`, \`.mh-range\`, \`.mh-switch\`, \`.mh-choice\`, \`.mh-chip\`, \`.mh-tab\`) and every HTML \`<button>\` must declare \`type="button"\` (or \`type="submit"\` inside forms).
-2. **Product Identity Lock:**
+   - Every interactive \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, and \`<table>\` must use official Mehan classes (\`.mh-btn\`, \`.mh-icon-btn\`, \`.mh-panel-toggle\`, \`.mh-input\`, \`.mh-select\` [auto-hydrates into custom floating Listbox], \`.mh-textarea\`, \`.mh-check\`, \`.mh-radio\`, \`.mh-range\`, \`.mh-switch\`, \`.mh-choice\`, \`.mh-chip\`, \`.mh-tab\`, \`.mh-table\`, \`.mh-modal\`/\`.mh-drawer\`), or explicitly mark token-derived custom widgets with \`data-mh-custom="<reason>"\`. Every HTML \`<button>\` must declare \`type="button"\` (or \`type="submit"\` inside forms).
+2. **Flow-Safe UI/UX Co-Evolution (\`Preserve-or-Compress\`):**
+   - Preserve \`100%\` of existing user capabilities, shortcuts, and state recovery; keep primary-task interaction steps \`<= before\` and \`<= 1\` dominant \`.mh-btn-primary\` CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`).
+   - Mobile \`360px–375px\` containment: long status \`.mh-badge\` pills and standalone buttons wrap cleanly inside narrow cards with \`0px\` horizontal overflow.
+3. **Product Identity Lock:**
    - Give the application its own domain title and a sculpted multi-layer SVG \`.mh-icon-tile\` (\`data-size="sm" data-motion="hover"\` — calm at rest in headers; never a single-letter \`<text>\` monogram).
    - Never render a 12-theme switcher or theme-preset badge in product headers; use an icon-only Moon/Sun \`[data-mh-theme-toggle]\` button.
-3. **7-Role Tactile Surface Hierarchy (Zero Hard Outlines):**
+4. **7-Role Tactile Surface Hierarchy (Zero Hard Outlines):**
    - Derive custom domain widgets strictly from \`var(--mh-socket)\`, \`var(--mh-well)\` (\`.mh-well\`), \`var(--mh-paper)\`, \`var(--mh-tray)\` (\`.mh-tray\` — never nest white \`.mh-card\` inside \`.mh-card\`), \`var(--mh-surface)\` (\`.mh-card\`), \`var(--mh-raised-grad)\`, and \`var(--mh-float)\`.
    - Separate neutral keyboard \`:focus-visible\` outlines (\`2px solid var(--mh-ink)\`) from brand selection (\`--mh-accent\`).
-4. **Spatial Layout, Calm Visual Forms, 2.5D Empty States & Consequence Vignettes:**
+5. **Spatial Layout, Calm Visual Forms, 2.5D Empty States & Consequence Vignettes:**
    - Full-viewport creative/IDE tools use \`.mh-studio-shell\` (\`100dvh\`, zero \`calc(100vh - ...)\`).
    - Visual choices use \`.mh-choice-tiles\` (\`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\` — never \`aria-selected\` on radio/segmented buttons). Keep \`.mh-seg\` single-row (\`2–4\` short labels).
    - Empty states use \`.mh-empty\` + \`[data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"]\` with **zero** \`dashed\` borders (reserve \`.mh-dropzone\` strictly for file upload) and \`<= 2\` top-level action buttons (group extras inside \`.mh-split\`).
    - Destructive/state-replacing confirmations use \`<dialog class="mh-modal" role="alertdialog">\` + \`[data-mh-vignette="delete|reset|replace|restore"]\`, **no** header \`✕\` close button, and auto-focused \`Cancel\`.
-5. **Automated Compliance Verification (\`0\` Issues Required):**
+6. **Automated Compliance Verification (\`0\` Issues Required):**
    - In browser runtime: verify \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\` (or open with \`?mh-doctor=1\`).
    - In terminal / CI (zero clone required):
      \`\`\`bash
@@ -1964,12 +1980,12 @@ Read the attached **\`mehan-portable-kit.zip\`** archive thoroughly before writi
 ${fontsSnippet}
 \`\`\`
 - **Closed Vocabulary (Anti-Tailwind Rule):** \`.mh-*\` is a semantic component kit, NOT Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-btn-outline\`, or \`.mh-text-sm\`. Use only real classes from \`mehan/mehan-theme.css\` plus standard CSS / \`var(--mh-*)\` tokens for custom domain widgets.
-- **Strict Mehan Craft Checklist:**
+- **Strict Mehan Craft & Flow-Safe UX Checklist:**
   1. Product Identity: Custom domain title + multi-layer SVG \`.mh-icon-tile\` (\`data-size="sm" data-motion="hover"\`), icon-only \`[data-mh-theme-toggle]\` Moon/Sun button, zero theme-picker chrome, zero \`<text>\` single-letter monograms.
-  2. Every \`<button>\` has explicit \`type="button"\` (or \`type="submit"\`), and \`.mh-seg\` / \`.mh-choice-tiles\` use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\` (never \`aria-selected\`).
-  3. Empty states use \`.mh-empty\` + \`<div class="mh-empty-scene" data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"></div>\` with zero \`dashed\` borders and \`<= 2\` top-level buttons (group extra samples in \`.mh-split\`).
+  2. Zero Native HTML Leakage: Every \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, and \`<table>\` carries an official \`.mh-*\` class (or \`data-mh-custom="<reason>"\` when built strictly from \`var(--mh-*)\` tokens). \`<select class="mh-select">\` automatically hydrates into a custom floating Listbox (no stiff OS dropdown!). Every \`<button>\` declares \`type="button"\` (or \`type="submit"\`), and \`.mh-seg\` / \`.mh-choice-tiles\` use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\` (never \`aria-selected\`).
+  3. Flow-Safe UX & Empty States: Preserve 100% of user tasks without hiding frequent controls behind extra menus; keep \`<= 1\` \`.mh-btn-primary\` per decision group; use \`.mh-empty\` + \`<div class="mh-empty-scene" data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"></div>\` with zero \`dashed\` borders and \`<= 2\` top-level buttons (group extra samples in \`.mh-split\`).
   4. Irreversible confirmations use \`<dialog class="mh-modal" role="alertdialog">\` + \`<div data-mh-vignette="delete|reset|replace|restore"></div>\` with no header \`✕\` button.
-  5. Mobile \`375px\` & Desktop \`1366px\` have \`0px\` horizontal overflow, and \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
+  5. Mobile \`360px–375px\` & Desktop \`1366px\`: long status \`.mh-badge\` pills wrap cleanly inside narrow cards, \`0px\` outer/inner horizontal overflow, and \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
 
 ### Build This Application:
 [DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:

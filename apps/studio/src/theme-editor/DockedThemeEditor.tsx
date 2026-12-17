@@ -593,6 +593,7 @@ export function DockedThemeEditor({
           <button
             type="button"
             className="te-sheet-grab-zone"
+            data-mehan-custom="studio-sheet-grab"
             aria-label={
               isId
                 ? `Atur tinggi panel Theme Editor (${sheetDetent === 'expanded' ? 'penuh' : sheetDetent === 'compact' ? 'ringkas' : 'standar'})`
@@ -1009,6 +1010,7 @@ export function DockedThemeEditor({
                           role="radio"
                           aria-checked={selected}
                           className={`te-atmosphere-chip ${selected ? 'is-selected' : ''}`}
+                          data-mehan-custom="studio-atmosphere-swatch"
                           onClick={() =>
                             updateSeed(
                               {atmosphere: atmId},
@@ -1290,6 +1292,7 @@ export function DockedThemeEditor({
                         key={id}
                         type="button"
                         className={`te-unified-card ${activeUnifiedPreset === id ? 'is-active' : ''}`}
+                        data-mehan-custom="studio-scale-preset-card"
                         onClick={() =>
                           updateSeed(
                             {
@@ -1865,6 +1868,7 @@ export function DockedThemeEditor({
                   role="tab"
                   aria-selected={advGroup === key}
                   className={`te-adv-pill ${advGroup === key ? 'is-active' : ''}`}
+                  data-mehan-custom="studio-token-group-tab"
                   onClick={() => setAdvGroup(key)}
                 >
                   {isId ? ADV_GROUP_LABELS_ID[key] : grp.label}

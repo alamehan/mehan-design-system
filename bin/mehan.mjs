@@ -33,9 +33,9 @@ function readJsonSafe(filePath) {
 function readWorkspaceVersion() {
   try {
     const pkg = readJsonSafe(path.join(cliRoot, 'package.json'));
-    return typeof pkg.version === 'string' ? pkg.version : '1.2.0';
+    return typeof pkg.version === 'string' ? pkg.version : '1.3.0';
   } catch {
-    return '1.2.0';
+    return '1.3.0';
   }
 }
 
@@ -511,11 +511,15 @@ function buildConsumerAgentRulesMarkdown(
 Follow these binding UI & UX rules whenever creating or editing views in this project:
 
 1. **Product Identity Lock:** Give this product its own domain name and a sculpted multi-element geometric emblem (${isReact ? '`<IconTile motion="hover" size="sm">`' : '`.mh-icon-tile[data-motion="hover"]`'} — calm at rest in topbars). **Never** render Mehan Studio's 12-theme picker, a theme-preset badge, or a single-letter \`"M"\` monogram; expose only an icon-only Moon/Sun Light/Dark toggle in the header.
-2. **Closed Vocabulary & Zero Raw Unstyled HTML Controls:** Never leave raw \`<button>\`, \`<input>\`, \`<select>\`, or \`<textarea>\` elements unstyled (${isReact ? `use \`@astryxdesign/core\` + \`${scope}/astryx\` components, and enable \`${scope}/astryx/eslint\`` : 'use `.mh-btn`, `.mh-input`, `.mh-select`, `.mh-textarea`, and always declare `type="button"` on non-submit buttons'}). Never invent Tailwind-like utility classes (\`.mh-flex\`, \`.mh-p-4\`, \`.mh-btn-outline\`).
-3. **7-Role Tactile Surface Hierarchy & Custom Widgets:** Derive all custom domain surfaces strictly from Mehan tokens (\`socket < well < paper < tray < surface < raised < float\`). Place inner groups inside \`tray\` (${isReact ? '`var(--mehan-tray)` + `var(--mehan-shadow-tray)`' : '`.mh-tray`'}) rather than nesting white card-inside-card, keep \`:focus-visible\` neutral ink (\`Focus != Selection\`), and guarantee \`>= 44px\` touch targets on coarse pointers.
-4. **Spatial Shell Ergonomics (Zero \`calc(100dvh - ...)\`):** Use ${isReact ? '`<StudioShell>` (`100dvh` flex chain with `minHeight: 0` panes) for full-viewport studios/IDEs or `<WorkspaceLayout>` for multi-pane apps' : '`.mh-studio-shell` (`100dvh` flex chain with `min-height: 0` panes) or `.mh-workspace`'}, releasing outer height cleanly at \`<= 560px\` height (\`200%\` zoom) and \`<= 768px\` mobile while capping mobile sticky headers at \`<= 240px\`.
+2. **Flow-Safe UI/UX Co-Evolution (\`Preserve-or-Compress\`):** Any UI overhaul must preserve \`100%\` of existing user tasks, keyboard shortcuts, and undo/draft state recovery while keeping primary-task interaction steps \`<= before\`. Never hide frequent actions behind extra menus/drawers for faux minimalism, keep at most \`1\` dominant primary CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`), and ensure primary task controls remain immediately reachable on mobile \`360px–375px\` and desktop \`1366px\`.
+3. **Zero-Tolerance Strict Component Governance (4-Step Ladder):**
+   - **Step 1 (Reuse First):** Never leave raw unstyled \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, or bare \`<table>\` elements (${isReact ? `use \`@astryxdesign/core\` + \`${scope}/astryx\` components, never raw \`<select>\` or \`<TextInput type="date|color|range|number">\`, and enable \`${scope}/astryx/eslint\`` : 'use official `.mh-*` classes: `.mh-btn`, `.mh-input`, `.mh-select` [auto-hydrates to custom floating Listbox], `.mh-textarea`, `.mh-table`, `.mh-modal`/`.mh-drawer`, and declare `type="button"` on non-submit buttons'}).
+   - **Step 2 (Compose):** Compose existing primitives before inventing custom markup.
+   - **Step 3 (Foundation-Sealed Custom Widget):** Only when no catalog component exists, build strictly from Mehan's 7-role tactile tokens (\`socket < well < paper < tray < surface < raised < float\`), neutral \`:focus-visible\` ink (\`Focus != Selection\`), and \`>= 44px\` coarse-pointer hit areas, AND explicitly mark the root control with ${isReact ? '`data-mehan-custom="<reason>"`' : '`data-mh-custom="<reason>"`'}.
+   - **Step 4 (Closed Vocabulary):** Never invent Tailwind-like utility classes (\`.mh-flex\`, \`.mh-p-4\`, \`.mh-btn-outline\`).
+4. **Spatial Shell Ergonomics & Mobile Wrapping (\`360px–375px\`):** Use ${isReact ? '`<StudioShell>` (`100dvh` flex chain with `minHeight: 0` panes) or `<WorkspaceLayout>`' : '`.mh-studio-shell` (`100dvh` flex chain with `min-height: 0` panes) or `.mh-workspace`'} with zero \`calc(100dvh - ...)\` math. Keep outer height flexible at \`<= 560px\` height (\`200%\` zoom) and \`<= 768px\` mobile, cap mobile sticky headers at \`<= 240px\`, and allow long status badges/buttons to wrap cleanly inside narrow cards with \`0px\` horizontal overflow.
 5. **Calm Visual Forms, 2-Tier 2.5D Empty States & Role-Based Dialogs:**
-   - Use ${isReact ? '`<ChoiceTiles>` (`<VisualTile>` / `<MaterialGem>`)' : '`.mh-choice-tiles > .mh-choice` (`role="radiogroup"` + `role="radio" aria-checked="true|false"`)'} so unselected tiles stay calm neutral and only the active choice lights up in brand accent. Keep segmented controls single-row (\`2–4\` items); switch \`4+\` mobile items to ${isReact ? '`<Selector placement="below">`' : '`.mh-select`'}.
+   - Use ${isReact ? '`<ChoiceTiles>` (`<VisualTile>` / `<MaterialGem>`)' : '`.mh-choice-tiles > .mh-choice` (`role="radiogroup"` + `role="radio" aria-checked="true|false"`)'} so unselected tiles stay calm neutral and only the active choice lights up in brand accent. Keep segmented controls single-row (\`2–4\` items); switch \`4+\` mobile items to ${isReact ? '`<Selector placement="below">`' : '`.mh-select` (hydrated floating Listbox)'}.
    - Use ${isReact ? '`<MehanEmptyState scene="workbench | canvas | document | atlas | media | vault" />`' : '`.mh-empty` + `[data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"]`'} with **zero** \`1px dashed\` borders (reserve dashed borders strictly for file dropzones) and **at most 2 top-level action buttons** (pack extra sample presets into a secondary \`SplitButton\`).
    - Standard modals/drawers allow \`X\`, \`Escape\`, and backdrop click; irreversible/state-replacing confirmations use ${isReact ? '`<ConfirmDialog kind="delete | reset | replace | restore" />`' : '`<dialog class="mh-modal" role="alertdialog">` + `[data-mh-vignette="delete|reset|replace|restore"]`'} (**no** header \`X\` button, backdrop-click blocked, \`Cancel\` auto-focused, verb-first action label).
 6. **Automated Compliance Verification:** Run \`npx -y -p "${portableTgzUrl}" mehan doctor .\` (or \`window.MehanPortable.audit()\` in portable HTML) before completing UI changes and resolve all reported issues.
@@ -623,10 +627,14 @@ function collectDefinedMehanClasses(extraCssTexts = []) {
 
 if (cmd === 'doctor') {
   const positional = args.slice(1).filter(a => !a.startsWith('--'));
-  const targetPath = path.resolve(process.cwd(), positional[0] ?? '.');
-  if (!fs.existsSync(targetPath)) {
-    console.error(`❌ Target path not found: ${targetPath}`);
-    process.exit(1);
+  const targetPaths = (positional.length > 0 ? positional : ['.']).map(p =>
+    path.resolve(process.cwd(), p),
+  );
+  for (const targetPath of targetPaths) {
+    if (!fs.existsSync(targetPath)) {
+      console.error(`❌ Target path not found: ${targetPath}`);
+      process.exit(1);
+    }
   }
 
   const uiExts = new Set(['.html', '.tsx', '.jsx', '.vue', '.svelte', '.css']);
@@ -644,6 +652,7 @@ if (cmd === 'doctor') {
   ]);
 
   const files = [];
+  const seenFiles = new Set();
   function collectFiles(entryPath) {
     const stat = fs.statSync(entryPath);
     if (stat.isDirectory()) {
@@ -655,10 +664,16 @@ if (cmd === 'doctor') {
       uiExts.has(path.extname(entryPath).toLowerCase()) &&
       path.basename(entryPath) !== 'STUDIO.html'
     ) {
-      files.push(entryPath);
+      const resolved = path.resolve(entryPath);
+      if (!seenFiles.has(resolved)) {
+        seenFiles.add(resolved);
+        files.push(resolved);
+      }
     }
   }
-  collectFiles(targetPath);
+  for (const targetPath of targetPaths) {
+    collectFiles(targetPath);
+  }
 
   const localCssTexts = [];
   for (const f of files) {
@@ -680,6 +695,40 @@ if (cmd === 'doctor') {
       if (text.charCodeAt(i) === 10) line += 1;
     }
     return line;
+  }
+
+  function canPrecedeJsRegex(source, slashIdx) {
+    let k = slashIdx - 1;
+    while (k >= 0 && /\s/.test(source[k])) k -= 1;
+    if (k < 0) return true;
+    const prev = source[k];
+    if ('=([{,;:!&|?+-*%^~<>'.includes(prev)) return true;
+    const tail = source.slice(Math.max(0, k - 12), k + 1);
+    return /\b(?:return|case|throw|in|of|typeof|void|delete|await|yield)$/.test(
+      tail,
+    );
+  }
+
+  function skipJsRegexLiteral(source, startIdx) {
+    let j = startIdx + 1;
+    let inClass = false;
+    while (j < source.length) {
+      const rc = source[j];
+      if (rc === '\n' || rc === '\r') return -1;
+      if (rc === '\\' && j + 1 < source.length) {
+        j += 2;
+        continue;
+      }
+      if (rc === '[') inClass = true;
+      else if (rc === ']' && inClass) inClass = false;
+      else if (rc === '/' && !inClass) {
+        j += 1;
+        while (j < source.length && /[a-z]/i.test(source[j])) j += 1;
+        return j;
+      }
+      j += 1;
+    }
+    return -1;
   }
 
   function maskJsCommentsPreservingNewlines(source) {
@@ -732,19 +781,158 @@ if (cmd === 'doctor') {
           continue;
         }
       }
+      if (ch === '/' && next !== '/' && next !== '*' && canPrecedeJsRegex(source, i)) {
+        const regexEnd = skipJsRegexLiteral(source, i);
+        if (regexEnd > i) {
+          out += source.slice(i, regexEnd);
+          i = regexEnd;
+          continue;
+        }
+      }
       out += ch;
       i += 1;
     }
     return out;
   }
 
-  function scanRawHtmlControlOpeningTags(source) {
+  // Mask JS prose string/template literals outside JSX tags so documentation strings like
+  // `summaryEn: 'Top-layer <dialog> modal'` never false-positive as raw HTML tags while
+  // keeping all JSX opening tags and their attribute strings/expressions 100% intact.
+  function maskJsProseStringsPreservingJsx(source) {
+    let out = '';
+    let i = 0;
+    while (i < source.length) {
+      const ch = source[i];
+      const next = source[i + 1] ?? '';
+
+      // Preserve JSX tags (`<tag ...>`, `</tag>`, `<>`) verbatim including attribute quotes & `{...}`
+      if (ch === '<' && (next === '/' || next === '>' || /[A-Za-z]/.test(next))) {
+        let j = i;
+        let tagQuote = '';
+        let braceDepth = 0;
+        let angleDepth = 0;
+        while (j < source.length) {
+          const tc = source[j];
+          out += tc;
+          if (tagQuote) {
+            if (tc === '\\' && j + 1 < source.length) {
+              out += source[j + 1];
+              j += 2;
+              continue;
+            }
+            if (tc === tagQuote) tagQuote = '';
+            j += 1;
+            continue;
+          }
+          if (tc === '"' || tc === "'" || tc === '`') {
+            tagQuote = tc;
+            j += 1;
+            continue;
+          }
+          if (tc === '{') {
+            braceDepth += 1;
+            j += 1;
+            continue;
+          }
+          if (tc === '}' && braceDepth > 0) {
+            braceDepth -= 1;
+            j += 1;
+            continue;
+          }
+          if (braceDepth === 0) {
+            if (tc === '<' && j > i && /[A-Za-z]/.test(source[j + 1] ?? '')) {
+              angleDepth += 1;
+            } else if (tc === '>') {
+              if (angleDepth > 0) {
+                angleDepth -= 1;
+              } else {
+                j += 1;
+                break;
+              }
+            }
+          }
+          j += 1;
+        }
+        i = j;
+        continue;
+      }
+
+      // Skip JS regex literals (`/'/g`, `/"/g`) so odd quotes inside patterns never swallow subsequent JSX
+      if (ch === '/' && next !== '/' && next !== '*' && canPrecedeJsRegex(source, i)) {
+        const regexEnd = skipJsRegexLiteral(source, i);
+        if (regexEnd > i) {
+          out += ' '.repeat(regexEnd - i);
+          i = regexEnd;
+          continue;
+        }
+      }
+
+      // Skip English apostrophes inside JSX text (`Don't`, `user's`)
+      if (ch === "'" && i > 0 && /[A-Za-z0-9]/.test(source[i - 1])) {
+        out += ch;
+        i += 1;
+        continue;
+      }
+
+      // Mask JS string literals (`'...'`, `"..."`, `` `...` ``) outside JSX tags
+      if (ch === "'" || ch === '"' || ch === '`') {
+        const quote = ch;
+        out += quote;
+        i += 1;
+        while (i < source.length) {
+          const sc = source[i];
+          if (sc === '\\' && i + 1 < source.length) {
+            out += source[i + 1] === '\n' ? ' \n' : '  ';
+            i += 2;
+            continue;
+          }
+          if (quote === '`' && sc === '$' && source[i + 1] === '{') {
+            out += '${';
+            i += 2;
+            let exprDepth = 1;
+            while (i < source.length && exprDepth > 0) {
+              const ec = source[i];
+              if (ec === '{') exprDepth += 1;
+              else if (ec === '}') exprDepth -= 1;
+              out += ec;
+              i += 1;
+            }
+            continue;
+          }
+          if (sc === quote) {
+            out += quote;
+            i += 1;
+            break;
+          }
+          out += sc === '\n' ? '\n' : ' ';
+          i += 1;
+        }
+        continue;
+      }
+
+      out += ch;
+      i += 1;
+    }
+    return out;
+  }
+
+  const RAW_CONTROL_GUIDANCE = {
+    button: 'Use <Button> / <IconButton> / .mh-btn / .mh-icon-btn (or mark bespoke token-derived controls with data-mehan-custom / data-mh-custom).',
+    input: 'Use <TextInput> / <NumberInput> / <CheckboxInput> / <PrecisionSlider> / <DateInput> / <ColorPicker> / .mh-input / .mh-check / .mh-radio / .mh-range.',
+    select: 'Use <Selector placement="below"> / <SegmentedControl> / <ChoiceTiles> in React, or <select class="mh-select"> in Mehan Portable HTML.',
+    textarea: 'Use <TextArea> / <CodeEditor> / <MarkdownEditor> / .mh-textarea.',
+    details: 'Use <Disclosure> / <Accordion> or .mh-disclosure (or explicit data-mehan-custom / data-mh-custom).',
+    dialog: 'Use <Dialog> / <Drawer> / <ConfirmDialog> or <dialog class="mh-modal|mh-drawer">.',
+    progress: 'Use <ProgressBar> / <Gauge> / <ActivityRing> or .mh-progress.',
+    meter: 'Use <ProgressBar> / <Gauge> / .mh-progress.',
+    table: 'Use <Table> / <table class="mh-table"> / <table className="mehan-sr-only">.',
+  };
+
+  function scanOpeningTags(source, openRe) {
     const results = [];
-    const openRe =
-      /<(button|input|select|textarea|BUTTON|INPUT|SELECT|TEXTAREA)(?=[\s/>])/g;
     let m;
     while ((m = openRe.exec(source)) !== null) {
-      const tagName = m[1].toLowerCase();
+      const tagName = m[1];
       const startIndex = m.index;
       let cursor = startIndex + m[0].length;
       let quote = '';
@@ -784,6 +972,127 @@ if (cmd === 'doctor') {
       results.push({tagName, attrs, index: startIndex});
     }
     return results;
+  }
+
+  function extractClassText(attrs) {
+    const chunks = [];
+    const staticMatch = /\b(?:class|className)\s*=\s*["']([^"']+)["']/.exec(
+      attrs,
+    );
+    if (staticMatch) chunks.push(staticMatch[1]);
+
+    const dynIdx = attrs.search(/\bclassName\s*=\s*\{/);
+    if (dynIdx !== -1) {
+      const braceStart = attrs.indexOf('{', dynIdx);
+      let depth = 0;
+      let quote = '';
+      let end = braceStart;
+      for (let i = braceStart; i < attrs.length; i += 1) {
+        const ch = attrs[i];
+        if (quote) {
+          if (ch === '\\') {
+            i += 1;
+            continue;
+          }
+          if (ch === quote) quote = '';
+          continue;
+        }
+        if (ch === '"' || ch === "'" || ch === '`') {
+          quote = ch;
+          continue;
+        }
+        if (ch === '{') depth += 1;
+        else if (ch === '}') {
+          depth -= 1;
+          if (depth === 0) {
+            end = i;
+            break;
+          }
+        }
+      }
+      chunks.push(attrs.slice(braceStart + 1, end));
+    }
+
+    const vueMatch = /(?::class|v-bind:class)\s*=\s*["']([^"']+)["']/.exec(attrs);
+    if (vueMatch) chunks.push(vueMatch[1]);
+
+    for (const sm of attrs.matchAll(/\bclass:([a-zA-Z0-9_-]+)/g)) {
+      chunks.push(sm[1]);
+    }
+
+    return chunks.join(' ');
+  }
+
+  function hasRecognizedDsClassForTag(tagName, attrs) {
+    const clsText = extractClassText(attrs);
+    if (!clsText.trim()) return false;
+    if (tagName === 'select') {
+      return /\bmh-select\b/.test(clsText);
+    }
+    if (tagName === 'details') {
+      return /\bmh-disclosure\b/.test(clsText);
+    }
+    if (tagName === 'dialog') {
+      return /\b(?:mh-modal|mh-drawer|mh-cmd-palette|mehan-|astryx-)/.test(clsText);
+    }
+    if (tagName === 'progress' || tagName === 'meter') {
+      return false;
+    }
+    if (tagName === 'table') {
+      return /\b(?:mh-table|mh-sr-only|mehan-sr-only|astryx-table)\b/.test(clsText);
+    }
+    return /(?:^|[\s"'`])(?:mh|mehan|astryx)-[a-z0-9_-]+/i.test(clsText);
+  }
+
+  function hasExplicitCustomOptIn(attrs) {
+    return /\bdata-(?:mehan|mh)-custom\s*=\s*(?:["'][^"']*\S[^"']*["']|\{\s*["'`][^"'`]*\S[^"'`]*["'`]\s*\})/.test(
+      attrs,
+    );
+  }
+
+  function findBalancedBlockInner(source, openTagEndIndex, tagName) {
+    const tokenRe = new RegExp(`<(/?)${tagName}(?=[\\s/>])`, 'gi');
+    tokenRe.lastIndex = openTagEndIndex;
+    let depth = 1;
+    let m;
+    while ((m = tokenRe.exec(source)) !== null) {
+      if (m[1] === '/') {
+        depth -= 1;
+        if (depth === 0) {
+          return source.slice(openTagEndIndex, m.index);
+        }
+      } else {
+        depth += 1;
+      }
+    }
+    return null;
+  }
+
+  function countTopLevelActionControls(innerHtml) {
+    // Count top-level buttons, links, or .mh-split groups without over-counting nested .mh-split buttons/items
+    const tokenRe = /<(\/?)(div|button|a)(?=[\s/>])([^>]*)>/gi;
+    let divDepth = 0;
+    let count = 0;
+    let m;
+    while ((m = tokenRe.exec(innerHtml)) !== null) {
+      const closing = m[1] === '/';
+      const tag = m[2].toLowerCase();
+      const attrs = m[3] || '';
+      const selfClosing = attrs.trim().endsWith('/');
+      if (tag === 'div') {
+        if (closing) {
+          divDepth = Math.max(0, divDepth - 1);
+        } else {
+          if (divDepth === 0 && /\bmh-split\b/.test(attrs)) {
+            count += 1;
+          }
+          if (!selfClosing) divDepth += 1;
+        }
+      } else if (!closing && divDepth === 0) {
+        count += 1;
+      }
+    }
+    return count;
   }
 
   for (const file of files) {
@@ -849,11 +1158,11 @@ if (cmd === 'doctor') {
         /<script\b(?![^>]*type=["']text\/(?:tsx|jsx|babel)["'])[^>]*>[\s\S]*?<\/script>/gi,
         maskKeepNewlines,
       );
-    if (
+    const isJsxLike =
       ext === '.tsx' ||
       ext === '.jsx' ||
-      /<script\b[^>]*type=["']text\/(?:tsx|jsx|babel)["']/i.test(raw)
-    ) {
+      /<script\b[^>]*type=["']text\/(?:tsx|jsx|babel)["']/i.test(raw);
+    if (isJsxLike) {
       scrubbed = maskJsCommentsPreservingNewlines(scrubbed);
     }
 
@@ -898,13 +1207,26 @@ if (cmd === 'doctor') {
       }
     }
 
-    // 5. Check raw native HTML controls (<button>, <input>, <select>, <textarea>)
-    for (const {tagName, attrs, index} of scanRawHtmlControlOpeningTags(
-      scrubbed,
+    // 5. Check raw native HTML controls (<button>, <input>, <select>, <textarea>, <details>, <dialog>, <progress>, <meter>, <table>)
+    const tagScanSource = isJsxLike
+      ? maskJsProseStringsPreservingJsx(scrubbed)
+      : scrubbed;
+    const rawControlRe = isJsxLike
+      ? /<(button|input|select|textarea|details|dialog|progress|meter|table)(?=[\s/>])/g
+      : /<(button|input|select|textarea|details|dialog|progress|meter|table)(?=[\s/>])/gi;
+
+    for (const {tagName: rawTag, attrs, index} of scanOpeningTags(
+      tagScanSource,
+      rawControlRe,
     )) {
+      const tagName = rawTag.toLowerCase();
       const line = lineOfIndex(raw, index);
 
-      if (/\bhidden\b/i.test(attrs)) continue;
+      const hasStandaloneHidden =
+        /(?:^|\s)hidden(?=\s|$|\/|=(?:["'](?:hidden|true|until-found)?["']|\{\s*true\s*\}))/i.test(
+          attrs,
+        );
+      if (tagName !== 'dialog' && hasStandaloneHidden) continue;
       if (tagName === 'input' && /\btype\s*=\s*["']hidden["']/i.test(attrs)) {
         continue;
       }
@@ -943,10 +1265,14 @@ if (cmd === 'doctor') {
         }
       }
 
-      const hasDynamicClass =
-        /\bclassName\s*=\s*\{/.test(attrs) ||
-        /(?::class|v-bind:class|class:[a-zA-Z0-9_-]+)\s*=/.test(attrs);
-      if (hasDynamicClass) continue;
+      // Ban native <select> unconditionally in React/JSX (.tsx, .jsx, and <script type="text/tsx">)
+      if (isJsxLike && tagName === 'select') {
+        violations.push(
+          `${rel}:${line} — Raw native <select> is forbidden in React/JSX. ${RAW_CONTROL_GUIDANCE.select}`,
+        );
+        continue;
+      }
+
       if (
         tagName === 'button' &&
         /\brole\s*=\s*["']radio["']/i.test(attrs) &&
@@ -956,13 +1282,71 @@ if (cmd === 'doctor') {
         continue;
       }
 
-      const staticClassMatch = /\b(?:class|className)\s*=\s*["']([^"']*)["']/.exec(
-        attrs,
+      if (hasRecognizedDsClassForTag(tagName, attrs) || hasExplicitCustomOptIn(attrs)) {
+        continue;
+      }
+
+      violations.push(
+        `${rel}:${line} — Raw unstyled <${tagName}> element bypasses Mehan Design System. ${RAW_CONTROL_GUIDANCE[tagName]}`,
       );
-      if (!staticClassMatch || staticClassMatch[1].trim().length === 0) {
-        violations.push(
-          `${rel}:${line} — Raw unstyled <${tagName}> element missing Mehan class (.mh-* or component wrapper).`,
+    }
+
+    // 5b. Check PascalCase <TextInput type="date|datetime-local|time|color|range|number"> in JSX/TSX
+    if (isJsxLike) {
+      const nativeTextInputTargets = {
+        date: '<DateInput>',
+        'datetime-local': '<DateTimeInput>',
+        time: '<TimeInput>',
+        color: '<ColorPicker>',
+        range: '<PrecisionSlider>',
+        number: '<NumberInput>',
+      };
+      for (const {attrs, index} of scanOpeningTags(
+        tagScanSource,
+        /<(TextInput)(?=[\s/>])/g,
+      )) {
+        const typeMatch = /\btype\s*=\s*(?:["']([^"']+)["']|\{\s*["'`]([^"'`]+)["'`]\s*\})/.exec(
+          attrs,
         );
+        const rawType = (typeMatch?.[1] ?? typeMatch?.[2] ?? '').toLowerCase();
+        const target = nativeTextInputTargets[rawType];
+        if (target) {
+          const line = lineOfIndex(raw, index);
+          violations.push(
+            `${rel}:${line} — <TextInput type="${rawType}"> falls back to browser-native popup/spinner chrome; use ${target} instead.`,
+          );
+        }
+      }
+    }
+
+    // 6. Static UX Governance checks on Portable HTML action containers (.mh-empty-actions & .mh-modal-footer)
+    if (ext === '.html' || ext === '.vue' || ext === '.svelte') {
+      const containerRe = /<(div|footer)\b([^>]*\bclass\s*=\s*["'][^"']*\b(mh-empty-actions|mh-modal-footer)\b[^"']*["'][^>]*)>/gi;
+      let cm;
+      while ((cm = containerRe.exec(scrubbed)) !== null) {
+        const tag = cm[1];
+        const clsName = cm[3];
+        const line = lineOfIndex(raw, cm.index);
+        const inner = findBalancedBlockInner(
+          scrubbed,
+          cm.index + cm[0].length,
+          tag,
+        );
+        if (inner === null) continue;
+        const primaryCount = (inner.match(/\bmh-btn-primary\b/g) ?? []).length;
+        if (primaryCount > 1) {
+          violations.push(
+            `${rel}:${line} — .${clsName} contains ${primaryCount} primary CTA buttons (.mh-btn-primary); keep at most 1 dominant primary CTA per decision group.`,
+          );
+        }
+        if (clsName === 'mh-empty-actions') {
+          const ctrlCount = countTopLevelActionControls(inner);
+          if (ctrlCount > 2) {
+            violations.push(
+              `${rel}:${line} — .mh-empty-actions contains ${ctrlCount} top-level controls; keep empty-state actions to <= 2 controls (group extra presets in .mh-split).`,
+            );
+          }
+        }
       }
     }
   }
@@ -1213,6 +1597,15 @@ ${fontsLink}  <link rel="stylesheet" href="./mehan/mehan-portable.css" />
       createdIndex = true;
     }
 
+    const portableTgzUrl = `${githubRepoUrl}/raw/main/release/${scopeBare}-portable.tgz`;
+    if (pkg) {
+      pkg.scripts = pkg.scripts ?? {};
+      if (!pkg.scripts['mehan:doctor']) {
+        pkg.scripts['mehan:doctor'] = `npx -y -p "${portableTgzUrl}" mehan doctor .`;
+        fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
+      }
+    }
+
     const rulesPath = writeConsumerAgentRulesIfEnabled(
       targetDir,
       'portable',
@@ -1246,9 +1639,21 @@ ${fontsLink}  <link rel="stylesheet" href="./mehan/mehan-portable.css" />
     process.exit(0);
   }
 
-  if (pkg && !pkg.browserslist) {
-    pkg.browserslist = ['Chrome >= 123', 'Firefox >= 120', 'Safari >= 17.5'];
-    fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
+  const portableTgzUrl = `${githubRepoUrl}/raw/main/release/${scopeBare}-portable.tgz`;
+  if (pkg) {
+    let pkgDirty = false;
+    if (!pkg.browserslist) {
+      pkg.browserslist = ['Chrome >= 123', 'Firefox >= 120', 'Safari >= 17.5'];
+      pkgDirty = true;
+    }
+    pkg.scripts = pkg.scripts ?? {};
+    if (!pkg.scripts['mehan:doctor']) {
+      pkg.scripts['mehan:doctor'] = `npx -y -p "${portableTgzUrl}" mehan doctor .`;
+      pkgDirty = true;
+    }
+    if (pkgDirty) {
+      fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
+    }
   }
 
   const srcDir = fs.existsSync(path.join(targetDir, 'src'))
@@ -1435,6 +1840,11 @@ export function MehanProvider({
   console.log(
     '\nThen wrap your root app with <MehanProvider>{children}</MehanProvider>.',
   );
+  if (allDeps.eslint) {
+    console.log(
+      `\nESLint detected — enable zero-tolerance component governance in eslint.config.mjs:\n  import mehanEslint from '${scope}/astryx/eslint';\n  export default [mehanEslint.configs.recommended];`,
+    );
+  }
   process.exit(0);
 }
 

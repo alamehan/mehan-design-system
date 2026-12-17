@@ -2,8 +2,11 @@
  * Zero-dependency ESLint v9 Flat-Config Compliance Plugin (`@mehan/astryx/eslint`).
  *
  * Prevents common AI & developer regressions in downstream React/JSX repositories:
- * 1. `no-raw-controls`: flags unstyled raw `<button>`, `<input>`, `<select>`, `<textarea>`
- *    elements that lack an explicit Mehan class (`.mh-*` / `.mehan-*`) or hidden file input role.
+ * 1. `no-raw-controls`: zero-tolerance component governance flagging raw HTML interactive
+ *    elements (`button`, `input`, `select`, `textarea`, `details`, `dialog`, `progress`,
+ *    `meter`, bare `table`) and native-popup `<TextInput type="date|color|range|number">`,
+ *    with prescriptive 1:1 component routing and explicit `data-mehan-custom="..."` support
+ *    for genuinely new token-composed domain anatomy.
  * 2. `no-calc-viewport-offset`: flags brittle `calc(100dvh - ...)` / `100vh` strings in favor
  *    of `StudioShell` / `WorkspaceLayout` flex `min-height: 0` chains.
  * 3. `no-dashed-empty-state`: flags `1px dashed` / `borderStyle: 'dashed'` on non-dropzone
@@ -35,7 +38,95 @@ export interface EslintRuleModule {
   create: (context: EslintRuleContext) => Record<string, (node: EslintAstNode) => void>;
 }
 
-const RAW_HTML_CONTROLS = new Set(['button', 'input', 'select', 'textarea']);
+const RAW_HTML_CONTROLS = new Set([
+  'button',
+  'input',
+  'select',
+  'textarea',
+  'details',
+  'dialog',
+  'progress',
+  'meter',
+  'table',
+]);
+
+const NATIVE_POPUP_TEXTINPUT_TYPES: Record<string, string> = {
+  date: '<DateInput>',
+  'datetime-local': '<DateTimeInput>',
+  time: '<TimeInput>',
+  color: '<ColorPicker> or <ColorWell>',
+  range: '<PrecisionSlider> or <Slider>',
+  number: '<NumberInput>',
+};
+
+const TAG_ROUTING_HINT: Record<string, string> = {
+  button:
+    'Use <Button>, <IconButton>, <ToggleButton>, <SplitButton>, <Switch>, <ChoiceTiles>, or <SegmentedControl> (or declare data-mehan-custom="<reason>" for bespoke token-derived widgets).',
+  input:
+    'Use <TextInput>, <NumberInput>, <CheckboxInput>, <RadioList>, <PrecisionSlider>, <DateInput>, <ColorPicker>, or <FileInput> (or an official .mh-*/.mehan-* class).',
+  select:
+    'Raw <select> opens a stiff native OS dropdown. Use <SegmentedControl> (2-4 short text modes), <ChoiceTiles> (2-6 spatial/visual options), or <Selector placement="below"> (5+ or conceptual options).',
+  textarea:
+    'Use <TextArea>, <CodeEditor>, or <MarkdownEditor> from @astryxdesign/core / @mehan/astryx.',
+  details:
+    'Use <Collapsible> from @astryxdesign/core (or <details className="mh-disclosure"> in Portable mode).',
+  dialog:
+    'Use <Dialog>, <Drawer>, or <ConfirmDialog> from @astryxdesign/core / @mehan/astryx.',
+  progress:
+    'Use <ProgressBar> from @astryxdesign/core instead of a raw browser <progress> element.',
+  meter:
+    'Use <ProgressBar>, <Gauge>, or <ActivityRing> instead of a raw browser <meter> element.',
+  table:
+    'Use <Table> from @astryxdesign/core wrapped in .mehan-table-scroll (or <table className="mh-table|mehan-sr-only">).',
+};
+
+function collectExprStrings(node: EslintAstNode | null | undefined, out: string[]): void {
+  if (!node || typeof node !== 'object') return;
+  if (node.type === 'Literal' && typeof node.value === 'string') {
+    out.push(node.value);
+    return;
+  }
+  if (node.type === 'TemplateLiteral') {
+    const quasis = Array.isArray(node.quasis) ? (node.quasis as EslintAstNode[]) : [];
+    for (const q of quasis) {
+      const val = q.value as {cooked?: string; raw?: string} | undefined;
+      if (typeof val?.cooked === 'string') out.push(val.cooked);
+      else if (typeof val?.raw === 'string') out.push(val.raw);
+    }
+    const exprs = Array.isArray(node.expressions) ? (node.expressions as EslintAstNode[]) : [];
+    for (const ex of exprs) collectExprStrings(ex, out);
+    return;
+  }
+  if (node.type === 'ConditionalExpression') {
+    collectExprStrings(node.consequent as EslintAstNode, out);
+    collectExprStrings(node.alternate as EslintAstNode, out);
+    return;
+  }
+  if (node.type === 'LogicalExpression' || node.type === 'BinaryExpression') {
+    collectExprStrings(node.left as EslintAstNode, out);
+    collectExprStrings(node.right as EslintAstNode, out);
+    return;
+  }
+  if (node.type === 'CallExpression' && Array.isArray(node.arguments)) {
+    for (const arg of node.arguments as EslintAstNode[]) {
+      collectExprStrings(arg, out);
+    }
+    return;
+  }
+  if (node.type === 'ArrayExpression' && Array.isArray(node.elements)) {
+    for (const el of node.elements as EslintAstNode[]) {
+      collectExprStrings(el, out);
+    }
+    return;
+  }
+  if (node.type === 'ObjectExpression' && Array.isArray(node.properties)) {
+    for (const prop of node.properties as EslintAstNode[]) {
+      const key = prop.key as EslintAstNode | undefined;
+      if (key?.type === 'Literal' && typeof key.value === 'string') out.push(key.value);
+      else if (key?.type === 'Identifier' && typeof key.name === 'string') out.push(key.name);
+    }
+  }
+}
 
 function readJsxAttrMap(openingNode: EslintAstNode): Map<string, string | true> {
   const attrs = Array.isArray(openingNode.attributes)
@@ -52,12 +143,10 @@ function readJsxAttrMap(openingNode: EslintAstNode): Map<string, string | true> 
       map.set(attrName, true);
     } else if (valNode.type === 'Literal' && typeof valNode.value === 'string') {
       map.set(attrName, valNode.value);
-    } else if (
-      valNode.type === 'JSXExpressionContainer' &&
-      (valNode.expression as EslintAstNode | undefined)?.type === 'Literal' &&
-      typeof (valNode.expression as EslintAstNode).value === 'string'
-    ) {
-      map.set(attrName, (valNode.expression as EslintAstNode).value as string);
+    } else if (valNode.type === 'JSXExpressionContainer') {
+      const parts: string[] = [];
+      collectExprStrings(valNode.expression as EslintAstNode | undefined, parts);
+      map.set(attrName, parts.length > 0 ? parts.join(' ') : '__expr__');
     } else {
       map.set(attrName, '__expr__');
     }
@@ -70,11 +159,13 @@ export const noRawControlsRule: EslintRuleModule = {
     type: 'problem',
     docs: {
       description:
-        'Require official Meta Astryx / @mehan/astryx primitives or explicit .mh-*/.mehan-* classes instead of raw unstyled HTML form controls.',
+        'Enforce zero-tolerance component governance: require official @astryxdesign/core / @mehan/astryx primitives (or explicit token-derived data-mehan-custom primitives) instead of raw HTML controls or native-popup TextInput types.',
     },
     messages: {
       rawControl:
-        'Raw <{{tag}}> bypasses Mehan tactile surfaces, focus rings, and 44px touch targets. Use an @astryxdesign/core or @mehan/astryx component (or an explicit .mh-* class).',
+        'Raw <{{tag}}> violates Strict Component Governance. {{hint}}',
+      nativeTextInputType:
+        '<TextInput type="{{inputType}}"> falls back to stiff native browser UI. Use {{replacement}} instead.',
     },
     schema: [],
   },
@@ -84,23 +175,112 @@ export const noRawControlsRule: EslintRuleModule = {
         const nameNode = node.name as EslintAstNode | undefined;
         if (nameNode?.type !== 'JSXIdentifier') return;
         const tag = String(nameNode.name ?? '');
+
+        if (tag === 'TextInput') {
+          const attrs = readJsxAttrMap(node);
+          const rawType = attrs.get('type');
+          if (typeof rawType === 'string') {
+            const norm = rawType.trim().toLowerCase();
+            const replacement = NATIVE_POPUP_TEXTINPUT_TYPES[norm];
+            if (replacement) {
+              context.report({
+                node,
+                messageId: 'nativeTextInputType',
+                data: {inputType: norm, replacement},
+              });
+            }
+          }
+          return;
+        }
+
         if (!RAW_HTML_CONTROLS.has(tag)) return;
 
         const attrs = readJsxAttrMap(node);
         if (attrs.has('hidden')) return;
+
+        // React/JSX strictly forbids native <select> unconditionally (use <Selector placement="below">)
+        if (tag === 'select') {
+          context.report({
+            node,
+            messageId: 'rawControl',
+            data: {tag, hint: TAG_ROUTING_HINT.select},
+          });
+          return;
+        }
+
+        // Explicit foundation-sealed custom domain primitive exemption (requires non-empty reason)
+        const customAttr = attrs.get('data-mehan-custom') ?? attrs.get('data-mh-custom');
+        if (typeof customAttr === 'string' && customAttr !== '__expr__' && customAttr.trim().length > 0) {
+          return;
+        }
+
         if (tag === 'input' && (attrs.get('type') === 'hidden' || attrs.get('type') === 'file')) {
           if (attrs.get('type') === 'hidden') return;
-          if (attrs.get('style') === '__expr__' || attrs.has('ref')) return;
+          const fileCls = attrs.get('className') ?? attrs.get('class');
+          if (
+            attrs.has('style') ||
+            attrs.has('ref') ||
+            (typeof fileCls === 'string' && /\b(?:sr-only|mehan-sr-only|mh-sr-only)\b/.test(fileCls))
+          ) {
+            return;
+          }
         }
+
         const cls = attrs.get('className') ?? attrs.get('class');
-        if (typeof cls === 'string' && (cls === '__expr__' || /\b(?:mh-|mehan-|astryx-)/.test(cls))) {
+        const clsStr = typeof cls === 'string' && cls !== '__expr__' ? cls : '';
+
+        if (tag === 'table') {
+          if (/\b(?:mh-table|mehan-sr-only|mh-sr-only|astryx-table)\b/.test(clsStr)) {
+            return;
+          }
+          context.report({
+            node,
+            messageId: 'rawControl',
+            data: {tag, hint: TAG_ROUTING_HINT.table},
+          });
+          return;
+        }
+
+        if (tag === 'details') {
+          if (/\bmh-disclosure\b/.test(clsStr)) return;
+          context.report({
+            node,
+            messageId: 'rawControl',
+            data: {tag, hint: TAG_ROUTING_HINT.details},
+          });
+          return;
+        }
+
+        if (tag === 'dialog') {
+          if (/\b(?:mh-modal|mh-drawer|mh-cmd-palette|mehan-|astryx-)\b/.test(clsStr)) return;
+          context.report({
+            node,
+            messageId: 'rawControl',
+            data: {tag, hint: TAG_ROUTING_HINT.dialog},
+          });
+          return;
+        }
+
+        if (tag === 'progress' || tag === 'meter') {
+          context.report({
+            node,
+            messageId: 'rawControl',
+            data: {tag, hint: TAG_ROUTING_HINT[tag]},
+          });
+          return;
+        }
+
+        if (/\b(?:mh-|mehan-|astryx-)/.test(clsStr)) {
           return;
         }
 
         context.report({
           node,
           messageId: 'rawControl',
-          data: {tag},
+          data: {
+            tag,
+            hint: TAG_ROUTING_HINT[tag] ?? 'Use an official @astryxdesign/core or @mehan/astryx component.',
+          },
         });
       },
     };
@@ -254,7 +434,7 @@ export const mehanEslintRules: Record<string, EslintRuleModule> = {
 export const mehanEslintPlugin = {
   meta: {
     name: '@mehan/astryx/eslint',
-    version: '1.2.0',
+    version: '1.3.0',
   },
   rules: mehanEslintRules,
   configs: {

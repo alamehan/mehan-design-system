@@ -62,7 +62,7 @@ import {getBuiltInPresets} from '../../apps/studio/src/studioState';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
-describe('Mehan Design System v1.2 — Mathematical DNA, 2.5D Scenes, Portable PKZIP Kit, Standalone npx CLI & Zero-Bias Repo Lock', () => {
+describe('Mehan Design System v1.3 — Mathematical DNA, 2.5D Scenes, Portable PKZIP Kit, Standalone npx CLI & Zero-Bias Repo Lock', () => {
   const atmospheres = Object.keys(MEHAN_ATMOSPHERES) as MehanAtmosphereId[];
   const presetAccents = Object.keys(MEHAN_ACCENT_PRESETS) as MehanPresetAccentId[];
   const customHexSeeds = ['#ffd84d', '#67e8f9', '#111827', '#7c3aed'];
@@ -861,19 +861,25 @@ describe('Mehan Design System v1.2 — Mathematical DNA, 2.5D Scenes, Portable P
       ).toBe(true);
     }
 
-    // 5. @mehan/astryx/eslint AST visitor unit proof (zero external eslint dependency)
-    const reported: string[] = [];
+    // 5. @mehan/astryx/eslint AST visitor unit proof (v1.3 zero-tolerance component governance)
+    const reported: Array<{messageId: string; tag?: string; inputType?: string}> = [];
     const mockCtx = {
-      report: (d: {messageId: string}) => {
-        reported.push(d.messageId);
+      report: (d: {messageId: string; data?: Record<string, string>}) => {
+        reported.push({
+          messageId: d.messageId,
+          ...(d.data?.tag ? {tag: d.data.tag} : {}),
+          ...(d.data?.inputType ? {inputType: d.data.inputType} : {}),
+        });
       },
     };
     const rawVisitor = mehanEslintPlugin.rules['no-raw-controls'].create(mockCtx as never);
+    // Raw unstyled <button> -> fail
     rawVisitor.JSXOpeningElement?.({
       type: 'JSXOpeningElement',
       name: {type: 'JSXIdentifier', name: 'button'},
       attributes: [],
     });
+    // Styled .mh-btn <button> -> pass
     rawVisitor.JSXOpeningElement?.({
       type: 'JSXOpeningElement',
       name: {type: 'JSXIdentifier', name: 'button'},
@@ -885,13 +891,163 @@ describe('Mehan Design System v1.2 — Mathematical DNA, 2.5D Scenes, Portable P
         },
       ],
     });
+    // Dynamic expression bypass <button className={dyn}> -> fail
+    rawVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'button'},
+      attributes: [
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'className'},
+          value: {type: 'JSXExpressionContainer', expression: {type: 'Identifier', name: 'dyn'}},
+        },
+      ],
+    });
+    // TemplateLiteral containing official .mehan-* class -> pass
+    rawVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'button'},
+      attributes: [
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'className'},
+          value: {
+            type: 'JSXExpressionContainer',
+            expression: {
+              type: 'TemplateLiteral',
+              quasis: [{type: 'TemplateElement', value: {cooked: 'mehan-ws-nav-item '}}],
+              expressions: [],
+            },
+          },
+        },
+      ],
+    });
+    // Explicit foundation-sealed custom widget opt-in (data-mehan-custom) -> pass
+    rawVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'button'},
+      attributes: [
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'className'},
+          value: {type: 'Literal', value: 'te-color-swatch-btn'},
+        },
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'data-mehan-custom'},
+          value: {type: 'Literal', value: 'studio-token-swatch'},
+        },
+      ],
+    });
+    // Native <select> unconditionally rejected in React/JSX (even with .mh-select or data-mehan-custom) -> fail
+    rawVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'select'},
+      attributes: [
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'className'},
+          value: {type: 'Literal', value: 'mh-select'},
+        },
+      ],
+    });
+    // Raw <details>, <dialog>, <progress>, <meter>, bare <table> -> fail; <table className="mehan-sr-only"> -> pass
+    for (const badTag of ['details', 'dialog', 'progress', 'meter', 'table']) {
+      rawVisitor.JSXOpeningElement?.({
+        type: 'JSXOpeningElement',
+        name: {type: 'JSXIdentifier', name: badTag},
+        attributes: [],
+      });
+    }
+    rawVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'table'},
+      attributes: [
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'className'},
+          value: {type: 'Literal', value: 'mehan-sr-only'},
+        },
+      ],
+    });
+    // Verify W3C DTCG $metadata.generator stays in lockstep with workspace version
+    const rootPkgJson = JSON.parse(
+      fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'),
+    ) as {version: string};
+    const w3cDoc = exportW3cDesignTokens({name: 'mehan-porcelain'});
+    expect(w3cDoc.$metadata.generator).toBe(`@mehan/dna@${rootPkgJson.version}`);
+
+    // Hidden file input with style={{display: 'none'}} (no ref) -> pass
+    rawVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'input'},
+      attributes: [
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'type'},
+          value: {type: 'Literal', value: 'file'},
+        },
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'style'},
+          value: {
+            type: 'JSXExpressionContainer',
+            expression: {
+              type: 'ObjectExpression',
+              properties: [
+                {
+                  type: 'Property',
+                  key: {type: 'Identifier', name: 'display'},
+                  value: {type: 'Literal', value: 'none'},
+                },
+              ],
+            },
+          },
+        },
+      ],
+    });
+    // PascalCase <TextInput type="date"> -> fail; <TextInput type="email"> -> pass
+    rawVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'TextInput'},
+      attributes: [
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'type'},
+          value: {type: 'Literal', value: 'date'},
+        },
+      ],
+    });
+    rawVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'TextInput'},
+      attributes: [
+        {
+          type: 'JSXAttribute',
+          name: {type: 'JSXIdentifier', name: 'type'},
+          value: {type: 'Literal', value: 'email'},
+        },
+      ],
+    });
     const calcVisitor =
       mehanEslintPlugin.rules['no-calc-viewport-offset'].create(mockCtx as never);
     calcVisitor.Literal?.({type: 'Literal', value: 'calc(100dvh - 56px)'});
     const dashedVisitor =
       mehanEslintPlugin.rules['no-dashed-empty-state'].create(mockCtx as never);
     dashedVisitor.Literal?.({type: 'Literal', value: '1px dashed #cbd5e1'});
-    expect(reported).toEqual(['rawControl', 'calcViewport', 'dashedEmpty']);
+    expect(reported).toEqual([
+      {messageId: 'rawControl', tag: 'button'},
+      {messageId: 'rawControl', tag: 'button'},
+      {messageId: 'rawControl', tag: 'select'},
+      {messageId: 'rawControl', tag: 'details'},
+      {messageId: 'rawControl', tag: 'dialog'},
+      {messageId: 'rawControl', tag: 'progress'},
+      {messageId: 'rawControl', tag: 'meter'},
+      {messageId: 'rawControl', tag: 'table'},
+      {messageId: 'nativeTextInputType', inputType: 'date'},
+      {messageId: 'calcViewport'},
+      {messageId: 'dashedEmpty'},
+    ]);
 
     // 6. CLI `init --portable --embed-fonts` + `.agents/rules` + `mehan doctor` exit 0 / exit 1 proof
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mehan-doctor-e2e-'));
@@ -970,12 +1126,136 @@ export function Panel({count}: {count: number}) {
       );
       expect(cdnDocOk).toContain('Mehan Doctor passed');
 
-      const studioDocOk = execFileSync(
+      // Multi-path `doctor apps/studio packages/astryx` scans BOTH directories and passes 0 issues
+      const multiDocOk = execFileSync(
         process.execPath,
-        [cliPath, 'doctor', path.join(repoRoot, 'apps/studio/src')],
+        [
+          cliPath,
+          'doctor',
+          path.join(repoRoot, 'apps/studio'),
+          path.join(repoRoot, 'packages/astryx'),
+        ],
         {stdio: 'pipe', encoding: 'utf8'},
       );
-      expect(studioDocOk).toContain('Mehan Doctor passed');
+      expect(multiDocOk).toContain('Mehan Doctor passed');
+
+      // Verify v1.3 bypass-closing in `mehan doctor`: arbitrary class="foo", dynamic className={dyn},
+      // native <select> in TSX, raw <details>/<progress>/<table>, <TextInput type="date">,
+      // >2 controls in .mh-empty-actions, and >1 .mh-btn-primary in .mh-modal-footer MUST all fail!
+      const badCasesDir = path.join(tmpDir, 'bad-governance-cases');
+      fs.mkdirSync(badCasesDir, {recursive: true});
+      const badSnippets: Array<{file: string; content: string; expectSubstr: string}> = [
+        {
+          file: 'bad-select-foo.html',
+          content: '<!doctype html><html><body><select class="foo"><option>A</option></select></body></html>',
+          expectSubstr: 'Raw unstyled <select>',
+        },
+        {
+          file: 'bad-raw-tags.html',
+          content: '<!doctype html><html><body><details><summary>More</summary></details><progress value="50" max="100"></progress><table><tr><td>1</td></tr></table></body></html>',
+          expectSubstr: 'Raw unstyled <details>',
+        },
+        {
+          file: 'bad-ux-cta.html',
+          content: '<!doctype html><html><body><div class="mh-modal-footer"><button type="button" class="mh-btn mh-btn-primary">A</button><button type="button" class="mh-btn mh-btn-primary">B</button></div><div class="mh-empty-actions"><button type="button" class="mh-btn mh-btn-primary">1</button><button type="button" class="mh-btn mh-btn-secondary">2</button><button type="button" class="mh-btn mh-btn-ghost">3</button></div></body></html>',
+          expectSubstr: 'primary CTA buttons',
+        },
+        {
+          file: 'BadDyn.tsx',
+          content: 'export function Bad({dyn}: {dyn: string}) { return <button type="button" className={dyn}>Click</button>; }',
+          expectSubstr: 'Raw unstyled <button>',
+        },
+        {
+          file: 'BadSelect.tsx',
+          content: 'export function Bad() { return <select className="mh-select"><option>A</option></select>; }',
+          expectSubstr: 'forbidden in React/JSX',
+        },
+        {
+          file: 'BadTextInput.tsx',
+          content: 'export function Bad() { return <TextInput label="Due" type="date" value="" onChange={() => {}} />; }',
+          expectSubstr: '<TextInput type="date">',
+        },
+        {
+          file: 'BadTextInputTime.tsx',
+          content: 'export function Bad() { return <TextInput label="At" type="time" value="" onChange={() => {}} />; }',
+          expectSubstr: '<TextInput type="time">',
+        },
+        {
+          file: 'bad-aria-hidden-bypass.html',
+          content: '<!doctype html><html><body><button type="button" aria-hidden="false">Bypass</button></body></html>',
+          expectSubstr: 'Raw unstyled <button>',
+        },
+        {
+          file: 'bad-wrong-class-select.html',
+          content: '<!doctype html><html><body><select class="mh-card"><option>A</option></select></body></html>',
+          expectSubstr: 'Raw unstyled <select>',
+        },
+        {
+          file: 'bad-progress-class.html',
+          content: '<!doctype html><html><body><progress class="mh-progress" value="40" max="100"></progress></body></html>',
+          expectSubstr: 'Raw unstyled <progress>',
+        },
+        {
+          file: 'bad-tsx-html-select.html',
+          content: '<!doctype html><html><body><script type="text/tsx">export function App(){ return <select className="mh-select"><option>A</option></select>; }</script></body></html>',
+          expectSubstr: 'forbidden in React/JSX',
+        },
+      ];
+      for (const tc of badSnippets) {
+        const tcFile = path.join(badCasesDir, tc.file);
+        fs.writeFileSync(tcFile, tc.content, 'utf8');
+        let stderr = '';
+        let exitedBad = false;
+        try {
+          execFileSync(process.execPath, [cliPath, 'doctor', tcFile], {
+            stdio: 'pipe',
+            encoding: 'utf8',
+          });
+        } catch (err) {
+          exitedBad = true;
+          stderr = String((err as {stderr?: Buffer | string}).stderr ?? '');
+        }
+        expect(exitedBad, `Expected doctor to fail on ${tc.file}`).toBe(true);
+        expect(stderr, `Expected diagnostic "${tc.expectSubstr}" for ${tc.file}`).toContain(
+          tc.expectSubstr,
+        );
+      }
+
+      // Verify explicit data-mehan-custom / data-mh-custom opt-in AND non-destructive `mehan:doctor` script in `mehan init`
+      const customOkDir = path.join(tmpDir, 'custom-optin-ok');
+      fs.mkdirSync(customOkDir, {recursive: true});
+      fs.writeFileSync(
+        path.join(customOkDir, 'package.json'),
+        JSON.stringify({name: 'consumer-test', dependencies: {react: '^19.0.0'}, devDependencies: {eslint: '^9.0.0'}}, null, 2),
+        'utf8',
+      );
+      const initReactOut = execFileSync(
+        process.execPath,
+        [cliPath, 'init', customOkDir, '--github'],
+        {stdio: 'pipe', encoding: 'utf8'},
+      );
+      expect(initReactOut).toContain('@mehan/astryx/eslint');
+      const updatedConsumerPkg = JSON.parse(
+        fs.readFileSync(path.join(customOkDir, 'package.json'), 'utf8'),
+      );
+      expect(updatedConsumerPkg.scripts?.['mehan:doctor']).toContain('mehan doctor .');
+
+      fs.writeFileSync(
+        path.join(customOkDir, 'CustomWidget.tsx'),
+        `export function CustomWidget({txt}: {txt: string}) { const clean = txt.replace(/'/g, ''); return <button type="button" className="my-canvas-node" data-mehan-custom="canvas-timeline-pin">{clean}</button>; }`,
+        'utf8',
+      );
+      fs.writeFileSync(
+        path.join(customOkDir, 'custom.html'),
+        `<!doctype html><html><body><meter class="my-meter" data-mh-custom="signal-meter" value="0.6"></meter></body></html>`,
+        'utf8',
+      );
+      const customDocOk = execFileSync(
+        process.execPath,
+        [cliPath, 'doctor', customOkDir],
+        {stdio: 'pipe', encoding: 'utf8'},
+      );
+      expect(customDocOk).toContain('Mehan Doctor passed');
 
       // Write a non-compliant HTML page (raw <button> without type/class + ghost .mh-bogus-widget) and verify `doctor` exits non-zero
       fs.writeFileSync(

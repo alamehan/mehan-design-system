@@ -263,6 +263,7 @@ export function ComponentsCatalogView({
                       key={cat}
                       type="button"
                       className={`cat-nav-btn ${isActive ? 'is-active' : ''}`}
+                      data-mehan-custom="studio-catalog-nav"
                       onClick={() => {
                         setSelectedCategory(cat);
                         if (pkgFilter === 'mehan') setPkgFilter('all');
@@ -286,6 +287,7 @@ export function ComponentsCatalogView({
           <button
             type="button"
             className={`cat-nav-btn ${!isGlobalSearchActive && selectedCategory === 'all' ? 'is-active' : ''}`}
+            data-mehan-custom="studio-catalog-nav"
             onClick={() => {
               setSelectedCategory('all');
               if (query) setQuery('');

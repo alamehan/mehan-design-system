@@ -1306,6 +1306,10 @@
   .mehan-rating-star[data-interactive="true"]:hover {
     transform: scale(1.12);
   }
+  .mehan-rating-svg {
+    display: block;
+    flex: none;
+  }
   .mehan-rating-readout {
     font-family: var(--font-family-code, monospace);
     font-size: 12.5px;
@@ -1448,6 +1452,10 @@
     flex-direction: column;
     gap: 4px;
   }
+  .mehan-es-item {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
   .mehan-es-link {
     color: var(--color-text-primary);
     font-size: 12.5px;
@@ -1575,6 +1583,10 @@
   .mehan-im-icon {
     flex: none;
     margin-top: 2px;
+  }
+  .mehan-im-text {
+    min-width: 0;
+    overflow-wrap: break-word;
   }
 
   /* ==========================================================================
@@ -1784,6 +1796,10 @@
     gap: 6px;
     font-size: 12px;
     color: var(--color-text-secondary);
+  }
+  .mehan-tl-desc {
+    min-width: 0;
+    overflow-wrap: break-word;
   }
   .mehan-tl-actor {
     font-family: var(--font-family-code, monospace);
@@ -3841,6 +3857,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
     font-size: 11.5px;
     font-variant-numeric: tabular-nums;
@@ -3859,6 +3876,32 @@
     }
     .mehan-studio-body {
       flex-direction: column;
+    }
+  }
+  @media (max-width: 420px) {
+    .mehan-precision-slider:not([data-layout="stacked"]) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 4px;
+    }
+    .mehan-precision-slider:not([data-layout="stacked"]) .mehan-ps-rail-hit {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+    .mehan-property-row {
+      grid-template-columns: minmax(0, 1fr) 22px;
+      row-gap: 4px;
+    }
+    .mehan-property-row .mehan-pr-control-col {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+    .mehan-digit-entry {
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+    .mehan-de-cell {
+      width: 34px;
+      height: 40px;
     }
   }
 
@@ -4123,5 +4166,24 @@
   dialog.astryx-alert-dialog::backdrop {
     background-color: rgba(15, 23, 42, 0.36);
     backdrop-filter: blur(2.5px);
+  }
+  /* Mobile badge containment: keep single-line crispness on short labels, wrap cleanly on long mobile statuses */
+  @media (max-width: 640px) {
+    .astryx-badge {
+      max-width: 100%;
+      min-width: 0;
+      height: auto;
+      min-height: var(--spacing-5, 20px);
+      white-space: normal;
+      overflow-wrap: break-word;
+      line-height: 1.35;
+      padding-block: 3px;
+    }
+    .astryx-badge > span {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      line-height: 1.35;
+    }
   }
 }

@@ -31,7 +31,7 @@ export const GITHUB_REPO_URL =
   rawRepoField.trim().length > 0
     ? rawRepoField.trim().replace(/^git\+/, '').replace(/\.git$/, '').replace(/\/$/, '')
     : 'https://github.com/alamehan/mehan-design-system';
-export const STUDIO_VERSION = rootPkg.version ?? '1.2.0';
+export const STUDIO_VERSION = rootPkg.version ?? '1.3.0';
 export const STUDIO_MINOR_VERSION = STUDIO_VERSION.split('.').slice(0, 2).join('.');
 export const STUDIO_RUNTIME_PREFIX =
   /^@([a-z0-9-]+)\//i.exec(astryxPkg.name ?? '')?.[1]?.toLowerCase() ?? 'mehan';
@@ -841,7 +841,7 @@ Steps to execute (zero local clone required):
    \`pnpm exec astryx init --features agents\`
 3. Wrap the root application in \`<MehanProvider>\` and include \`MEHAN_THEME_INIT_SCRIPT\` (exported from \`@mehan/astryx\`) in \`<head>\` if using Next.js / SSR to prevent dark-mode FOUC.
 4. Read all 7 Mehan UX, Copywriting, Spatial Hierarchy & Runtime Hook guides before building screens: \`pnpm exec astryx docs mehan-design-rules\`, \`mehan-ux-complexity\`, \`mehan-copy-and-states\`, \`mehan-ergonomics-and-motion\`, \`mehan-forms-and-i18n\`, \`mehan-page-archetypes\`, and \`mehan-runtime-hooks\`.
-5. Use \`@astryxdesign/core\`'s WAI-ARIA primitives alongside \`@${STUDIO_RUNTIME_PREFIX}/astryx\`'s ${MEHAN_ASTRYX_CATALOG.length} universal extension components (${MEHAN_ASTRYX_CATALOG.map(c => `\`${c.name}\``).join(', ')}), and verify \`npx -y -p "${GITHUB_PORTABLE_TGZ}" mehan doctor .\` passes with 0 compliance issues.${themeOverrideBlock}`;
+5. Use \`@astryxdesign/core\`'s WAI-ARIA primitives alongside \`@${STUDIO_RUNTIME_PREFIX}/astryx\`'s ${MEHAN_ASTRYX_CATALOG.length} universal extension components (${MEHAN_ASTRYX_CATALOG.map(c => `\`${c.name}\``).join(', ')}). Enforce zero-tolerance component & flow-safe UX governance (\`Preserve-or-Compress\`, zero raw unstyled HTML controls or native \`<select>\`, explicit \`data-mehan-custom="<reason>"\` on bespoke token-derived widgets, \`@${STUDIO_RUNTIME_PREFIX}/astryx/eslint\` when ESLint is installed), and verify \`npx -y -p "${GITHUB_PORTABLE_TGZ}" mehan doctor .\` passes with 0 compliance issues.${themeOverrideBlock}`;
 }
 
 export function buildThemeCommitPrompt(exportedThemeTs: string): string {

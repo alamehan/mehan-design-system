@@ -390,6 +390,7 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
                     key={ch.id}
                     type="button"
                     className={`cat-nav-btn ${chapter === ch.id ? 'is-active' : ''}`}
+                    data-mehan-custom="studio-ux-nav"
                     onClick={() => {
                       setChapter(ch.id);
                       scrollPaneToTopIfBelow(layoutRef.current, 72);
@@ -408,6 +409,7 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
           <button
             type="button"
             className={`cat-nav-btn ${chapter === 'all' ? 'is-active' : ''}`}
+            data-mehan-custom="studio-ux-nav"
             onClick={() => {
               setChapter('all');
               scrollPaneToTopIfBelow(layoutRef.current, 72);

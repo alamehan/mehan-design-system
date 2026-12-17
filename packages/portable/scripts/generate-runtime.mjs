@@ -17,7 +17,7 @@ export async function generatePortableRuntime() {
     fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'),
   );
   const version =
-    typeof rootPkg.version === 'string' ? rootPkg.version : '1.2.0';
+    typeof rootPkg.version === 'string' ? rootPkg.version : '1.3.0';
 
   const {
     EMPTY_SCENE_PRESET_IDS,
@@ -63,7 +63,16 @@ export async function generatePortableRuntime() {
   var KNOWN_CLASSES = ${JSON.stringify(knownClasses)};
   var KNOWN_SET = new Set(KNOWN_CLASSES);
   var dialogOpeners = new WeakMap();
+  var selectStates = new WeakMap();
+  var activeSelect = null;
   var hydrateSeq = 0;
+  var isMutatingRuntime = false;
+  var mutationScheduled = false;
+  var domObserver = null;
+  var pendingActiveSelectRefresh = false;
+  var suppressNextDialogCancel = false;
+  var CHEVRON_SVG = '<svg class="mh-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  var CHECK_SVG = '<svg class="mh-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
   try {
     var saved = localStorage.getItem('mehan-mode');
@@ -77,91 +86,446 @@ export async function generatePortableRuntime() {
     return String(svg).replace(/mhs-__MHS__-/g, 'mhs-' + uid + '-');
   }
 
+  function withRuntimeMutation(fn) {
+    var prev = isMutatingRuntime;
+    isMutatingRuntime = true;
+    try {
+      return fn();
+    } finally {
+      if (!prev && domObserver) domObserver.takeRecords();
+      isMutatingRuntime = prev;
+    }
+  }
+
+  function resolveSelectLabelInfo(sel) {
+    var labelledBy = sel.getAttribute('aria-labelledby');
+    if (labelledBy && labelledBy.trim()) {
+      return {labelledBy: labelledBy.trim(), label: ''};
+    }
+    var explicit = sel.getAttribute('aria-label');
+    if (explicit && explicit.trim()) {
+      return {labelledBy: '', label: explicit.trim()};
+    }
+    if (sel.id) {
+      var selectorId = sel.id.replace(/["\\\\]/g, '\\\\$&');
+      var forLabel = document.querySelector('label[for="' + selectorId + '"]');
+      if (forLabel instanceof HTMLElement) {
+        if (!forLabel.id) {
+          hydrateSeq += 1;
+          forLabel.id = 'mh-slbl-' + hydrateSeq;
+        }
+        return {labelledBy: forLabel.id, label: ''};
+      }
+    }
+    var parentLabel = sel.closest('label');
+    if (parentLabel instanceof HTMLElement) {
+      var spanLbl = parentLabel.querySelector('.mh-label');
+      if (spanLbl instanceof HTMLElement) {
+        if (!spanLbl.id) {
+          hydrateSeq += 1;
+          spanLbl.id = 'mh-slbl-' + hydrateSeq;
+        }
+        return {labelledBy: spanLbl.id, label: ''};
+      }
+      var directText = Array.from(parentLabel.childNodes)
+        .filter(function (n) { return n.nodeType === 3; })
+        .map(function (n) { return (n.textContent || '').trim(); })
+        .filter(Boolean)
+        .join(' ');
+      if (directText) {
+        return {labelledBy: '', label: directText};
+      }
+    }
+    return {labelledBy: '', label: sel.getAttribute('name') || 'Choose option'};
+  }
+
+  function syncSelectTrigger(st) {
+    var sel = st.select;
+    var selectedOpt = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    st.valueEl.textContent = selectedOpt ? selectedOpt.textContent : '';
+    st.trigger.disabled = Boolean(sel.disabled);
+    if (sel.getAttribute('aria-invalid') === 'true') {
+      st.trigger.setAttribute('aria-invalid', 'true');
+    } else {
+      st.trigger.removeAttribute('aria-invalid');
+    }
+    var lblInfo = resolveSelectLabelInfo(sel);
+    if (lblInfo.labelledBy) {
+      st.trigger.setAttribute('aria-labelledby', lblInfo.labelledBy);
+      st.trigger.removeAttribute('aria-label');
+      st.listbox.setAttribute('aria-labelledby', lblInfo.labelledBy);
+      st.listbox.removeAttribute('aria-label');
+    } else {
+      st.trigger.removeAttribute('aria-labelledby');
+      st.trigger.setAttribute('aria-label', lblInfo.label);
+      st.listbox.removeAttribute('aria-labelledby');
+      st.listbox.setAttribute('aria-label', lblInfo.label);
+    }
+  }
+
+  function renderSelectOptions(st) {
+    var sel = st.select;
+    var lb = st.listbox;
+    lb.innerHTML = '';
+    var optionNodes = [];
+    var optCounter = 0;
+
+    function appendOption(opt) {
+      var btn = document.createElement('div');
+      btn.className = 'mh-select-option';
+      btn.setAttribute('role', 'option');
+      btn.id = st.listboxId + '-opt-' + optCounter;
+      btn.setAttribute('data-mh-opt-idx', String(optCounter));
+      btn.setAttribute('aria-selected', String(Boolean(opt.selected)));
+      if (opt.disabled) {
+        btn.setAttribute('aria-disabled', 'true');
+      }
+      var textSpan = document.createElement('span');
+      textSpan.textContent = opt.textContent || '';
+      btn.appendChild(textSpan);
+      var checkWrap = document.createElement('span');
+      checkWrap.innerHTML = CHECK_SVG;
+      if (checkWrap.firstElementChild) btn.appendChild(checkWrap.firstElementChild);
+      btn.addEventListener('pointermove', function () {
+        if (!opt.disabled) setActiveSelectOption(st, Number(btn.getAttribute('data-mh-opt-idx')));
+      });
+      btn.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+      });
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (!opt.disabled) chooseSelectOption(st, Number(btn.getAttribute('data-mh-opt-idx')));
+      });
+      lb.appendChild(btn);
+      optionNodes.push({el: btn, opt: opt});
+      optCounter += 1;
+    }
+
+    Array.from(sel.children).forEach(function (child) {
+      if (child.tagName === 'OPTGROUP') {
+        var grp = document.createElement('div');
+        grp.className = 'mh-select-group';
+        grp.setAttribute('role', 'presentation');
+        grp.textContent = child.getAttribute('label') || '';
+        lb.appendChild(grp);
+        Array.from(child.children).forEach(function (sub) {
+          if (sub.tagName === 'OPTION') appendOption(sub);
+        });
+      } else if (child.tagName === 'OPTION') {
+        appendOption(child);
+      }
+    });
+
+    st.optionNodes = optionNodes;
+    if (st.open && st.activeIndex >= 0 && st.activeIndex < optionNodes.length && !optionNodes[st.activeIndex].opt.disabled) {
+      return;
+    }
+    var selectedIdx = optionNodes.findIndex(function (item) {
+      return item.opt.selected && !item.opt.disabled;
+    });
+    if (selectedIdx === -1) {
+      selectedIdx = optionNodes.findIndex(function (item) { return !item.opt.disabled; });
+    }
+    st.activeIndex = selectedIdx;
+  }
+
+  function setActiveSelectOption(st, idx) {
+    if (!st.optionNodes || !st.optionNodes.length) return;
+    if (idx < 0 || idx >= st.optionNodes.length) return;
+    if (st.optionNodes[idx].opt.disabled) return;
+    st.activeIndex = idx;
+    st.optionNodes.forEach(function (item, i) {
+      item.el.classList.toggle('is-focused', i === idx);
+    });
+    var activeEl = st.optionNodes[idx].el;
+    st.trigger.setAttribute('aria-activedescendant', activeEl.id);
+    if (typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({block: 'nearest'});
+    }
+  }
+
+  function stepSelectOption(st, from, delta) {
+    var list = st.optionNodes || [];
+    for (var i = from + delta; i >= 0 && i < list.length; i += delta) {
+      if (!list[i].opt.disabled) return i;
+    }
+    return from;
+  }
+
+  function positionSelectListbox(st) {
+    var r = st.trigger.getBoundingClientRect();
+    var lb = st.listbox;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var targetMinW = Math.min(Math.max(168, Math.round(r.width)), Math.max(120, vw - 24));
+    lb.style.minWidth = targetMinW + 'px';
+    lb.style.left = '12px';
+    lb.style.top = '12px';
+    var lbRect = lb.getBoundingClientRect();
+    var lbWidth = Math.min(Math.max(lbRect.width, targetMinW), Math.max(120, vw - 24));
+    var left = Math.max(12, Math.min(r.left, vw - lbWidth - 12));
+    var spaceBelow = vh - r.bottom - 12;
+    var spaceAbove = r.top - 12;
+    var desiredH = Math.min(268, lb.scrollHeight + 10);
+    var placeAbove = spaceBelow < Math.min(desiredH, 160) && spaceAbove > spaceBelow;
+    var avail = Math.max(96, placeAbove ? spaceAbove - 6 : spaceBelow - 6);
+    var maxH = Math.min(268, avail);
+    lb.style.maxHeight = maxH + 'px';
+    var actualH = Math.min(lb.scrollHeight + 2, maxH);
+    var top = placeAbove ? Math.max(12, r.top - actualH - 6) : Math.min(vh - actualH - 12, r.bottom + 6);
+    lb.style.left = Math.round(left) + 'px';
+    lb.style.top = Math.round(top) + 'px';
+  }
+
+  function closeSelect(st, restoreFocus) {
+    if (!st || !st.open) return;
+    withRuntimeMutation(function () {
+      st.open = false;
+      st.listbox.hidden = true;
+      st.listbox.style.left = '';
+      st.listbox.style.top = '';
+      st.listbox.style.minWidth = '';
+      st.listbox.style.maxHeight = '';
+      if (st.listbox.parentElement !== st.wrap) {
+        st.wrap.appendChild(st.listbox);
+      }
+      st.trigger.setAttribute('aria-expanded', 'false');
+      st.trigger.removeAttribute('aria-activedescendant');
+    });
+    if (activeSelect === st) activeSelect = null;
+    if (restoreFocus && typeof st.trigger.focus === 'function') {
+      st.trigger.focus();
+    }
+  }
+
+  function openSelect(st) {
+    if (!st || st.select.disabled) return;
+    if (activeSelect && activeSelect !== st) closeSelect(activeSelect, false);
+    closeAllSplitMenus(null);
+    withRuntimeMutation(function () {
+      renderSelectOptions(st);
+      var host = st.trigger.closest('dialog[open]') || document.body;
+      if (st.listbox.parentElement !== host) {
+        host.appendChild(st.listbox);
+      }
+      st.listbox.hidden = false;
+      positionSelectListbox(st);
+      st.trigger.setAttribute('aria-expanded', 'true');
+      st.open = true;
+      activeSelect = st;
+      if (st.activeIndex >= 0) setActiveSelectOption(st, st.activeIndex);
+    });
+  }
+
+  function chooseSelectOption(st, idx) {
+    var item = st.optionNodes && st.optionNodes[idx];
+    if (!item || item.opt.disabled) return;
+    var changed = st.select.value !== item.opt.value;
+    st.select.value = item.opt.value;
+    syncSelectTrigger(st);
+    closeSelect(st, true);
+    if (changed) {
+      st.select.dispatchEvent(new Event('input', {bubbles: true}));
+      st.select.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+  }
+
+  function enhanceSelect(sel) {
+    if (!(sel instanceof HTMLSelectElement)) return;
+    if (sel.getAttribute('data-mh-select-ready') === 'true' && selectStates.has(sel)) {
+      syncSelectTrigger(selectStates.get(sel));
+      return;
+    }
+    if (sel.multiple || Number(sel.getAttribute('size') || 0) > 1) return;
+    withRuntimeMutation(function () {
+      hydrateSeq += 1;
+      var lbId = 'mh-lb-' + hydrateSeq;
+      var wrap = document.createElement('div');
+      wrap.className = 'mh-select-wrap';
+      if (sel.parentNode) sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      sel.classList.add('mh-select-native');
+      sel.setAttribute('data-mh-select-ready', 'true');
+      sel.tabIndex = -1;
+
+      var trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'mh-select-trigger';
+      trigger.setAttribute('role', 'combobox');
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-controls', lbId);
+
+      var valueEl = document.createElement('span');
+      valueEl.className = 'mh-select-value';
+      trigger.appendChild(valueEl);
+      var chevWrap = document.createElement('span');
+      chevWrap.innerHTML = CHEVRON_SVG;
+      if (chevWrap.firstElementChild) trigger.appendChild(chevWrap.firstElementChild);
+
+      var listbox = document.createElement('div');
+      listbox.id = lbId;
+      listbox.className = 'mh-select-listbox';
+      listbox.setAttribute('role', 'listbox');
+      listbox.hidden = true;
+
+      wrap.appendChild(trigger);
+      wrap.appendChild(listbox);
+
+      var st = {
+        select: sel,
+        wrap: wrap,
+        trigger: trigger,
+        valueEl: valueEl,
+        listbox: listbox,
+        listboxId: lbId,
+        optionNodes: [],
+        activeIndex: -1,
+        open: false,
+        typedText: '',
+        typedAt: 0,
+      };
+      selectStates.set(sel, st);
+      selectStates.set(trigger, st);
+      syncSelectTrigger(st);
+
+      trigger.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (st.open) closeSelect(st, false);
+        else openSelect(st);
+      });
+
+      trigger.addEventListener('keydown', function (ev) {
+        if (ev.isComposing || ev.keyCode === 229) return;
+        var k = ev.key;
+        if (!st.open) {
+          if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Enter' || k === ' ') {
+            ev.preventDefault();
+            openSelect(st);
+          }
+          return;
+        }
+        if (k === 'ArrowDown' || k === 'ArrowUp') {
+          ev.preventDefault();
+          setActiveSelectOption(st, stepSelectOption(st, st.activeIndex, k === 'ArrowDown' ? 1 : -1));
+        } else if (k === 'Home') {
+          ev.preventDefault();
+          setActiveSelectOption(st, stepSelectOption(st, -1, 1));
+        } else if (k === 'End') {
+          ev.preventDefault();
+          setActiveSelectOption(st, stepSelectOption(st, st.optionNodes.length, -1));
+        } else if (k === 'Enter' || k === ' ') {
+          ev.preventDefault();
+          chooseSelectOption(st, st.activeIndex);
+        } else if (k === 'Tab') {
+          closeSelect(st, false);
+        } else if (k.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+          var now = Date.now();
+          st.typedText = (now - st.typedAt < 600 ? st.typedText : '') + k.toLowerCase();
+          st.typedAt = now;
+          var matchIdx = st.optionNodes.findIndex(function (item) {
+            return !item.opt.disabled && (item.opt.textContent || '').trim().toLowerCase().indexOf(st.typedText) === 0;
+          });
+          if (matchIdx >= 0) setActiveSelectOption(st, matchIdx);
+        }
+      });
+
+      sel.addEventListener('change', function () {
+        syncSelectTrigger(st);
+      });
+    });
+  }
+
   function hydrate(root) {
     var scope = root && root.querySelectorAll ? root : document;
-    scope.querySelectorAll('[data-mh-empty-scene]').forEach(function (el) {
-      var key = el.getAttribute('data-mh-empty-scene') || 'workbench';
-      if (el.getAttribute('data-mh-hydrated') === key && el.querySelector('svg')) return;
-      var raw = SCENES[key] || SCENES.workbench;
-      hydrateSeq += 1;
-      el.innerHTML = scopeSvgIds(raw, 'es' + hydrateSeq);
-      el.setAttribute('aria-hidden', 'true');
-      el.setAttribute('data-mh-hydrated', key);
-    });
-    scope.querySelectorAll('[data-mh-vignette]').forEach(function (el) {
-      var key = el.getAttribute('data-mh-vignette') || 'reset';
-      if (el.getAttribute('data-mh-hydrated') === key && el.querySelector('svg')) return;
-      var raw = VIGNETTES[key] || VIGNETTES.reset;
-      hydrateSeq += 1;
-      el.innerHTML = scopeSvgIds(raw, 'vg' + hydrateSeq);
-      el.setAttribute('aria-hidden', 'true');
-      el.setAttribute('data-mh-hydrated', key);
-    });
-    scope.querySelectorAll('.mh-seg').forEach(function (seg) {
-      if (!seg.getAttribute('role')) seg.setAttribute('role', 'radiogroup');
-      var btns = Array.from(seg.querySelectorAll('button'));
-      var activeIdx = btns.findIndex(function (b) {
-        return b.getAttribute('aria-checked') === 'true' || b.getAttribute('aria-selected') === 'true' || b.classList.contains('is-active');
+    withRuntimeMutation(function () {
+      scope.querySelectorAll('[data-mh-empty-scene]').forEach(function (el) {
+        var key = el.getAttribute('data-mh-empty-scene') || 'workbench';
+        if (el.getAttribute('data-mh-hydrated') === key && el.querySelector('svg')) return;
+        var raw = SCENES[key] || SCENES.workbench;
+        hydrateSeq += 1;
+        el.innerHTML = scopeSvgIds(raw, 'es' + hydrateSeq);
+        el.setAttribute('aria-hidden', 'true');
+        el.setAttribute('data-mh-hydrated', key);
       });
-      if (activeIdx === -1 && btns.length > 0) activeIdx = 0;
-      btns.forEach(function (b, idx) {
-        var on = idx === activeIdx;
-        if (b.hasAttribute('aria-selected')) {
-          b.setAttribute('data-mh-illegal-aria-selected', 'true');
-        }
-        b.setAttribute('role', 'radio');
-        b.removeAttribute('aria-selected');
-        b.setAttribute('aria-checked', String(on));
-        b.tabIndex = on ? 0 : -1;
-        b.classList.toggle('is-active', on);
+      scope.querySelectorAll('[data-mh-vignette]').forEach(function (el) {
+        var key = el.getAttribute('data-mh-vignette') || 'reset';
+        if (el.getAttribute('data-mh-hydrated') === key && el.querySelector('svg')) return;
+        var raw = VIGNETTES[key] || VIGNETTES.reset;
+        hydrateSeq += 1;
+        el.innerHTML = scopeSvgIds(raw, 'vg' + hydrateSeq);
+        el.setAttribute('aria-hidden', 'true');
+        el.setAttribute('data-mh-hydrated', key);
       });
-    });
-    scope.querySelectorAll('.mh-choice-tiles').forEach(function (grp) {
-      if (!grp.getAttribute('role')) grp.setAttribute('role', 'radiogroup');
-      var tiles = Array.from(grp.querySelectorAll('.mh-choice'));
-      var activeIdx = tiles.findIndex(function (b) {
-        return b.getAttribute('aria-checked') === 'true' || b.classList.contains('is-active');
+      scope.querySelectorAll('select.mh-select').forEach(enhanceSelect);
+      scope.querySelectorAll('.mh-seg').forEach(function (seg) {
+        if (!seg.getAttribute('role')) seg.setAttribute('role', 'radiogroup');
+        var btns = Array.from(seg.querySelectorAll('button'));
+        var activeIdx = btns.findIndex(function (b) {
+          return b.getAttribute('aria-checked') === 'true' || b.getAttribute('aria-selected') === 'true' || b.classList.contains('is-active');
+        });
+        if (activeIdx === -1 && btns.length > 0) activeIdx = 0;
+        btns.forEach(function (b, idx) {
+          var on = idx === activeIdx;
+          if (b.hasAttribute('aria-selected')) {
+            b.setAttribute('data-mh-illegal-aria-selected', 'true');
+          }
+          b.setAttribute('role', 'radio');
+          b.removeAttribute('aria-selected');
+          b.setAttribute('aria-checked', String(on));
+          b.tabIndex = on ? 0 : -1;
+          b.classList.toggle('is-active', on);
+        });
       });
-      if (activeIdx === -1 && tiles.length > 0) activeIdx = 0;
-      tiles.forEach(function (b, idx) {
-        var on = idx === activeIdx;
-        if (b.hasAttribute('aria-selected')) {
-          b.setAttribute('data-mh-illegal-aria-selected', 'true');
-        }
-        b.setAttribute('role', 'radio');
-        b.removeAttribute('aria-selected');
-        b.setAttribute('aria-checked', String(on));
-        b.tabIndex = on ? 0 : -1;
-        b.classList.toggle('is-active', on);
+      scope.querySelectorAll('.mh-choice-tiles').forEach(function (grp) {
+        if (!grp.getAttribute('role')) grp.setAttribute('role', 'radiogroup');
+        var tiles = Array.from(grp.querySelectorAll('.mh-choice'));
+        var activeIdx = tiles.findIndex(function (b) {
+          return b.getAttribute('aria-checked') === 'true' || b.classList.contains('is-active');
+        });
+        if (activeIdx === -1 && tiles.length > 0) activeIdx = 0;
+        tiles.forEach(function (b, idx) {
+          var on = idx === activeIdx;
+          if (b.hasAttribute('aria-selected')) {
+            b.setAttribute('data-mh-illegal-aria-selected', 'true');
+          }
+          b.setAttribute('role', 'radio');
+          b.removeAttribute('aria-selected');
+          b.setAttribute('aria-checked', String(on));
+          b.tabIndex = on ? 0 : -1;
+          b.classList.toggle('is-active', on);
+        });
       });
-    });
-    scope.querySelectorAll('.mh-anchor-grid').forEach(function (grid) {
-      if (!grid.getAttribute('role')) grid.setAttribute('role', 'radiogroup');
-      var cells = Array.from(grid.querySelectorAll('button'));
-      var activeIdx = cells.findIndex(function (b) {
-        return b.getAttribute('aria-checked') === 'true' || b.classList.contains('is-active');
+      scope.querySelectorAll('.mh-anchor-grid').forEach(function (grid) {
+        if (!grid.getAttribute('role')) grid.setAttribute('role', 'radiogroup');
+        var cells = Array.from(grid.querySelectorAll('button'));
+        var activeIdx = cells.findIndex(function (b) {
+          return b.getAttribute('aria-checked') === 'true' || b.classList.contains('is-active');
+        });
+        if (activeIdx === -1 && cells.length > 0) activeIdx = Math.floor(cells.length / 2);
+        cells.forEach(function (b, idx) {
+          var on = idx === activeIdx;
+          b.setAttribute('role', 'radio');
+          b.setAttribute('aria-checked', String(on));
+          b.tabIndex = on ? 0 : -1;
+        });
       });
-      if (activeIdx === -1 && cells.length > 0) activeIdx = Math.floor(cells.length / 2);
-      cells.forEach(function (b, idx) {
-        var on = idx === activeIdx;
-        b.setAttribute('role', 'radio');
-        b.setAttribute('aria-checked', String(on));
-        b.tabIndex = on ? 0 : -1;
-      });
-    });
-    scope.querySelectorAll('.mh-tabs').forEach(function (bar) {
-      if (!bar.getAttribute('role')) bar.setAttribute('role', 'tablist');
-      var tabs = Array.from(bar.querySelectorAll('.mh-tab'));
-      var activeIdx = tabs.findIndex(function (t) {
-        return t.getAttribute('aria-selected') === 'true' || t.classList.contains('is-active');
-      });
-      if (activeIdx === -1 && tabs.length > 0) activeIdx = 0;
-      tabs.forEach(function (t, idx) {
-        var on = idx === activeIdx;
-        t.setAttribute('role', 'tab');
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        t.classList.toggle('is-active', on);
+      scope.querySelectorAll('.mh-tabs').forEach(function (bar) {
+        if (!bar.getAttribute('role')) bar.setAttribute('role', 'tablist');
+        var tabs = Array.from(bar.querySelectorAll('.mh-tab'));
+        var activeIdx = tabs.findIndex(function (t) {
+          return t.getAttribute('aria-selected') === 'true' || t.classList.contains('is-active');
+        });
+        if (activeIdx === -1 && tabs.length > 0) activeIdx = 0;
+        tabs.forEach(function (t, idx) {
+          var on = idx === activeIdx;
+          t.setAttribute('role', 'tab');
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          t.classList.toggle('is-active', on);
+        });
       });
     });
   }
@@ -252,6 +616,34 @@ export async function generatePortableRuntime() {
     var target = e.target;
     if (!(target instanceof Element)) return;
 
+    // Intercept clicks outside open custom .mh-select-listbox BEFORE dialog backdrop close!
+    var openSelectBeforeClick = activeSelect && activeSelect.open ? activeSelect : null;
+    if (openSelectBeforeClick) {
+      if (!target.closest('.mh-select-listbox') && !target.closest('.mh-select-trigger')) {
+        closeSelect(openSelectBeforeClick, false);
+        if (target instanceof HTMLDialogElement) {
+          e.stopPropagation();
+          return;
+        }
+      }
+    }
+
+    // Forward <label for="..."> or wrapping <label> clicks onto hydrated .mh-select-trigger (toggling cleanly if already open)
+    var clickedLabel = target.closest('label');
+    if (clickedLabel instanceof HTMLLabelElement && !target.closest('.mh-select-trigger') && !target.closest('.mh-select-listbox')) {
+      var forId = clickedLabel.getAttribute('for');
+      var linkedSel = forId ? document.getElementById(forId) : clickedLabel.querySelector('select.mh-select[data-mh-select-ready="true"]');
+      if (linkedSel instanceof HTMLSelectElement && selectStates.has(linkedSel)) {
+        var linkedSt = selectStates.get(linkedSel);
+        e.preventDefault();
+        linkedSt.trigger.focus();
+        if (openSelectBeforeClick !== linkedSt) {
+          openSelect(linkedSt);
+        }
+        return;
+      }
+    }
+
     if (!target.closest('.mh-split')) {
       closeAllSplitMenus(null);
     }
@@ -274,9 +666,19 @@ export async function generatePortableRuntime() {
       if (menu) {
         var opening = menu.hidden;
         closeAllSplitMenus(menu);
+        if (activeSelect && activeSelect.open) closeSelect(activeSelect, false);
         menu.hidden = !opening;
         splitTrigger.setAttribute('aria-expanded', String(opening));
         if (opening) {
+          menu.style.left = '';
+          menu.style.right = '';
+          menu.style.transform = '';
+          var mr = menu.getBoundingClientRect();
+          if (mr.left < 12) {
+            menu.style.transform = 'translateX(' + Math.round(12 - mr.left) + 'px)';
+          } else if (mr.right > window.innerWidth - 12) {
+            menu.style.transform = 'translateX(' + Math.round(window.innerWidth - 12 - mr.right) + 'px)';
+          }
           var firstItem = menu.querySelector('.mh-split-item, button');
           if (firstItem) firstItem.focus();
         }
@@ -411,6 +813,58 @@ export async function generatePortableRuntime() {
     }
   });
 
+  // Capture-phase Escape & native <dialog> cancel interception so Escape inside an open .mh-select-listbox closes ONLY the listbox
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (activeSelect && activeSelect.open) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressNextDialogCancel = true;
+        closeSelect(activeSelect, true);
+      } else {
+        suppressNextDialogCancel = false;
+      }
+    }
+  }, true);
+
+  document.addEventListener('cancel', function (e) {
+    if ((activeSelect && activeSelect.open) || suppressNextDialogCancel) {
+      e.preventDefault();
+      suppressNextDialogCancel = false;
+      if (activeSelect && activeSelect.open) closeSelect(activeSelect, true);
+    }
+  }, true);
+
+  window.addEventListener('resize', function () {
+    if (activeSelect && activeSelect.open) {
+      if (!activeSelect.trigger.isConnected) closeSelect(activeSelect, false);
+      else positionSelectListbox(activeSelect);
+    }
+  });
+
+  window.addEventListener('scroll', function (e) {
+    if (!activeSelect || !activeSelect.open) return;
+    if (e.target instanceof Node && activeSelect.listbox.contains(e.target)) return;
+    if (!activeSelect.trigger.isConnected) {
+      closeSelect(activeSelect, false);
+      return;
+    }
+    var tr = activeSelect.trigger.getBoundingClientRect();
+    if (tr.bottom < 0 || tr.top > window.innerHeight) {
+      closeSelect(activeSelect, false);
+      return;
+    }
+    positionSelectListbox(activeSelect);
+  }, {capture: true, passive: true});
+
+  document.addEventListener('reset', function () {
+    setTimeout(function () {
+      document.querySelectorAll('select.mh-select[data-mh-select-ready="true"]').forEach(function (sel) {
+        if (selectStates.has(sel)) syncSelectTrigger(selectStates.get(sel));
+      });
+    }, 0);
+  }, true);
+
   document.addEventListener('keydown', function (e) {
     if (e.isComposing || e.keyCode === 229) return;
     var target = e.target;
@@ -486,6 +940,9 @@ export async function generatePortableRuntime() {
   document.addEventListener('close', function (e) {
     var dlg = e.target;
     if (dlg instanceof HTMLDialogElement) {
+      if (activeSelect && activeSelect.open && (dlg.contains(activeSelect.trigger) || !activeSelect.trigger.isConnected)) {
+        closeSelect(activeSelect, false);
+      }
       var opener = dialogOpeners.get(dlg);
       if (opener && typeof opener.focus === 'function') opener.focus();
     }
@@ -559,13 +1016,51 @@ export async function generatePortableRuntime() {
       });
     });
 
-    scope.querySelectorAll('button, input, select, textarea').forEach(function (el) {
+    scope.querySelectorAll('button, input, select, textarea, details, dialog, progress, meter, table').forEach(function (el) {
       if (el.hasAttribute('hidden')) return;
+      if (el.tagName === 'SELECT' && el.getAttribute('data-mh-select-ready') === 'true') return;
       if (el.tagName === 'INPUT' && el.getAttribute('type') === 'hidden') return;
       if (el.tagName === 'INPUT' && el.getAttribute('type') === 'file') {
         if (el.closest('.mh-dropzone') || (typeof getComputedStyle === 'function' && getComputedStyle(el).display === 'none')) {
           return;
         }
+      }
+      var customHost = el.closest('[data-mh-custom], [data-mehan-custom]');
+      var hasCustomAttr = Boolean(
+        customHost &&
+          (customHost.getAttribute('data-mh-custom') || customHost.getAttribute('data-mehan-custom') || '').trim()
+      );
+      if (el.tagName === 'SELECT') {
+        if (!hasCustomAttr) {
+          flag(el, 'Raw unhydrated <select> falls back to stiff native OS dropdown; use class="mh-select" (auto-hydrated Listbox) or .mh-seg / .mh-choice-tiles.');
+        }
+        return;
+      }
+      if (el.tagName === 'DETAILS') {
+        if (!el.classList.contains('mh-disclosure') && !hasCustomAttr) {
+          flag(el, 'Raw unstyled <details> missing .mh-disclosure class.');
+        }
+        return;
+      }
+      if (el.tagName === 'DIALOG') {
+        var dCls = String(el.className || '');
+        if (!/\\b(mh-modal|mh-drawer|mh-cmd-palette|mehan-|astryx-)\\b/.test(dCls) && !hasCustomAttr) {
+          flag(el, 'Raw unstyled <dialog> missing .mh-modal, .mh-drawer, or .mh-cmd-palette.');
+        }
+        return;
+      }
+      if (el.tagName === 'PROGRESS' || el.tagName === 'METER') {
+        if (!hasCustomAttr) {
+          flag(el, 'Raw browser <' + el.tagName.toLowerCase() + '> leaks native OS bar chrome; use .mh-progress > .mh-progress-fill.');
+        }
+        return;
+      }
+      if (el.tagName === 'TABLE') {
+        var tCls = String(el.className || '');
+        if (!/\\b(mh-table|mh-sr-only|mehan-sr-only|astryx-table)\\b/.test(tCls) && !hasCustomAttr) {
+          flag(el, 'Raw unstyled <table> missing .mh-table inside .mh-table-wrap.');
+        }
+        return;
       }
       if (el.tagName === 'BUTTON' && !el.getAttribute('type')) {
         flag(el, 'Button missing explicit type="button|submit": ' + (el.textContent || '').trim().slice(0, 32));
@@ -576,10 +1071,17 @@ export async function generatePortableRuntime() {
           flag(el, 'Illegal aria-selected on button element without tab/option role.');
         }
       }
-      if (el.closest('.mh-otp, .mh-seg, .mh-anchor-grid')) return;
-      var cls = el.className || '';
-      if (typeof cls === 'string' && !/\\b(mh-|mehan-|astryx-)/.test(cls)) {
-        flag(el, 'Raw unstyled <' + el.tagName.toLowerCase() + '> missing Mehan class.');
+      if (!el.closest('.mh-otp, .mh-seg, .mh-anchor-grid')) {
+        var cls = el.className || '';
+        if (!hasCustomAttr && typeof cls === 'string' && !/\\b(mh-|mehan-|astryx-)/.test(cls)) {
+          flag(el, 'Raw unstyled <' + el.tagName.toLowerCase() + '> missing Mehan class (or data-mh-custom="<reason>").');
+        }
+      }
+      if (typeof getComputedStyle === 'function' && el instanceof HTMLElement && el.getClientRects().length > 0) {
+        var cs = getComputedStyle(el);
+        if (cs.borderTopStyle === 'outset' || cs.borderTopStyle === 'inset') {
+          flag(el, 'Browser-default UA border (' + cs.borderTopStyle + ') leaked on <' + el.tagName.toLowerCase() + '>.');
+        }
       }
     });
 
@@ -597,11 +1099,117 @@ export async function generatePortableRuntime() {
       }
     });
 
+    // UX Flow & Decision-Context Guards (skipped inside component gallery specimens)
+    scope.querySelectorAll('.mh-modal-footer, .mh-empty-actions').forEach(function (bar) {
+      if (bar.closest('[data-mh-specimen]')) return;
+      var primaries = Array.from(bar.querySelectorAll('.mh-btn-primary')).filter(function (b) {
+        return !b.hasAttribute('hidden');
+      });
+      if (primaries.length > 1) {
+        flag(bar, 'Competing primary CTAs (' + primaries.length + ' .mh-btn-primary) inside one decision action bar.');
+      }
+      if (bar.classList.contains('mh-empty-actions')) {
+        var topControls = Array.from(bar.querySelectorAll('.mh-split, button, a.mh-btn')).filter(function (c) {
+          return !c.parentElement || !c.parentElement.closest('.mh-split');
+        });
+        if (topControls.length > 2) {
+          flag(bar, 'Empty state renders ' + topControls.length + ' top-level controls (max 2; group extras inside .mh-split).');
+        }
+      }
+    });
+
+    scope.querySelectorAll('.mh-seg').forEach(function (seg) {
+      if (seg.closest('[data-mh-specimen]')) return;
+      var btns = Array.from(seg.querySelectorAll(':scope > button')).filter(function (b) {
+        return b.getClientRects().length > 0;
+      });
+      if (btns.length === 1) {
+        flag(seg, 'Segmented control (.mh-seg) has only 1 option; requires at least 2.');
+      } else if (btns.length > 1) {
+        var firstTop = btns[0].getBoundingClientRect().top;
+        if (btns.some(function (b) { return Math.abs(b.getBoundingClientRect().top - firstTop) > 4; })) {
+          flag(seg, 'Segmented control (.mh-seg) wraps onto multiple rows; shorten labels or use .mh-select.');
+        }
+      }
+    });
+
+    scope.querySelectorAll('select.mh-select').forEach(function (sel) {
+      if (sel.closest('[data-mh-specimen]')) return;
+      if (sel.options && sel.options.length < 2) {
+        flag(sel, 'Select control (.mh-select) has fewer than 2 options.');
+      }
+    });
+
+    // Inner-Container Horizontal Overflow Check (catches clipped/overflowing badges, buttons & controls on mobile!)
+    scope.querySelectorAll('.mh-badge, .mh-btn, .mh-seg, .mh-choice-tiles, .mh-input, .mh-select-trigger').forEach(function (el) {
+      if (!(el instanceof HTMLElement) || !el.getClientRects().length) return;
+      if (el.closest('.mh-chip-row-scroll, .mh-table-scroll, .mh-table-wrap, .mh-tabs, .mh-column-view')) return;
+      var host = el.closest('.mh-card, dialog.mh-modal[open], dialog.mh-drawer[open]');
+      if (!host) return;
+      var hr = host.getBoundingClientRect();
+      var er = el.getBoundingClientRect();
+      if (er.right > hr.right + 2 || er.left < hr.left - 2) {
+        flag(el, 'Inner container horizontal overflow on <' + el.tagName.toLowerCase() + '> inside ' + (host.className || host.tagName));
+      }
+    });
+
     var overflow = document.documentElement.scrollWidth - window.innerWidth;
     if (overflow > 2) {
       issues.push('Horizontal viewport overflow: +' + Math.round(overflow) + 'px');
     }
     return {ok: issues.length === 0, issues: issues};
+  }
+
+  function startMutationObserver() {
+    if (typeof MutationObserver === 'undefined' || !document.body) return;
+    domObserver = new MutationObserver(function (mutations) {
+      if (isMutatingRuntime) return;
+      var needsHydrate = false;
+      for (var i = 0; i < mutations.length; i += 1) {
+        var m = mutations[i];
+        var t = m.target;
+        if (t instanceof Element && t.closest('.mh-select-listbox, .mh-toast-stack')) continue;
+        if (t instanceof HTMLSelectElement || (t instanceof Element && t.closest('select.mh-select'))) {
+          needsHydrate = true;
+          if (activeSelect && activeSelect.open && (t === activeSelect.select || activeSelect.select.contains(t))) {
+            pendingActiveSelectRefresh = true;
+          }
+          continue;
+        }
+        if (m.type === 'childList' && m.addedNodes.length > 0) {
+          for (var j = 0; j < m.addedNodes.length; j += 1) {
+            var n = m.addedNodes[j];
+            if (n instanceof Element && !n.classList.contains('mh-select-listbox') && !n.classList.contains('mh-toast-stack')) {
+              needsHydrate = true;
+              break;
+            }
+          }
+        }
+      }
+      if (!needsHydrate || mutationScheduled) return;
+      mutationScheduled = true;
+      var run = function () {
+        mutationScheduled = false;
+        var refreshOpen = pendingActiveSelectRefresh;
+        pendingActiveSelectRefresh = false;
+        hydrate(document);
+        if (refreshOpen && activeSelect && activeSelect.open) {
+          withRuntimeMutation(function () {
+            renderSelectOptions(activeSelect);
+            positionSelectListbox(activeSelect);
+            if (activeSelect.activeIndex >= 0) setActiveSelectOption(activeSelect, activeSelect.activeIndex);
+          });
+        }
+      };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+      else setTimeout(run, 16);
+    });
+    domObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'aria-invalid', 'label', 'selected'],
+    });
   }
 
   function runDoctorIfRequested() {
@@ -620,10 +1228,12 @@ export async function generatePortableRuntime() {
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       hydrate(document);
+      startMutationObserver();
       runDoctorIfRequested();
     });
   } else {
     hydrate(document);
+    startMutationObserver();
     runDoctorIfRequested();
   }
 

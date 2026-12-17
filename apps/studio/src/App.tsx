@@ -531,6 +531,7 @@ function StudioInner({
                     type="button"
                     role="menuitem"
                     className="studio-mobile-menu-item"
+                    data-mehan-custom="studio-mobile-menu-item"
                     onClick={() => {
                       setLang(isId ? 'en' : 'id');
                       setMobileMenuOpen(false);
@@ -544,6 +545,7 @@ function StudioInner({
                     type="button"
                     role="menuitem"
                     className="studio-mobile-menu-item"
+                    data-mehan-custom="studio-mobile-menu-item"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       openCreatorModal('overview');
@@ -556,6 +558,7 @@ function StudioInner({
                     type="button"
                     role="menuitem"
                     className="studio-mobile-menu-item"
+                    data-mehan-custom="studio-mobile-menu-item"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       openCreatorModal('about');

@@ -1,4 +1,4 @@
-# `@mehan/astryx` (`v1.2.0`)
+# `@mehan/astryx` (`v1.3.0`)
 
 Official provider and tactile extension layer on top of **Meta Astryx (`@astryxdesign/core ~0.7.17`)** — keeping every Meta Astryx WAI-ARIA primitive intact while adding curated OKLCH tactile atmospheres, brand accents, parametric + slot-level theming (`createMehanTheme`), self-hosted OFL WOFF2 font families, universal workspace & creative components, ergonomic runtime hooks, and AI-indexed UX guides.
 
@@ -33,7 +33,7 @@ export function AppProviders({children}: {children: React.ReactNode}) {
 3. **Form, Color, Spatial & Rich Editors:** `ChoiceTiles` (`VisualTile` + `MaterialGem`), `DigitEntry` (`OtpInput`), `Rating`, `PrecisionSlider` (inline or stacked with 1-click default reset), `AngleDial`, `AnchorMatrix`, `TimelineScrubber`, `ColorSwatch` (with optional inline/stack label), `ColorWell`, `ColorPicker` (with `hasAlpha`), `GradientPicker` (`formatGradientCss`), `ImageWell`, `CodeEditor` (WCAG 2.1.2 `Esc -> Tab`), `MarkdownEditor`
 4. **Content, Tables, Hierarchy & Data Viz:** `IconTile` (`2.5D` identity emblem with `still | hover | loop` motion), `EmptyScene` & `MehanEmptyState` (pure floating `2.5D` vignettes + `<= 2`-action grammar), `MiddleTruncate`, `ColumnSettingsMenu` (paired with Astryx `useTableColumnSettingsState`), `ColumnView` (2D-keyboard Miller columns), `Timeline`, `MetricCard`, `DataChart` (`line | area | bar | horizontal-bar` + SR `<table>`), `Sparkline`, `Gauge`, `ActivityRing`
 5. **Feedback, Overlays & Theme Utilities:** `ModalVignette` & `ConfirmDialog` (role-based `alertdialog` confirmation with `2.5D` consequence vignette), `InlineMessage`, `ErrorSummary`, `ShortcutSheet` (`?` modal wired to `useMehanShortcuts`), `NotificationCenter`, `Tour`, `ThemeSwitch`
-6. **Compliance ESLint Plugin (`@mehan/astryx/eslint`):** Flat-config AST rules (`no-raw-controls`, `no-calc-viewport-offset`, `no-dashed-empty-state`) enforcing Mehan component and viewport hygiene at build time.
+6. **Compliance ESLint Plugin (`@mehan/astryx/eslint`):** Zero-tolerance flat-config AST rules (`no-raw-controls` covering `<button>`, `<input>`, `<select>`, `<textarea>`, `<details>`, `<dialog>`, `<progress>`, `<meter>`, bare `<table>`, dynamic `className` bypasses, and `<TextInput type="date|color|range|number">` with explicit `data-mehan-custom` opt-in; plus `no-calc-viewport-offset` and `no-dashed-empty-state`) enforcing Mehan component and viewport hygiene at build time.
 
 ## Ergonomic Runtime Hooks & `@mehan/astryx/dna`
 

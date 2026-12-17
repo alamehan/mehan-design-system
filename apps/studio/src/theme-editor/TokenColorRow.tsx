@@ -118,6 +118,7 @@ export function TokenColorRow({
           <button
             type="button"
             className="te-color-swatch-btn"
+            data-mehan-custom="studio-token-swatch-trigger"
             aria-label={`Edit ${readableLabel} color`}
             title={activeBranchValue}
           >

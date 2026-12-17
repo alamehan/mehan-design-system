@@ -9,6 +9,9 @@ import {expect, test} from '@playwright/test';
 import {readZipArchive} from '@mehan/portable';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
+const rootPkg = JSON.parse(
+  fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'),
+) as {version: string};
 const releaseDir = path.join(repoRoot, 'release');
 const studioFileUrl = pathToFileURL(path.join(repoRoot, 'STUDIO.html')).href;
 const shotDir =
@@ -86,7 +89,7 @@ const PORTABLE_SHOWCASE_HTML = `<!doctype html>
 
     <footer class="mh-studio-statusbar">
       <span class="mh-mono">ap-southeast-1 · 14ms</span>
-      <span class="mh-muted">Mehan Portable v1.2</span>
+      <span class="mh-muted">Mehan Portable v1.3</span>
     </footer>
   </div>
 
@@ -108,7 +111,7 @@ const PORTABLE_SHOWCASE_HTML = `<!doctype html>
 </body>
 </html>`;
 
-test.describe('Mehan v1.2 — Portable 1:1 Parity, PKZIP Offline Font Slices, 2.5D Hydration, Alertdialog & Modal Shortcut Isolation', () => {
+test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Containment, PKZIP Offline Font Slices, 2.5D Hydration & Modal Isolation', () => {
   test('renders Portable HTML with real WOFF2 fonts, standalone data-accent, 2.5D scenes/vignettes, roving radio keys, alertdialog guard, 100dvh StudioShell & 0 axe violations', async ({
     page,
   }) => {
@@ -341,7 +344,7 @@ test.describe('Mehan v1.2 — Portable 1:1 Parity, PKZIP Offline Font Slices, 2.
           .length,
       };
     });
-    expect(refAudit.version).toBe('1.2.0');
+    expect(refAudit.version).toBe(rootPkg.version);
     expect(refAudit.knownCount).toBeGreaterThanOrEqual(130);
     expect(refAudit.report).toEqual({ok: true, issues: []});
     expect(refAudit.emptySvgCount).toBe(1);
@@ -353,21 +356,182 @@ test.describe('Mehan v1.2 — Portable 1:1 Parity, PKZIP Offline Font Slices, 2.
       ).violations,
     ).toEqual([]);
 
-    // 2. Verify mobile 375x812 zero overflow on golden reference app
-    await page.setViewportSize({width: 375, height: 812});
-    await page.waitForTimeout(80);
-    const mobileOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(mobileOverflow).toBeLessThanOrEqual(1);
+    // 1b. Verify custom tactile .mh-select floating Listbox hydration, <label for> click,
+    // keyboard ArrowDown+Enter selection, bubbling change event, and dynamic <option> MutationObserver sync!
+    const regionSelectCheck = await page.evaluate(() => {
+      const sel = document.getElementById('region-select') as HTMLSelectElement | null;
+      const wrap = sel?.closest('.mh-select-wrap');
+      const trigger = wrap?.querySelector<HTMLButtonElement>('.mh-select-trigger');
+      const lbId = trigger?.getAttribute('aria-controls') ?? '';
+      const lb = lbId ? document.getElementById(lbId) : null;
+      let changeCount = 0;
+      sel?.addEventListener('change', () => {
+        changeCount += 1;
+        (window as unknown as {__mhSelectChanges?: number}).__mhSelectChanges = changeCount;
+      });
+      return {
+        isNativeHidden: sel ? getComputedStyle(sel).display === 'none' : false,
+        role: trigger?.getAttribute('role'),
+        hasListbox: lb?.getAttribute('role') === 'listbox',
+        initialValue: sel?.value,
+      };
+    });
+    expect(regionSelectCheck).toEqual({
+      isNativeHidden: true,
+      role: 'combobox',
+      hasListbox: true,
+      initialValue: 'ap-southeast',
+    });
 
-    // 3. Inject intentional violations (Tailwind-like ghost `.mh-flex-gap-4` + illegal `aria-selected` on `.mh-seg button` + header close button inside `role="alertdialog"`) and prove `audit()` catches all three!
+    await page.locator('label[for="region-select"]').click();
+    const regionTrigger = page.locator('#region-select').locator('..').locator('.mh-select-trigger');
+    await expect(regionTrigger).toHaveAttribute('aria-expanded', 'true');
+    // Clicking the same <label for> while open toggles the listbox closed cleanly
+    await page.locator('label[for="region-select"]').click();
+    await expect(regionTrigger).toHaveAttribute('aria-expanded', 'false');
+    // Re-open via <label for>, screenshot, and pick Europe Central via keyboard
+    await page.locator('label[for="region-select"]').click();
+    await expect(regionTrigger).toHaveAttribute('aria-expanded', 'true');
+    await page.screenshot({
+      path: path.join(shotDir, 'portable-v1-3-select-listbox-desktop-1366.png'),
+      fullPage: false,
+    });
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(regionTrigger).toHaveAttribute('aria-expanded', 'false');
+    const afterSelect = await page.evaluate(() => ({
+      value: (document.getElementById('region-select') as HTMLSelectElement).value,
+      changes: (window as unknown as {__mhSelectChanges?: number}).__mhSelectChanges ?? 0,
+    }));
+    expect(afterSelect).toEqual({value: 'eu-central', changes: 1});
+
+    // Dynamic JS <option> mutation syncs via MutationObserver automatically
+    await page.evaluate(() => {
+      const sel = document.getElementById('region-select') as HTMLSelectElement;
+      const opt = document.createElement('option');
+      opt.value = 'sa-east';
+      opt.textContent = 'South America';
+      sel.appendChild(opt);
+    });
+    await page.waitForTimeout(80);
+    await regionTrigger.click();
+    await expect(page.getByRole('option', {name: 'South America'})).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(regionTrigger).toHaveAttribute('aria-expanded', 'false');
+
+    // 1c. Verify Top-Layer <dialog class="mh-drawer"> .mh-select Listbox & Escape isolation!
+    // Opening .mh-select inside <dialog> teleports listbox into the open <dialog>;
+    // pressing Escape closes ONLY the listbox while keeping the parent <dialog> open!
+    await page.getByRole('button', {name: 'New check'}).click();
+    const drawer = page.locator('#create-check-drawer');
+    await expect(drawer).toBeVisible();
+    const drawerSelectTrigger = drawer.locator('.mh-select-trigger').first();
+    await drawerSelectTrigger.click();
+    await expect(drawerSelectTrigger).toHaveAttribute('aria-expanded', 'true');
+    const drawerListboxParentTag = await page.evaluate(() => {
+      const trig = document.querySelector('#create-check-drawer .mh-select-trigger');
+      const lb = document.getElementById(trig?.getAttribute('aria-controls') ?? '');
+      return lb?.parentElement?.tagName.toLowerCase() ?? '';
+    });
+    expect(drawerListboxParentTag).toBe('dialog');
+    await page.screenshot({
+      path: path.join(shotDir, 'portable-v1-3-dialog-select-listbox-1366.png'),
+      fullPage: false,
+    });
+    await page.keyboard.press('Escape');
+    await expect(drawerSelectTrigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(drawer).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+
+    // 2. Verify mobile 360x780 & 375x812 containment (long status .mh-badge wraps cleanly with 0px outer & inner card overflow, Light & Dark + axe)
+    await page.setViewportSize({width: 360, height: 780});
+    await page.waitForTimeout(100);
+    const mobile360Metrics = await page.evaluate(() => {
+      const outerOverflow = document.documentElement.scrollWidth - window.innerWidth;
+      const badge = document.getElementById('canary-status-badge');
+      const card = badge?.closest('.mh-card');
+      const bRect = badge?.getBoundingClientRect();
+      const cRect = card?.getBoundingClientRect();
+      const badgeInnerOverflow =
+        bRect && cRect ? Math.max(0, bRect.right - cRect.right) : 999;
+      const auditReport = (
+        window as unknown as {
+          MehanPortable: {audit: () => {ok: boolean; issues: string[]}};
+        }
+      ).MehanPortable.audit();
+      return {
+        outerOverflow,
+        badgeInnerOverflow,
+        badgeWhiteSpace: badge ? getComputedStyle(badge).whiteSpace : '',
+        auditReport,
+      };
+    });
+    expect(mobile360Metrics.outerOverflow).toBeLessThanOrEqual(1);
+    expect(mobile360Metrics.badgeInnerOverflow).toBeLessThanOrEqual(2);
+    expect(mobile360Metrics.badgeWhiteSpace).toBe('normal');
+    expect(mobile360Metrics.auditReport).toEqual({ok: true, issues: []});
+    await page.screenshot({
+      path: path.join(shotDir, 'portable-v1-3-mobile-360-light.png'),
+      fullPage: false,
+    });
+    expect(
+      (
+        await new AxeBuilder({page})
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+
+    // Switch mobile 360x780 to Dark mode and verify axe + zero overflow
+    await page.getByRole('button', {name: 'Toggle color mode'}).click();
+    await page.waitForTimeout(100);
+    await page.screenshot({
+      path: path.join(shotDir, 'portable-v1-3-mobile-360-dark.png'),
+      fullPage: false,
+    });
+    expect(
+      (
+        await new AxeBuilder({page})
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+
+    // Verify viewport-clamped .mh-split-menu never clips past left or right viewport edge on 360px mobile
+    await page.evaluate(() => {
+      document.getElementById('search-input')?.dispatchEvent(new Event('input', {bubbles: true}));
+      const input = document.getElementById('search-input') as HTMLInputElement;
+      input.value = '___no-match___';
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+    });
+    await page.locator('[data-mh-split-trigger]').click();
+    await page.waitForTimeout(60);
+    const splitClamp = await page.evaluate(() => {
+      const menu = document.querySelector<HTMLElement>('.mh-split-menu');
+      const r = menu?.getBoundingClientRect();
+      return r
+        ? {left: r.left, right: r.right, vw: window.innerWidth}
+        : {left: -99, right: 9999, vw: window.innerWidth};
+    });
+    expect(splitClamp.left).toBeGreaterThanOrEqual(11);
+    expect(splitClamp.right).toBeLessThanOrEqual(splitClamp.vw - 11);
+    await page.keyboard.press('Escape');
+
+    // 3. Inject intentional violations (ghost class, illegal aria-selected, alertdialog close X,
+    // raw <details>/<progress>/<table>, >1 primary CTA in modal footer, >2 controls in empty-actions)
+    // and prove `audit()` catches every single one while passing an explicit `data-mh-custom` widget!
     const caughtViolations = await page.evaluate(() => {
       const sandbox = document.createElement('div');
       sandbox.innerHTML = [
         '<div class="mh-flex-gap-4"></div>',
         '<div class="mh-seg"><button type="button" aria-selected="true">Bad</button></div>',
         '<dialog class="mh-modal" role="alertdialog"><div class="mh-modal-header"><button type="button" class="mh-icon-btn" data-mh-modal-close>X</button></div></dialog>',
+        '<details><summary>Raw details</summary>Body</details>',
+        '<progress value="40" max="100"></progress>',
+        '<table><tr><td>Bare table</td></tr></table>',
+        '<div class="mh-modal-footer"><button type="button" class="mh-btn mh-btn-primary">A</button><button type="button" class="mh-btn mh-btn-primary">B</button></div>',
+        '<div class="mh-empty-actions"><button type="button" class="mh-btn mh-btn-primary">1</button><button type="button" class="mh-btn mh-btn-secondary">2</button><button type="button" class="mh-btn mh-btn-ghost">3</button></div>',
       ].join('');
       document.body.appendChild(sandbox);
       const runtime = (
@@ -381,22 +545,45 @@ test.describe('Mehan v1.2 — Portable 1:1 Parity, PKZIP Offline Font Slices, 2.
       runtime.hydrate(sandbox);
       const report = runtime.audit(sandbox);
       sandbox.remove();
-      return report;
+
+      const okBox = document.createElement('div');
+      okBox.innerHTML =
+        '<div data-mh-custom="timeline-widget"><button type="button" style="border:1px solid var(--mh-line);background:var(--mh-surface);color:var(--mh-ink)">Pin</button></div>';
+      document.body.appendChild(okBox);
+      const okReport = runtime.audit(okBox);
+      okBox.remove();
+      return {report, okReport};
     });
-    expect(caughtViolations.ok).toBe(false);
+    expect(caughtViolations.report.ok).toBe(false);
     expect(
-      caughtViolations.issues.some(msg => msg.includes('.mh-flex-gap-4')),
+      caughtViolations.report.issues.some(msg => msg.includes('.mh-flex-gap-4')),
     ).toBe(true);
     expect(
-      caughtViolations.issues.some(msg =>
+      caughtViolations.report.issues.some(msg =>
         msg.includes('Illegal aria-selected'),
       ),
     ).toBe(true);
     expect(
-      caughtViolations.issues.some(msg =>
+      caughtViolations.report.issues.some(msg =>
         msg.includes('Consequence alertdialog'),
       ),
     ).toBe(true);
+    expect(
+      caughtViolations.report.issues.some(msg => msg.includes('<details>')),
+    ).toBe(true);
+    expect(
+      caughtViolations.report.issues.some(msg => msg.includes('<progress>')),
+    ).toBe(true);
+    expect(
+      caughtViolations.report.issues.some(msg => msg.includes('<table>')),
+    ).toBe(true);
+    expect(
+      caughtViolations.report.issues.some(msg => msg.includes('primary CTA')),
+    ).toBe(true);
+    expect(
+      caughtViolations.report.issues.some(msg => msg.includes('top-level controls')),
+    ).toBe(true);
+    expect(caughtViolations.okReport).toEqual({ok: true, issues: []});
 
     expect(errors).toEqual([]);
   });

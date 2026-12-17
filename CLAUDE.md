@@ -38,7 +38,7 @@
 | `pnpm test:unit` | Runs Vitest mathematical OKLCH contrast proofs, W3C symmetry, CLI E2E, and Evergreen/governance drift locks ([`tests/unit/repo-and-dna-proof.test.ts`](./tests/unit/repo-and-dna-proof.test.ts)). |
 | `pnpm verify:astryx` | Runs official `astryx integration check --strict --next` and `astryx integration verify` against `@mehan/astryx`. |
 | `pnpm test:e2e` | Runs Playwright Chromium specs + `axe-core` WCAG 2.2 AA audits ([`tests/e2e/`](./tests/e2e)) against offline [`STUDIO.html`](./STUDIO.html) and single-HTML `<script type="text/tsx">` prototypes. |
-| `pnpm verify` | Executes **all 5 automated CLI gates sequentially** (`build` -> `typecheck` -> `test:unit` -> `verify:astryx` -> `test:e2e`), paired with **Gate 6** (multi-viewport Playwright Screenshot Visual QA per [`AGENTS.md`](./AGENTS.md) Lock 4) before every commit or release. |
+| `pnpm verify` | Executes **all automated CLI gates sequentially** (`build` -> `typecheck` -> `mehan doctor apps/studio packages/astryx` -> `test:unit` -> `verify:astryx` -> `test:e2e`), paired with multi-viewport Playwright Screenshot Visual QA per [`AGENTS.md`](./AGENTS.md) Lock 4 before every commit or release. |
 
 ---
 
