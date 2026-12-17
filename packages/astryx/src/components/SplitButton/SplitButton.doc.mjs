@@ -43,6 +43,11 @@ export default {
       default: "'md'",
     },
     {
+      name: 'icon',
+      type: 'React.ReactNode',
+      description: 'Optional leading icon rendered inside the primary action segment.',
+    },
+    {
       name: 'isDisabled',
       type: 'boolean',
       description: 'Disables both the primary action and menu trigger.',

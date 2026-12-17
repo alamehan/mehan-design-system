@@ -35,7 +35,7 @@ Saat membangun aplikasi digital modern, banyak tim terjebak di antara dua piliha
 |---|---|
 | **Menjelajahi 12 tema visual, komponen interaktif & contoh halaman utuh** | Kunjungi **[alamehan.github.io/mehan-design-system](https://alamehan.github.io/mehan-design-system/)** |
 | **Membuka aplikasi Studio secara penuh tanpa koneksi internet** | Unduh lalu klik dua kali **[STUDIO.html](./STUDIO.html)** |
-| **Mengubah ide aplikasi menjadi prototipe jadi lewat chat ChatGPT, Gemini, atau Claude** | Unduh **[mehan-portable-kit.zip](./release/mehan-portable-kit.zip)**, lampirkan langsung ke chat, lalu tempel `PROMPT-CHAT-AI.md` *(atau buka [MEHAN-PORTABLE-AI-KIT.md](./release/MEHAN-PORTABLE-AI-KIT.md))* |
+| **Mengubah ide aplikasi menjadi prototipe jadi lewat chat ChatGPT, Gemini, atau Claude** | Unduh **[mehan-portable-kit.zip](./release/mehan-portable-kit.zip)**, lampirkan langsung ke chat, lalu klik **2. Salin Prompt Chat AI** di Live Studio *(atau tempel `PROMPT-CHAT-AI.md` / [MEHAN-PORTABLE-AI-KIT.md](./release/MEHAN-PORTABLE-AI-KIT.md))* |
 | **Memadukan sistem UI ini dengan playbook AI siap pakai atau mereplikasi arsitekturnya** | Kunjungi **[Mehan Skills Studio](https://alamehan.github.io/mehan-skills/)** ([GitHub](https://github.com/alamehan/mehan-skills)) · **[Replication Playbook](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** |
 
 ---
@@ -56,9 +56,9 @@ Saat membangun aplikasi digital modern, banyak tim terjebak di antara dua piliha
 <summary><strong>🛠️ Quickstart 30 Detik (Chat AI, Web Tanpa React &amp; React / Next.js)</strong></summary>
 
 ### 1. Prototipe Chat AI (ChatGPT, Gemini, Claude — Bebas Blokir CSP)
-1. Unduh **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** (atau klik **Unduh ZIP + Prompt (.zip)** di Live Studio untuk membawa tema kustommu).
-2. Lampirkan file `.zip` langsung ke ChatGPT, Gemini, atau Claude (tanpa perlu diekstrak), tempel isi `PROMPT-CHAT-AI.md` dari dalam ZIP, lalu tulis aplikasi yang ingin dibuat.
-3. AI membaca langsung contoh referensi emas `examples/reference-single-file.html`, `mehan/mehan-theme.css`, dan `mehan/mehan-portable.min.js` dari lampiran dan menghasilkan 1 file `.html` mandiri yang tampil utuh di ChatGPT Canvas, Gemini Canvas, maupun Claude Artifacts. *(Ingin salin 1 teks tanpa lampiran file? Gunakan [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) atau [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md).)*
+1. Unduh **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** (atau klik **1. Unduh ZIP + Prompt (.zip)** di Live Studio untuk membawa tema kustommu).
+2. Lampirkan file `.zip` langsung ke ChatGPT, Gemini, atau Claude (tanpa perlu diekstrak), klik **2. Salin Prompt Chat AI** di Live Studio (atau tempel isi `PROMPT-CHAT-AI.md` dari dalam ZIP), lalu tulis aplikasi yang ingin dibuat.
+3. AI membaca langsung contoh referensi emas `examples/reference-single-file.html`, `mehan/mehan-theme.css`, dan `mehan/mehan-portable.min.js` dari lampiran dan menghasilkan 1 file `.html` mandiri yang tampil utuh di ChatGPT Canvas, Gemini Canvas, maupun Claude Artifacts. *(Ingin salin 1 teks tanpa lampiran file? Buka menu panah `▾` di sebelah tombol Salin Prompt Chat AI atau gunakan [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) / [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md).)*
 
 ### 2. Proyek Web Tanpa React (HTML, Vue, Svelte, Astro, HTMX, Backend — Tanpa Bundler)
 Ekstrak **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** ke folder proyekmu (tanpa perlu Node.js), atau pasang dan audit langsung lewat `npx` (`Node.js >= 22.13`) tanpa `git clone`:
@@ -129,7 +129,7 @@ flowchart LR
 | [`docs/`](./docs) | **[`DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** — Cetak biru lengkap membangun Design System saudara. |
 | [`tests/`](./tests) | [`tests/unit/`](./tests/unit) (tes matematika warna, CLI & kerapian repo via Vitest) dan [`tests/e2e/`](./tests/e2e) (tes visual browser & aksesibilitas `axe` via Playwright). |
 
-Jalankan `pnpm install && pnpm verify` *(membutuhkan `Node.js >= 22.13.0` dan `pnpm >= 10`; atau klik dua kali [`scripts/verify-windows.cmd`](./scripts/verify-windows.cmd) / [`scripts/verify-mac-linux.command`](./scripts/verify-mac-linux.command))* untuk menjalankan rangkaian verifikasi otomatis (`build`, `typecheck`, `test:unit`, `verify:astryx`, dan `test:e2e`).
+Jalankan `pnpm install && pnpm verify` *(membutuhkan `Node.js >= 22.13.0` dan `pnpm >= 10`; atau klik dua kali [`scripts/verify-windows.cmd`](./scripts/verify-windows.cmd) / [`scripts/verify-mac-linux.command`](./scripts/verify-mac-linux.command))* untuk menjalankan rangkaian verifikasi otomatis (`build`, `typecheck`, `mehan doctor`, `test:unit`, `verify:astryx`, dan `test:e2e`).
 
 </details>
 

@@ -536,6 +536,7 @@
     display: inline-flex;
     align-items: stretch;
     width: fit-content;
+    max-width: 100%;
     align-self: flex-start;
     border-radius: var(--radius-element, 10px);
     vertical-align: middle;
@@ -568,9 +569,16 @@
     font-size: var(--mehan-ctrl-font-lg, 15px);
   }
   .mehan-split-main {
+    gap: 6px;
+    min-width: 0;
     padding: 0 15px 2px;
     border-start-start-radius: var(--radius-element, 10px);
     border-end-start-radius: var(--radius-element, 10px);
+  }
+  .mehan-split-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
   }
   .mehan-split-btn[data-size="sm"] .mehan-split-main {
     padding: 0 12px 1.5px;
@@ -632,8 +640,9 @@
     position: absolute;
     top: calc(100% + 6px);
     inset-inline-start: 0;
-    min-width: 224px;
-    z-index: 65;
+    min-width: 268px;
+    max-width: min(320px, calc(100vw - 32px));
+    z-index: 35;
     padding: 5px;
     border-radius: var(--radius-container, 14px);
     background-color: var(--color-background-popover, var(--color-background-card));
@@ -642,6 +651,37 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+  }
+  @media (max-width: 640px) {
+    .mehan-split-menu {
+      min-width: 0;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+    }
+  }
+  @media (max-width: 480px) {
+    .mehan-split-main {
+      height: auto;
+      min-height: var(--size-element-md, 36px);
+      white-space: normal;
+      text-align: start;
+      padding-block: 6px;
+    }
+    .mehan-split-btn[data-size="sm"] .mehan-split-main {
+      height: auto;
+      min-height: var(--size-element-sm, 32px);
+      padding-block: 5px;
+    }
+    .mehan-split-btn[data-size="lg"] .mehan-split-main {
+      height: auto;
+      min-height: var(--size-element-lg, 44px);
+      padding-block: 8px;
+    }
+    .mehan-split-trigger,
+    .mehan-split-btn[data-size="sm"] .mehan-split-trigger,
+    .mehan-split-btn[data-size="lg"] .mehan-split-trigger {
+      height: auto;
+    }
   }
   .mehan-split-item {
     width: 100%;
@@ -672,10 +712,12 @@
   .mehan-split-item-label {
     font-size: 13px;
     font-weight: 600;
+    overflow-wrap: break-word;
   }
   .mehan-split-item-desc {
     font-size: 11.5px;
     color: var(--color-text-secondary);
+    overflow-wrap: break-word;
   }
 
   /* 6. CopyButton (Zero-Jitter Width Sizer + Icon Morph) */
@@ -3445,6 +3487,7 @@
   }
   .mehan-choice-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
@@ -3961,7 +4004,14 @@
     .mehan-ps-rail-hit,
     .mehan-ts-rail-hit,
     .mehan-split-main,
+    .mehan-split-btn[data-size="sm"] .mehan-split-main,
+    .mehan-split-btn[data-size="md"] .mehan-split-main,
+    .mehan-split-btn[data-size="lg"] .mehan-split-main,
     .mehan-split-trigger,
+    .mehan-split-btn[data-size="sm"] .mehan-split-trigger,
+    .mehan-split-btn[data-size="md"] .mehan-split-trigger,
+    .mehan-split-btn[data-size="lg"] .mehan-split-trigger,
+    .mehan-split-item,
     .mehan-copy-btn,
     .mehan-color-well-trigger,
     .mehan-ic-trigger,
@@ -3992,6 +4042,12 @@
       min-width: 44px;
       min-height: 44px;
       font-size: 16px;
+    }
+    .mehan-split-trigger,
+    .mehan-split-btn[data-size="sm"] .mehan-split-trigger,
+    .mehan-split-btn[data-size="md"] .mehan-split-trigger,
+    .mehan-split-btn[data-size="lg"] .mehan-split-trigger {
+      min-width: 44px;
     }
     .mehan-cp-hex-input,
     .mehan-ps-value-input,
@@ -4096,7 +4152,14 @@
     .mehan-swatch,
     .mehan-ps-knob,
     .mehan-split-main,
+    .mehan-split-btn[data-size="sm"] .mehan-split-main,
+    .mehan-split-btn[data-size="md"] .mehan-split-main,
+    .mehan-split-btn[data-size="lg"] .mehan-split-main,
     .mehan-split-trigger,
+    .mehan-split-btn[data-size="sm"] .mehan-split-trigger,
+    .mehan-split-btn[data-size="md"] .mehan-split-trigger,
+    .mehan-split-btn[data-size="lg"] .mehan-split-trigger,
+    .mehan-split-item,
     .mehan-split-chevron,
     .mehan-gauge-fill,
     .mehan-ar-fill {

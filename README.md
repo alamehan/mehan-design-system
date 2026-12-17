@@ -35,7 +35,7 @@ Teams building modern digital products often get stuck between two painful choic
 |---|---|
 | **Explore all 12 visual moods, live components & sample app screens** | Visit **[alamehan.github.io/mehan-design-system](https://alamehan.github.io/mehan-design-system/)** |
 | **Open the full interactive Studio offline without internet** | Download and double-click **[STUDIO.html](./STUDIO.html)** |
-| **Turn an app idea into a working prototype inside ChatGPT, Gemini, or Claude** | Download **[mehan-portable-kit.zip](./release/mehan-portable-kit.zip)**, attach it directly to your chat, and paste `PROMPT-CHAT-AI.md` *(or open [MEHAN-PORTABLE-AI-KIT.md](./release/MEHAN-PORTABLE-AI-KIT.md))* |
+| **Turn an app idea into a working prototype inside ChatGPT, Gemini, or Claude** | Download **[mehan-portable-kit.zip](./release/mehan-portable-kit.zip)**, attach it directly to your chat, and click **2. Copy Chat AI Prompt** in Live Studio *(or paste `PROMPT-CHAT-AI.md` / [MEHAN-PORTABLE-AI-KIT.md](./release/MEHAN-PORTABLE-AI-KIT.md))* |
 | **Pair this UI system with ready-made AI playbooks or replicate its architecture** | Visit **[Mehan Skills Studio](https://alamehan.github.io/mehan-skills/)** ([GitHub](https://github.com/alamehan/mehan-skills)) · **[Replication Playbook](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** |
 
 ---
@@ -56,9 +56,9 @@ Teams building modern digital products often get stuck between two painful choic
 <summary><strong>🛠️ 30-Second Quickstart (Chat AI, Portable Web &amp; React / Next.js)</strong></summary>
 
 ### 1. Chat AI Prototyping (ChatGPT, Gemini, Claude — Zero Sandbox CSP Blocks)
-1. Download **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** (or click **Download ZIP + Prompt (.zip)** in Live Studio to embed your custom theme).
-2. Attach the `.zip` directly to ChatGPT, Gemini, or Claude (no extraction required), paste `PROMPT-CHAT-AI.md` from inside the archive, and describe your application.
-3. The AI reads the golden reference `examples/reference-single-file.html`, `mehan/mehan-theme.css`, and `mehan/mehan-portable.min.js` directly from the archive and returns a self-contained `.html` app that renders natively inside ChatGPT Canvas, Gemini Canvas, and Claude Artifacts. *(Prefer a zero-file single paste? Copy [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) or [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md).)*
+1. Download **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** (or click **1. Download ZIP + Prompt (.zip)** in Live Studio to embed your custom theme).
+2. Attach the `.zip` directly to ChatGPT, Gemini, or Claude (no extraction required), click **2. Copy Chat AI Prompt** in Live Studio (or paste `PROMPT-CHAT-AI.md` from inside the archive), and describe your application.
+3. The AI reads the golden reference `examples/reference-single-file.html`, `mehan/mehan-theme.css`, and `mehan/mehan-portable.min.js` directly from the archive and returns a self-contained `.html` app that renders natively inside ChatGPT Canvas, Gemini Canvas, and Claude Artifacts. *(Prefer a zero-file single paste? Open the chevron `▾` menu next to Copy Chat AI Prompt or use [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) / [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md).)*
 
 ### 2. Portable Web (HTML, Vue, Svelte, Astro, HTMX, Backend — Zero Bundler)
 Extract **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** into your project folder (zero Node.js required), or scaffold and audit directly via `npx` (`Node.js >= 22.13`) with zero `git clone`:
@@ -129,7 +129,7 @@ flowchart LR
 | [`docs/`](./docs) | **[`DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md`](./docs/DESIGN-SYSTEM-REPLICATION-PLAYBOOK.md)** — Complete blueprint for building sibling domain design systems. |
 | [`tests/`](./tests) | [`tests/unit/`](./tests/unit) (Vitest contrast, CLI & repo-hygiene proofs) and [`tests/e2e/`](./tests/e2e) (Playwright visual & `axe` WCAG 2.2 AA suites). |
 
-Run `pnpm install && pnpm verify` *(requires `Node.js >= 22.13.0` and `pnpm >= 10`; or double-click [`scripts/verify-windows.cmd`](./scripts/verify-windows.cmd) / [`scripts/verify-mac-linux.command`](./scripts/verify-mac-linux.command))* to run the full automated verification pipeline (`build`, `typecheck`, `test:unit`, `verify:astryx`, and `test:e2e`).
+Run `pnpm install && pnpm verify` *(requires `Node.js >= 22.13.0` and `pnpm >= 10`; or double-click [`scripts/verify-windows.cmd`](./scripts/verify-windows.cmd) / [`scripts/verify-mac-linux.command`](./scripts/verify-mac-linux.command))* to run the full automated verification pipeline (`build`, `typecheck`, `mehan doctor`, `test:unit`, `verify:astryx`, and `test:e2e`).
 
 </details>
 

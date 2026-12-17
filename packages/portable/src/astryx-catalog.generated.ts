@@ -1648,6 +1648,11 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
         "required": false
       },
       {
+        "name": "icon",
+        "type": "React.ReactNode",
+        "required": false
+      },
+      {
         "name": "isDisabled",
         "type": "boolean",
         "required": false

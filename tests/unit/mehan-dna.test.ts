@@ -1,3 +1,5 @@
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
 import {
   MEHAN_ACCENT_ALIASES,
@@ -13,12 +15,14 @@ import {
   type MehanPresetAccentId,
 } from '@mehan/dna';
 import {createMehanTheme} from '@mehan/astryx/dna';
-import {MEHAN_THEME_INIT_SCRIPT} from '@mehan/astryx';
+import {MEHAN_THEME_INIT_SCRIPT, SplitButton} from '@mehan/astryx';
 import {
   KNOWN_PORTABLE_CLASSES,
+  MEHAN_ASTRYX_CATALOG,
   MEHAN_PORTABLE_RUNTIME_MIN_JS,
   buildGoogleFontsCss2Url,
   generateAiPrototypeKit,
+  generateChatAiZipPrompt,
   generateOfflineAiPrototypeKit,
   generatePortableCss,
   generatePortableKitZip,
@@ -447,5 +451,46 @@ describe('@mehan/dna optical depth, silky button physics & WCAG AA contrast laws
     const fontsCssText = new TextDecoder().decode(fontsCssEntry!.data);
     expect(fontsCssText).toContain('figtree-latin-wght-normal.woff2');
     expect(fontsCssText).not.toContain('figtree-latin-ext-wght-normal.woff2');
+
+    // Clean companion Chat AI prompt body must match PROMPT-CHAT-AI.md inside ZIP verbatim (without human meta-header)
+    const promptBody = generateChatAiZipPrompt({
+      atmosphere: 'stone',
+      accent: 'emerald',
+      defaultMode: 'dark',
+    });
+    expect(promptBody.startsWith('Read the attached')).toBe(true);
+    expect(promptBody).toContain('Stone · Mint');
+    expect(promptBody).toContain('data-theme="dark"');
+    expect(promptBody).not.toContain('# Prompt Chat AI');
+    expect(promptBody).not.toContain('Cara Pakai');
+    const zipPromptEntry = decoded.find(e => e.path === 'PROMPT-CHAT-AI.md');
+    const zipPromptText = new TextDecoder().decode(zipPromptEntry!.data);
+    expect(zipPromptText).toContain(promptBody);
+  });
+
+  it('renders SplitButton icon prop conditionally and syncs it in MEHAN_ASTRYX_CATALOG', () => {
+    const htmlWithIcon = renderToStaticMarkup(
+      React.createElement(SplitButton, {
+        label: 'Salin Prompt',
+        menuLabel: 'Opsi tanpa ZIP',
+        icon: React.createElement('span', {'data-test-icon': 'yes'}, 'i'),
+        onAction: () => {},
+        items: [{id: 'alt', label: 'Alternatif'}],
+      }),
+    );
+    expect(htmlWithIcon).toContain('mehan-split-icon');
+    expect(htmlWithIcon).toContain('Salin Prompt — Opsi tanpa ZIP');
+
+    const htmlNoIcon = renderToStaticMarkup(
+      React.createElement(SplitButton, {
+        label: 'Export',
+        onAction: () => {},
+        items: [{id: 'alt', label: 'Alt'}],
+      }),
+    );
+    expect(htmlNoIcon).not.toContain('mehan-split-icon');
+
+    const splitMeta = MEHAN_ASTRYX_CATALOG.find(c => c.name === 'SplitButton');
+    expect(splitMeta?.props.some(p => p.name === 'icon')).toBe(true);
   });
 });

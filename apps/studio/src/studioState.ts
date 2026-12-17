@@ -31,7 +31,7 @@ export const GITHUB_REPO_URL =
   rawRepoField.trim().length > 0
     ? rawRepoField.trim().replace(/^git\+/, '').replace(/\.git$/, '').replace(/\/$/, '')
     : 'https://github.com/alamehan/mehan-design-system';
-export const STUDIO_VERSION = rootPkg.version ?? '1.3.0';
+export const STUDIO_VERSION = rootPkg.version ?? '1.3.1';
 export const STUDIO_MINOR_VERSION = STUDIO_VERSION.split('.').slice(0, 2).join('.');
 export const STUDIO_RUNTIME_PREFIX =
   /^@([a-z0-9-]+)\//i.exec(astryxPkg.name ?? '')?.[1]?.toLowerCase() ?? 'mehan';
@@ -729,8 +729,10 @@ export function buildReactInstallSnippet(
   state: FullThemeEditorState,
   sourceMode: InstallSourceMode,
   cssMode: InstallCssMode,
+  lang: StudioLang = 'en',
 ): {installCmd: string; cssCode: string} {
   const {seed} = state;
+  const isId = lang === 'id';
   const pkgTarget =
     sourceMode === 'local'
       ? `"../mehan-design-system/${LOCAL_ASTRYX_TGZ_REL}"`
@@ -759,14 +761,18 @@ export function buildReactInstallSnippet(
   const overrideNotice =
     overrideCount > 0
       ? [
-          `/* + ${overrideCount} active token/component override(s) included automatically in "Copy AI IDE prompt" */`,
+          isId
+            ? `/* + ${overrideCount} kustomisasi Theme Editor otomatis ikut tersalin di "Salin Prompt AI IDE" */`
+            : `/* + ${overrideCount} active Theme Editor override(s) included automatically in "Copy AI IDE Prompt" */`,
         ]
       : [];
 
   const cssCode =
     cssMode === 'tailwind'
       ? [
-          `/* src/mehan.css — Tailwind CSS v4 + Meta Astryx + Mehan Layer Bridge */`,
+          isId
+            ? `/* src/mehan.css — Jembatan Layer Tailwind CSS v4 + Meta Astryx + Mehan */`
+            : `/* src/mehan.css — Tailwind CSS v4 + Meta Astryx + Mehan Layer Bridge */`,
           `@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;`,
           `@import "@astryxdesign/core/reset.css";`,
           `@import "tailwindcss";`,
@@ -778,7 +784,9 @@ export function buildReactInstallSnippet(
           ...overrideNotice,
         ].join('\n')
       : [
-          `/* src/mehan.css — Standard CSS Cascade */`,
+          isId
+            ? `/* src/mehan.css — Urutan CSS Standar */`
+            : `/* src/mehan.css — Standard CSS Cascade */`,
           `@import "@astryxdesign/core/reset.css";`,
           `@import "@astryxdesign/core/astryx.css";`,
           `@import "@mehan/astryx/fonts.css";`,

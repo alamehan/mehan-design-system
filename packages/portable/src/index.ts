@@ -19,6 +19,7 @@ export {
   buildPortableAgentRuleMarkdown,
   buildPortableKitFiles,
   generateAiPrototypeKit,
+  generateChatAiZipPrompt,
   generateOfflineAiPrototypeKit,
   generatePortableCss,
   generatePortableKitZip,

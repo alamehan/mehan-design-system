@@ -21,8 +21,11 @@ import {
 } from '@astryxdesign/core';
 import {Theme} from '@astryxdesign/core/theme';
 import {
+  ChoiceTiles,
   ConfirmDialog,
   ShortcutSheet,
+  SplitButton,
+  VisualTile,
   useHistoryStore,
   useMehanShortcuts,
 } from '@mehan/astryx';
@@ -37,6 +40,7 @@ import {
 } from '@mehan/astryx/dna';
 import {
   generateAiPrototypeKit,
+  generateChatAiZipPrompt,
   generateOfflineAiPrototypeKit,
 } from '@mehan/portable';
 import {
@@ -49,7 +53,6 @@ import {
   Moon,
   MoreHorizontal,
   SlidersHorizontal,
-  Sparkles,
   Sun,
   Terminal,
 } from 'lucide-react';
@@ -136,6 +139,9 @@ function StudioInner({
 
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [quickstartTab, setQuickstartTab] = useState<string>('ai');
+  const [qsFeedback, setQsFeedback] = useState<
+    'zip-ai' | 'zip-html' | 'prompt' | 'npx' | 'react-agent' | 'react-cli' | null
+  >(null);
   const [cssMode, setCssMode] = useState<InstallCssMode>('plain');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -146,6 +152,43 @@ function StudioInner({
   const mobileMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const catalogSearchRef = useRef<HTMLInputElement | null>(null);
   const didMountTabRef = useRef(false);
+  const qsFeedbackTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (qsFeedbackTimerRef.current !== null) {
+        window.clearTimeout(qsFeedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const flashQsFeedback = (
+    next:
+      | 'zip-ai'
+      | 'zip-html'
+      | 'prompt'
+      | 'npx'
+      | 'react-agent'
+      | 'react-cli',
+  ) => {
+    if (qsFeedbackTimerRef.current !== null) {
+      window.clearTimeout(qsFeedbackTimerRef.current);
+    }
+    setQsFeedback(next);
+    qsFeedbackTimerRef.current = window.setTimeout(() => {
+      setQsFeedback(null);
+      qsFeedbackTimerRef.current = null;
+    }, 2400);
+  };
+
+  const handleQuickstartDoorChange = (nextDoor: string) => {
+    if (qsFeedbackTimerRef.current !== null) {
+      window.clearTimeout(qsFeedbackTimerRef.current);
+      qsFeedbackTimerRef.current = null;
+    }
+    setQsFeedback(null);
+    setQuickstartTab(nextDoor);
+  };
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -312,6 +355,20 @@ function StudioInner({
     [aiKitOptions],
   );
 
+  const chatAiZipPrompt = useMemo(
+    () =>
+      generateChatAiZipPrompt({
+        ...seed,
+        density: activeDensity,
+        defaultMode: mode,
+        radiusBase: seed.radiusBase ?? undefined,
+        runtimePrefix: STUDIO_RUNTIME_PREFIX,
+        cdnBaseUrl: STUDIO_CDN_BASE_URL,
+        portableTarballUrl: GITHUB_PORTABLE_TGZ,
+      }),
+    [seed, activeDensity, mode],
+  );
+
   const offlineAiKitMarkdown = useMemo(
     () =>
       generateOfflineAiPrototypeKit({
@@ -328,10 +385,16 @@ function StudioInner({
     [seed],
   );
 
+  const portableDoctorCmd = `npx -y -p "${GITHUB_PORTABLE_TGZ}" mehan doctor .`;
+
   const reactSnippets = useMemo(
-    () => buildReactInstallSnippet(themeState, 'github', cssMode),
-    [themeState, cssMode],
+    () => buildReactInstallSnippet(themeState, 'github', cssMode, lang),
+    [themeState, cssMode, lang],
   );
+
+  const overrideCount =
+    Object.keys(themeState.tokenOverrides).length +
+    themeState.customOverrides.length;
 
   const agentSetupPrompt = useMemo(
     () =>
@@ -339,18 +402,101 @@ function StudioInner({
     [themeState, cssMode, exportedThemeTs],
   );
 
-  const handleDownloadPortableKitZip = async () => {
+  const handleDownloadPortableKitZip = async (
+    source: 'hero' | 'ai' | 'html' = 'ai',
+  ) => {
     await downloadLivePortableKitZip(themeState, mode);
+    if (source === 'ai') {
+      flashQsFeedback('zip-ai');
+      showToast({
+        type: 'info',
+        body: isId
+          ? `${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) terunduh — lanjut klik 2. Salin Prompt Chat AI lalu tempel bersama ZIP di chat AI.`
+          : `Downloaded ${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) — next click 2. Copy Chat AI Prompt and paste alongside the ZIP.`,
+      });
+      return;
+    }
+    if (source === 'html') {
+      flashQsFeedback('zip-html');
+      showToast({
+        type: 'info',
+        body: isId
+          ? `${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) diunduh — ekstrak folder mehan/ ke proyek web-mu.`
+          : `Downloaded ${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) — extract the mehan/ folder into your web project.`,
+      });
+      return;
+    }
     showToast({
       type: 'info',
       body: isId
-        ? `${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) diunduh — siap dilampirkan ke Chat AI atau diekstrak!`
-        : `Downloaded ${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) — ready for Chat AI or web projects!`,
+        ? `${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) diunduh — salin prompt pendampingnya di kartu Quickstart (atau buka PROMPT-CHAT-AI.md).`
+        : `Downloaded ${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) — copy its companion prompt from Quickstart (or PROMPT-CHAT-AI.md inside).`,
+    });
+  };
+
+  const aiSplitItems = useMemo(
+    () => [
+      {
+        id: 'offline',
+        label: copy.overview.cardAiOfflineBtn,
+        description: copy.overview.cardAiOfflineDesc,
+      },
+      {
+        id: 'react-cdn',
+        label: copy.overview.cardAiRealBtn,
+        description: copy.overview.cardAiRealDesc,
+      },
+    ],
+    [
+      copy.overview.cardAiOfflineBtn,
+      copy.overview.cardAiOfflineDesc,
+      copy.overview.cardAiRealBtn,
+      copy.overview.cardAiRealDesc,
+    ],
+  );
+
+  const htmlSplitItems = useMemo(
+    () => [
+      {
+        id: 'doctor',
+        label: copy.overview.cardHtmlDoctorBtn,
+        description: copy.overview.cardHtmlDoctorDesc,
+      },
+      {
+        id: 'w3c',
+        label: copy.overview.cardHtmlW3cBtn,
+        description: copy.overview.cardHtmlW3cDesc,
+      },
+    ],
+    [
+      copy.overview.cardHtmlDoctorBtn,
+      copy.overview.cardHtmlDoctorDesc,
+      copy.overview.cardHtmlW3cBtn,
+      copy.overview.cardHtmlW3cDesc,
+    ],
+  );
+
+  const handleCopyChatAiPrompt = async () => {
+    const copied = await copyText(chatAiZipPrompt);
+    if (!copied) {
+      showToast({type: 'info', body: copy.overview.clipboardFallbackZip});
+      return;
+    }
+    flashQsFeedback('prompt');
+    showToast({
+      type: 'info',
+      body: isId
+        ? `Prompt Chat AI (${atmosphereName} · ${accentName}) disalin — tempel bersama mehan-portable-kit.zip di ChatGPT / Gemini / Claude.`
+        : `Copied Chat AI Prompt (${atmosphereName} · ${accentName}) — paste alongside mehan-portable-kit.zip in ChatGPT / Gemini / Claude.`,
     });
   };
 
   const handleCopyAiKit = async () => {
-    await copyText(aiKitMarkdown);
+    const copied = await copyText(aiKitMarkdown);
+    if (!copied) {
+      showToast({type: 'info', body: copy.overview.clipboardFallbackManual});
+      return;
+    }
     showToast({
       type: 'info',
       body: isId
@@ -360,22 +506,45 @@ function StudioInner({
   };
 
   const handleCopyOfflineAiKit = async () => {
-    await copyText(offlineAiKitMarkdown);
+    const copied = await copyText(offlineAiKitMarkdown);
+    if (!copied) {
+      showToast({type: 'info', body: copy.overview.clipboardFallbackManual});
+      return;
+    }
     showToast({
       type: 'info',
       body: isId
-        ? `Prompt Chat AI mandiri (${atmosphereName} · ${accentName}) disalin — aman dari CSP Canvas / Artifacts!`
-        : `Copied Self-Contained Chat AI Prompt (${atmosphereName} · ${accentName}) — CSP-safe!`,
+        ? `Prompt Chat AI mandiri (${atmosphereName} · ${accentName}) disalin — aman tanpa lampiran ZIP!`
+        : `Copied Self-Contained Chat AI Prompt (${atmosphereName} · ${accentName}) — zero ZIP required!`,
     });
   };
 
   const handleCopyPortableNpx = async () => {
-    await copyText(portableNpxCmd);
+    const copied = await copyText(portableNpxCmd);
+    if (!copied) {
+      showToast({type: 'info', body: copy.overview.clipboardFallbackCode});
+      return;
+    }
+    flashQsFeedback('npx');
     showToast({
       type: 'info',
       body: isId
         ? 'Perintah npx Portable disalin.'
         : 'Copied zero-clone npx Portable command.',
+    });
+  };
+
+  const handleCopyPortableDoctor = async () => {
+    const copied = await copyText(portableDoctorCmd);
+    if (!copied) {
+      showToast({type: 'info', body: copy.overview.clipboardFallbackCode});
+      return;
+    }
+    showToast({
+      type: 'info',
+      body: isId
+        ? 'Perintah audit mehan doctor disalin.'
+        : 'Copied mehan doctor compliance command.',
     });
   };
 
@@ -621,7 +790,7 @@ function StudioInner({
                             variant="secondary"
                             label={copy.overview.ctaCopyAiKit}
                             icon={<Download size={15} />}
-                            onClick={() => void handleDownloadPortableKitZip()}
+                            onClick={() => void handleDownloadPortableKitZip('hero')}
                           />
                         </HStack>
 
@@ -891,151 +1060,351 @@ function StudioInner({
                   onOpenStory={() => openCreatorModal('how')}
                 />
 
-                {/* Beat 3: Concise, Scrollbar-Free 60-Second Quickstart */}
-                <Card elevation="low">
+                {/* Beat 3: 3-Door Guided 30-Second Quickstart */}
+                <Card elevation="low" className="mh-quickstart-card">
                   <Stack gap={3}>
-                    <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
-                      <Heading level={2}>{copy.overview.installTitle}</Heading>
-                      <Badge
-                        variant="teal"
-                        label={
-                          isId
-                            ? `Tema Aktif · ${atmosphereName} × ${accentName}`
-                            : `Active Theme · ${atmosphereName} × ${accentName}`
-                        }
-                      />
-                    </HStack>
+                    <Stack gap={1}>
+                      <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
+                        <Heading level={2}>{copy.overview.installTitle}</Heading>
+                        <Badge
+                          variant="teal"
+                          label={
+                            isId
+                              ? `Tema Aktif · ${atmosphereName} × ${accentName}`
+                              : `Active Theme · ${atmosphereName} × ${accentName}`
+                          }
+                        />
+                      </HStack>
+                      <Text color="secondary">{copy.overview.installSub}</Text>
+                    </Stack>
 
-                    <TabList
-                      role="tablist"
-                      aria-label="Quickstart stack"
+                    <ChoiceTiles
+                      label={copy.overview.qsDoorsLabel}
+                      isLabelHidden
+                      columns={3}
+                      density="compact"
+                      className="mh-qs-doors"
                       value={quickstartTab}
-                      onChange={setQuickstartTab}
-                      overflow="auto"
-                    >
-                      <Tab value="ai" label={copy.overview.cardAiTitle} />
-                      <Tab value="html" label={copy.overview.cardHtmlTitle} />
-                      <Tab value="react" label={copy.overview.cardReactTitle} />
-                    </TabList>
+                      onChange={handleQuickstartDoorChange}
+                      options={[
+                        {
+                          value: 'ai',
+                          label: copy.overview.doorAiTitle,
+                          badge: copy.overview.doorAiBadge,
+                          description: copy.overview.doorAiWhen,
+                          visual: (
+                            <VisualTile>
+                              <rect
+                                x="6"
+                                y="8"
+                                width="28"
+                                height="22"
+                                rx="6"
+                                fill="currentColor"
+                                opacity="0.22"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                              />
+                              <path
+                                d="M12 16h14M12 21h9"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                              />
+                              <rect
+                                x="40"
+                                y="6"
+                                width="42"
+                                height="32"
+                                rx="5"
+                                fill="currentColor"
+                                opacity="0.11"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                              />
+                              <rect
+                                x="46"
+                                y="13"
+                                width="30"
+                                height="8"
+                                rx="2.5"
+                                fill="currentColor"
+                                opacity="0.26"
+                              />
+                              <rect
+                                x="46"
+                                y="25"
+                                width="18"
+                                height="7"
+                                rx="2.5"
+                                fill="currentColor"
+                                opacity="0.18"
+                              />
+                            </VisualTile>
+                          ),
+                        },
+                        {
+                          value: 'html',
+                          label: copy.overview.doorHtmlTitle,
+                          badge: copy.overview.doorHtmlBadge,
+                          description: copy.overview.doorHtmlWhen,
+                          visual: (
+                            <VisualTile>
+                              <rect
+                                x="8"
+                                y="6"
+                                width="72"
+                                height="32"
+                                rx="5"
+                                fill="currentColor"
+                                opacity="0.11"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                              />
+                              <path
+                                d="M8 14h72"
+                                stroke="currentColor"
+                                strokeWidth="1.2"
+                                opacity="0.55"
+                              />
+                              <rect
+                                x="14"
+                                y="19"
+                                width="26"
+                                height="13"
+                                rx="3"
+                                fill="currentColor"
+                                opacity="0.24"
+                                stroke="currentColor"
+                                strokeWidth="1.2"
+                              />
+                              <rect
+                                x="45"
+                                y="19"
+                                width="29"
+                                height="5.5"
+                                rx="2"
+                                fill="currentColor"
+                                opacity="0.18"
+                              />
+                              <rect
+                                x="45"
+                                y="27"
+                                width="21"
+                                height="5"
+                                rx="2"
+                                fill="currentColor"
+                                opacity="0.28"
+                              />
+                            </VisualTile>
+                          ),
+                        },
+                        {
+                          value: 'react',
+                          label: copy.overview.doorReactTitle,
+                          badge: copy.overview.doorReactBadge,
+                          description: copy.overview.doorReactWhen,
+                          visual: (
+                            <VisualTile>
+                              <rect
+                                x="8"
+                                y="6"
+                                width="20"
+                                height="32"
+                                rx="4"
+                                fill="currentColor"
+                                opacity="0.22"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                              />
+                              <rect
+                                x="33"
+                                y="6"
+                                width="47"
+                                height="14"
+                                rx="4"
+                                fill="currentColor"
+                                opacity="0.14"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                              />
+                              <rect
+                                x="33"
+                                y="24"
+                                width="21"
+                                height="14"
+                                rx="3.5"
+                                fill="currentColor"
+                                opacity="0.24"
+                                stroke="currentColor"
+                                strokeWidth="1.3"
+                              />
+                              <rect
+                                x="59"
+                                y="24"
+                                width="21"
+                                height="14"
+                                rx="3.5"
+                                fill="currentColor"
+                                opacity="0.14"
+                                stroke="currentColor"
+                                strokeWidth="1.3"
+                              />
+                            </VisualTile>
+                          ),
+                        },
+                      ]}
+                    />
 
                     {quickstartTab === 'ai' && (
                       <div className="mh-quickstart-body">
-                        <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
-                          <div style={{minWidth: 0, flex: '1 1 280px'}}>
-                            <Text color="secondary">{copy.overview.cardAiDesc}</Text>
-                          </div>
-                          <HStack gap={2} wrap="wrap">
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              label={copy.overview.cardAiZipBtn}
-                              icon={<Download size={14} />}
-                              onClick={() => void handleDownloadPortableKitZip()}
-                            />
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              label={copy.overview.cardAiOfflineBtn}
-                              icon={<Copy size={14} />}
-                              onClick={() => void handleCopyOfflineAiKit()}
-                            />
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              label={copy.overview.cardAiRealBtn}
-                              icon={<Sparkles size={14} />}
-                              onClick={() => void handleCopyAiKit()}
-                            />
-                          </HStack>
-                        </HStack>
-
-                        <div className="mh-qs-steps">
-                          <div className="mh-qs-step">
+                        <ol className="mh-qs-steps">
+                          <li className="mh-qs-step">
                             <span className="mh-qs-step-num" aria-hidden="true">1</span>
-                            <span>{copy.overview.cardAiStep1.replace(/^1\.\s*/, '')}</span>
-                          </div>
-                          <div className="mh-qs-step">
+                            <span>{copy.overview.cardAiStep1}</span>
+                          </li>
+                          <li className="mh-qs-step">
                             <span className="mh-qs-step-num" aria-hidden="true">2</span>
-                            <span>{copy.overview.cardAiStep2.replace(/^2\.\s*/, '')}</span>
-                          </div>
-                          <div className="mh-qs-step">
+                            <span>{copy.overview.cardAiStep2}</span>
+                          </li>
+                          <li className="mh-qs-step">
                             <span className="mh-qs-step-num" aria-hidden="true">3</span>
-                            <span>{copy.overview.cardAiStep3.replace(/^3\.\s*/, '')}</span>
-                          </div>
+                            <span>{copy.overview.cardAiStep3}</span>
+                          </li>
+                        </ol>
+
+                        <div className="mh-qs-actions">
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            label={copy.overview.cardAiZipBtn}
+                            icon={
+                              qsFeedback === 'zip-ai' ? (
+                                <Check size={14} />
+                              ) : (
+                                <Download size={14} />
+                              )
+                            }
+                            onClick={() => void handleDownloadPortableKitZip('ai')}
+                          />
+                          <SplitButton
+                            variant="secondary"
+                            size="sm"
+                            label={copy.overview.cardAiPromptBtn}
+                            menuLabel={copy.overview.cardAiMoreLabel}
+                            icon={
+                              qsFeedback === 'prompt' ? (
+                                <Check size={14} />
+                              ) : (
+                                <Copy size={14} />
+                              )
+                            }
+                            onAction={() => void handleCopyChatAiPrompt()}
+                            items={aiSplitItems}
+                            onSelectItem={id => {
+                              if (id === 'offline') void handleCopyOfflineAiKit();
+                              if (id === 'react-cdn') void handleCopyAiKit();
+                            }}
+                          />
                         </div>
 
-                        <CodeBlock
-                          code={
-                            isId
-                              ? [
-                                  `${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName})`,
-                                  `├── PROMPT-CHAT-AI.md                  # Tempel ke ChatGPT / Gemini / Claude`,
-                                  `├── examples/reference-single-file.html # Aplikasi HTML rujukan (0 isu doctor)`,
-                                  `├── mehan/mehan-theme.css              # Token tema aktif & komponen .mh-*`,
-                                  `├── mehan/mehan-portable.min.js        # Adegan 2.5D, vinyet & audit()`,
-                                  `└── .agents/rules/mehan-design-system.md`,
-                                ].join('\n')
-                              : [
-                                  `${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName})`,
-                                  `├── PROMPT-CHAT-AI.md                  # Paste into ChatGPT / Gemini / Claude`,
-                                  `├── examples/reference-single-file.html # Golden single-HTML app (0 doctor issues)`,
-                                  `├── mehan/mehan-theme.css              # Active theme tokens & semantic .mh-* rules`,
-                                  `├── mehan/mehan-portable.min.js        # 2.5D empty scenes, vignettes & audit()`,
-                                  `└── .agents/rules/mehan-design-system.md`,
-                                ].join('\n')
-                          }
-                          language="text"
-                          title={
-                            isId
-                              ? `${PORTABLE_KIT_ZIP_FILENAME} — Paket Chat AI & Web Mandiri (Bebas CSP)`
-                              : `${PORTABLE_KIT_ZIP_FILENAME} — CSP-Safe Chat AI & Offline Bundle`
-                          }
-                          width="100%"
-                          isWrapped
-                        />
+                        <div className="mh-qs-manifest">
+                          <div className="mh-qs-manifest-head">
+                            <span className="mh-qs-manifest-title">
+                              {copy.overview.manifestTitle}
+                            </span>
+                            <span className="mh-qs-manifest-meta">
+                              {atmosphereName} · {accentName}
+                            </span>
+                          </div>
+                          <ul className="mh-qs-manifest-list">
+                            <li className="mh-qs-manifest-row">
+                              <code>PROMPT-CHAT-AI.md</code>
+                              <span>{copy.overview.manifestPromptDesc}</span>
+                            </li>
+                            <li className="mh-qs-manifest-row">
+                              <code>examples/reference-single-file.html</code>
+                              <span>{copy.overview.manifestRefDesc}</span>
+                            </li>
+                            <li className="mh-qs-manifest-row">
+                              <code>mehan/mehan-theme.css</code>
+                              <span>{copy.overview.manifestCssDesc}</span>
+                            </li>
+                            <li className="mh-qs-manifest-row">
+                              <code>mehan/mehan-portable.min.js</code>
+                              <span>{copy.overview.manifestJsDesc}</span>
+                            </li>
+                            <li className="mh-qs-manifest-row">
+                              <code>.agents/rules/mehan-design-system.md</code>
+                              <span>{copy.overview.manifestRulesDesc}</span>
+                            </li>
+                          </ul>
+                        </div>
                       </div>
                     )}
 
                     {quickstartTab === 'html' && (
                       <div className="mh-quickstart-body">
-                        <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
-                          <div style={{minWidth: 0, flex: '1 1 260px'}}>
-                            <Text color="secondary">{copy.overview.cardHtmlDesc}</Text>
-                          </div>
-                          <HStack gap={2} wrap="wrap">
-                            <Button
-                              variant="primary"
-                              size="sm"
-                              label={copy.overview.cardHtmlZipBtn}
-                              icon={<Download size={14} />}
-                              onClick={() => void handleDownloadPortableKitZip()}
-                            />
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              label={copy.overview.cardHtmlNpxBtn}
-                              icon={<Terminal size={14} />}
-                              onClick={() => void handleCopyPortableNpx()}
-                            />
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              label={copy.overview.cardHtmlW3cBtn}
-                              icon={<Download size={14} />}
-                              onClick={handleDownloadW3cTokens}
-                            />
-                          </HStack>
-                        </HStack>
+                        <ol className="mh-qs-steps">
+                          <li className="mh-qs-step">
+                            <span className="mh-qs-step-num" aria-hidden="true">1</span>
+                            <span>{copy.overview.cardHtmlStep1}</span>
+                          </li>
+                          <li className="mh-qs-step">
+                            <span className="mh-qs-step-num" aria-hidden="true">2</span>
+                            <span>{copy.overview.cardHtmlStep2}</span>
+                          </li>
+                          <li className="mh-qs-step">
+                            <span className="mh-qs-step-num" aria-hidden="true">3</span>
+                            <span>{copy.overview.cardHtmlStep3}</span>
+                          </li>
+                        </ol>
+
+                        <div className="mh-qs-actions">
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            label={copy.overview.cardHtmlZipBtn}
+                            icon={
+                              qsFeedback === 'zip-html' ? (
+                                <Check size={14} />
+                              ) : (
+                                <Download size={14} />
+                              )
+                            }
+                            onClick={() => void handleDownloadPortableKitZip('html')}
+                          />
+                          <SplitButton
+                            variant="secondary"
+                            size="sm"
+                            label={copy.overview.cardHtmlNpxBtn}
+                            menuLabel={copy.overview.cardHtmlMoreLabel}
+                            icon={
+                              qsFeedback === 'npx' ? (
+                                <Check size={14} />
+                              ) : (
+                                <Terminal size={14} />
+                              )
+                            }
+                            onAction={() => void handleCopyPortableNpx()}
+                            items={htmlSplitItems}
+                            onSelectItem={id => {
+                              if (id === 'doctor') void handleCopyPortableDoctor();
+                              if (id === 'w3c') handleDownloadW3cTokens();
+                            }}
+                          />
+                        </div>
+
                         <CodeBlock
                           code={[
-                            `# Zero-clone setup in any folder (Windows, macOS, Linux):`,
+                            copy.overview.htmlCodeCommentInit,
                             portableNpxCmd,
-                            ``,
-                            `# Verify 100% Mehan UI/UX & accessibility compliance anytime:`,
-                            `npx -y -p "${GITHUB_PORTABLE_TGZ}" mehan doctor .`,
+                            '',
+                            copy.overview.htmlCodeCommentDoctor,
+                            portableDoctorCmd,
                           ].join('\n')}
                           language="bash"
-                          title="Terminal (HTML / Vue / Svelte / Astro / HTMX / Backend)"
+                          title={copy.overview.htmlCodeTitle}
                           hasCopyButton
                           width="100%"
                           isWrapped
@@ -1045,10 +1414,25 @@ function StudioInner({
 
                     {quickstartTab === 'react' && (
                       <div className="mh-quickstart-body">
-                        <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
+                        <ol className="mh-qs-steps">
+                          <li className="mh-qs-step">
+                            <span className="mh-qs-step-num" aria-hidden="true">1</span>
+                            <span>{copy.overview.cardReactStep1}</span>
+                          </li>
+                          <li className="mh-qs-step">
+                            <span className="mh-qs-step-num" aria-hidden="true">2</span>
+                            <span>{copy.overview.cardReactStep2}</span>
+                          </li>
+                          <li className="mh-qs-step">
+                            <span className="mh-qs-step-num" aria-hidden="true">3</span>
+                            <span>{copy.overview.cardReactStep3}</span>
+                          </li>
+                        </ol>
+
+                        <div className="mh-qs-actions is-split">
                           <HStack gap={2} wrap="wrap" vAlign="center">
                             <SegmentedControl
-                              label="CSS stack"
+                              label={copy.overview.cssLabel}
                               size="sm"
                               value={cssMode}
                               onChange={v => setCssMode(v as InstallCssMode)}
@@ -1062,6 +1446,16 @@ function StudioInner({
                                 label={copy.overview.cssTailwind}
                               />
                             </SegmentedControl>
+                            {overrideCount > 0 && (
+                              <Badge
+                                variant="info"
+                                label={
+                                  isId
+                                    ? `+${overrideCount} kustomisasi Theme Editor ikut tersalin`
+                                    : `+${overrideCount} Theme Editor override(s) included`
+                                }
+                              />
+                            )}
                           </HStack>
 
                           <HStack gap={2} wrap="wrap">
@@ -1069,9 +1463,23 @@ function StudioInner({
                               variant="primary"
                               size="sm"
                               label={copy.overview.cardReactAgentBtn}
-                              icon={<Copy size={14} />}
+                              icon={
+                                qsFeedback === 'react-agent' ? (
+                                  <Check size={14} />
+                                ) : (
+                                  <Copy size={14} />
+                                )
+                              }
                               onClick={async () => {
-                                await copyText(agentSetupPrompt);
+                                const copied = await copyText(agentSetupPrompt);
+                                if (!copied) {
+                                  showToast({
+                                    type: 'info',
+                                    body: copy.overview.clipboardFallbackManual,
+                                  });
+                                  return;
+                                }
+                                flashQsFeedback('react-agent');
                                 showToast({
                                   type: 'info',
                                   body: isId
@@ -1084,9 +1492,25 @@ function StudioInner({
                               variant="secondary"
                               size="sm"
                               label={copy.overview.cardReactCmdBtn}
-                              icon={<Terminal size={14} />}
+                              icon={
+                                qsFeedback === 'react-cli' ? (
+                                  <Check size={14} />
+                                ) : (
+                                  <Terminal size={14} />
+                                )
+                              }
                               onClick={async () => {
-                                await copyText(reactSnippets.installCmd);
+                                const copied = await copyText(
+                                  reactSnippets.installCmd,
+                                );
+                                if (!copied) {
+                                  showToast({
+                                    type: 'info',
+                                    body: copy.overview.clipboardFallbackCode,
+                                  });
+                                  return;
+                                }
+                                flashQsFeedback('react-cli');
                                 showToast({
                                   type: 'info',
                                   body: isId
@@ -1096,15 +1520,15 @@ function StudioInner({
                               }}
                             />
                           </HStack>
-                        </HStack>
+                        </div>
 
                         <CodeBlock
                           code={`${reactSnippets.installCmd}\n\n${reactSnippets.cssCode}`}
                           language="bash"
                           title={
                             cssMode === 'tailwind'
-                              ? 'Zero-Clone Setup + src/mehan.css (Tailwind v4)'
-                              : 'Zero-Clone Setup + src/mehan.css'
+                              ? copy.overview.reactCodeTitleTailwind
+                              : copy.overview.reactCodeTitlePlain
                           }
                           hasCopyButton
                           width="100%"

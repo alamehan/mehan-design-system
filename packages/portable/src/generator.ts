@@ -391,7 +391,7 @@ export function generatePortableCss(
           ]
         : [];
     return [
-      `/* Mehan Portable CSS v1.3.0 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
+      `/* Mehan Portable CSS v1.3.1 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
       `:root{color-scheme:light;${baseParameterizedVarsBlock(dna, 'light')}}`,
       ...(customOptions.explicitThemeAttrOnly
         ? []
@@ -405,7 +405,7 @@ export function generatePortableCss(
   }
 
   const lines: string[] = [
-    '/* Mehan Portable CSS v1.3.0 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
+    '/* Mehan Portable CSS v1.3.1 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
   ];
 
   const def = resolveMehanDna({
@@ -1949,7 +1949,7 @@ export function buildPortableAgentRuleMarkdown(
 `;
 }
 
-function buildChatAiZipPromptMarkdown(
+function buildChatAiZipPromptBody(
   dna: ResolvedMehanDna,
   defaultMode: 'light' | 'dark',
   googleFontsUrl: string | null,
@@ -1958,15 +1958,7 @@ function buildChatAiZipPromptMarkdown(
     ? `  <link rel="preconnect" href="https://fonts.googleapis.com" />\n  <link rel="stylesheet" href="${googleFontsUrl}" />`
     : '  <!-- Uses active Mehan typography stack -->';
 
-  return `# Prompt Chat AI — Mehan Design System (${dna.atmosphere.name} · ${dna.accent.name})
-
-> **Cara Pakai (ChatGPT / Gemini / Claude Web):**
-> 1. Lampirkan file **\`mehan-portable-kit.zip\`** langsung ke chat (tidak perlu diekstrak).
-> 2. Salin seluruh teks di bawah garis \`---\` ke kotak chat, lalu ganti bagian **\`[DESKRIPSI APLIKASI]\`** di baris paling bawah sesuai aplikasi yang ingin kamu buat.
-
----
-
-Read the attached **\`mehan-portable-kit.zip\`** archive thoroughly before writing code—specifically:
+  return `Read the attached **\`mehan-portable-kit.zip\`** archive thoroughly before writing code—specifically:
 1. \`examples/reference-single-file.html\` (golden reference implementation passing \`MehanPortable.audit()\` with \`0\` issues)
 2. \`mehan/mehan-theme.css\` (exact tactile CSS tokens & semantic \`.mh-*\` component rules for **${dna.atmosphere.name} · ${dna.accent.name}**)
 3. \`mehan/mehan-portable.min.js\` (progressive runtime for 2.5D empty scenes, consequence vignettes, dialogs, drawers, tabs, segmented controls, toasts, and \`window.MehanPortable.audit()\`)
@@ -1992,6 +1984,48 @@ ${fontsSnippet}
 `;
 }
 
+/**
+ * Generates the clean, paste-ready companion prompt body paired with
+ * `mehan-portable-kit.zip` (zero human wrapper instructions) so Studio's
+ * 1-click Copy button and `PROMPT-CHAT-AI.md` share a single source of truth.
+ */
+export function generateChatAiZipPrompt(
+  options?: MehanPortableKitOptions,
+): string {
+  const fullOptions: MehanThemeOptions = {
+    ...options,
+    name: options?.name ?? 'mehan-portable',
+    atmosphere: options?.atmosphere ?? 'porcelain',
+  };
+  const dna = resolveMehanDna(fullOptions);
+  const defaultMode = options?.defaultMode ?? 'light';
+  const googleFontsUrl =
+    options?.includeGoogleFontsLink === false
+      ? null
+      : buildGoogleFontsCss2Url([
+          dna.typography.displayFamily,
+          dna.typography.bodyFamily,
+          dna.typography.monoFamily,
+        ]);
+  return buildChatAiZipPromptBody(dna, defaultMode, googleFontsUrl);
+}
+
+function buildChatAiZipPromptMarkdown(
+  dna: ResolvedMehanDna,
+  defaultMode: 'light' | 'dark',
+  googleFontsUrl: string | null,
+): string {
+  return `# Prompt Chat AI — Mehan Design System (${dna.atmosphere.name} · ${dna.accent.name})
+
+> **Cara Pakai (ChatGPT / Gemini / Claude Web):**
+> 1. Lampirkan file **\`mehan-portable-kit.zip\`** langsung ke chat (tidak perlu diekstrak).
+> 2. Klik **2. Salin Prompt Chat AI** di Live Studio — atau salin seluruh teks di bawah garis \`---\` — lalu ganti **\`[DESKRIPSI APLIKASI]\`** di baris paling bawah sesuai aplikasi yang ingin kamu buat.
+
+---
+
+${buildChatAiZipPromptBody(dna, defaultMode, googleFontsUrl)}`;
+}
+
 function buildPortableQuickstartReadme(
   dna: ResolvedMehanDna,
   portableTgzUrl: string,
@@ -2006,7 +2040,7 @@ Paket ini siap dipakai langsung di **Chat AI (ChatGPT, Gemini, Claude)**, **proy
 
 ### 1. Chat AI (ChatGPT Web · Gemini Web · Claude Web)
 1. **Jangan ekstrak ZIP ini** — langsung lampirkan file \`mehan-portable-kit.zip\` ke sesi chat AI.
-2. Buka/salin isi **\`PROMPT-CHAT-AI.md\`**, tempel ke chat, lalu tulis aplikasi yang ingin dibuat di baris paling bawah.
+2. Klik **2. Salin Prompt Chat AI** di Live Studio (atau salin isi **\`PROMPT-CHAT-AI.md\`**), tempel ke chat, lalu tulis aplikasi yang ingin dibuat di baris paling bawah.
 3. AI akan membaca contoh emas \`examples/reference-single-file.html\`, \`mehan/mehan-theme.css\`, serta \`mehan/mehan-portable.min.js\` langsung dari ZIP dan menghasilkan **1 file \`.html\` mandiri** yang tampil utuh di Canvas / Artifacts tanpa terblokir CSP!
 
 ### 2. Proyek Web Lokal (HTML · Vue · Svelte · HTMX · Laravel / Go / Rails)
@@ -2029,7 +2063,7 @@ Paket ini siap dipakai langsung di **Chat AI (ChatGPT, Gemini, Claude)**, **proy
 
 ## English — 3 Ways to Use (30 Seconds)
 
-1. **Chat AI (ChatGPT / Gemini / Claude):** Attach \`mehan-portable-kit.zip\` directly to your chat, paste \`PROMPT-CHAT-AI.md\`, and describe your app at the bottom. Output renders natively inside ChatGPT Canvas, Gemini Canvas, and Claude Artifacts with zero CSP blocks.
+1. **Chat AI (ChatGPT / Gemini / Claude):** Attach \`mehan-portable-kit.zip\` directly to your chat (no extraction needed), click **2. Copy Chat AI Prompt** in Live Studio (or paste \`PROMPT-CHAT-AI.md\`), and describe your app at the bottom. Output renders natively inside ChatGPT Canvas, Gemini Canvas, and Claude Artifacts with zero CSP blocks.
 2. **Local Web Project (Zero Bundler):** Extract this archive and open \`index.html\` (or copy the \`mehan/\` folder into any HTML, Vue, Svelte, HTMX, or backend template project).
 3. **AI Coding IDEs & Compliance Doctor:** \`AGENTS.md\`, \`CLAUDE.md\`, and \`.agents/rules/mehan-design-system.md\` enforce Mehan rules automatically on Turn 0. Run \`npx -y -p "${portableTgzUrl}" mehan doctor .\` anytime to verify \`0\` issues.
 `;

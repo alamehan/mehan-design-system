@@ -607,7 +607,7 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
     const [zipDownload] = await Promise.all([
       page.waitForEvent('download'),
       page
-        .getByRole('button', {name: 'Download ZIP + Prompt (.zip)'})
+        .getByRole('button', {name: /Download ZIP \+ Prompt \(\.zip\)/})
         .first()
         .click(),
     ]);
@@ -708,6 +708,163 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
     await page.keyboard.press('Escape');
     await expect(page.getByRole('alertdialog')).toBeHidden();
 
+    expect(errors).toEqual([]);
+  });
+
+  test('verifies 3-Door Quickstart ChoiceTiles, SplitButton clamping, manifest & bilingual parity across Desktop and Mobile 360px', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', err => errors.push(err.message));
+    page.on('console', msg => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+
+    const assertQuickstartClean = async (viewportW: number) => {
+      const audit = await page.evaluate(vw => {
+        const card = document.querySelector<HTMLElement>('.mh-quickstart-card');
+        const tiles = Array.from(
+          document.querySelectorAll<HTMLElement>('.mh-qs-doors .mehan-choice-tile'),
+        );
+        const heads = Array.from(
+          document.querySelectorAll<HTMLElement>('.mh-qs-doors .mehan-choice-head'),
+        );
+        const badges = Array.from(
+          document.querySelectorAll<HTMLElement>('.mh-qs-doors .mehan-choice-badge'),
+        );
+        const manifestCodes = Array.from(
+          document.querySelectorAll<HTMLElement>('.mh-qs-manifest code'),
+        );
+        const cardRect = card?.getBoundingClientRect();
+        const maxTileOverflow = Math.max(
+          0,
+          ...tiles.map(el => el.scrollWidth - el.clientWidth),
+          ...heads.map(el => el.scrollWidth - el.clientWidth),
+          ...badges.map(el => el.scrollWidth - el.clientWidth),
+          ...manifestCodes.map(el => el.scrollWidth - el.clientWidth),
+        );
+        return {
+          pageOverflow:
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+          cardOverflow: card ? getComputedStyle(card).overflow : '',
+          cardExceedsViewport: cardRect ? cardRect.right > vw + 1 : false,
+          tileCount: tiles.length,
+          maxTileOverflow,
+        };
+      }, viewportW);
+      expect(audit.pageOverflow).toBeLessThanOrEqual(0);
+      expect(audit.cardOverflow).toBe('visible');
+      expect(audit.cardExceedsViewport).toBe(false);
+      expect(audit.tileCount).toBe(3);
+      expect(audit.maxTileOverflow).toBeLessThanOrEqual(1);
+    };
+
+    // 1. Desktop 1366x900 — Indonesian (default) Light
+    await page.setViewportSize({width: 1366, height: 900});
+    await page.goto(studioFileUrl, {waitUntil: 'load'});
+
+    const quickstartCard = page.locator('.mh-quickstart-card');
+    await quickstartCard.scrollIntoViewIfNeeded();
+    await assertQuickstartClean(1366);
+
+    // Door 1: verify 5-file manifest + SplitButton localized menu without English "options" leak
+    await expect(quickstartCard.locator('.mh-qs-manifest-row')).toHaveCount(5);
+    const aiSplitTrigger = quickstartCard.getByRole('button', {
+      name: '2. Salin Prompt Chat AI — Opsi tanpa ZIP',
+    });
+    await aiSplitTrigger.click();
+    const aiMenu = quickstartCard.getByRole('menu', {
+      name: '2. Salin Prompt Chat AI — Opsi tanpa ZIP',
+    });
+    await expect(aiMenu).toBeVisible();
+    await expect(aiMenu.getByRole('menuitem')).toHaveCount(2);
+    const aiMenuRect = await aiMenu.boundingBox();
+    expect(aiMenuRect).not.toBeNull();
+    expect(aiMenuRect!.x).toBeGreaterThanOrEqual(0);
+    expect(aiMenuRect!.x + aiMenuRect!.width).toBeLessThanOrEqual(1366);
+    // WAI-ARIA APG: Tab closes open SplitButton menu cleanly
+    await page.keyboard.press('Tab');
+    await expect(aiMenu).toBeHidden();
+
+    // Primary click on 2. Salin Prompt Chat AI also closes open menu & shows toast feedback
+    await aiSplitTrigger.click();
+    await expect(aiMenu).toBeVisible();
+    await quickstartCard
+      .getByRole('button', {name: '2. Salin Prompt Chat AI', exact: true})
+      .click();
+    await expect(aiMenu).toBeHidden();
+
+    // Door 2 via keyboard ArrowRight on ChoiceTiles: verify 2-item SplitButton + localized ID comments
+    const doorAiRadio = quickstartCard.getByRole('radio', {name: /Chat AI Web/});
+    await doorAiRadio.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(
+      quickstartCard.getByRole('radio', {name: /HTML & Web Non-React/}),
+    ).toHaveAttribute('aria-checked', 'true');
+    await expect(quickstartCard).toContainText('# Pasang otomatis tanpa git clone');
+    const htmlSplitTrigger = quickstartCard.getByRole('button', {
+      name: 'Salin perintah npx — Opsi tambahan web',
+    });
+    await htmlSplitTrigger.click();
+    const htmlMenu = quickstartCard.getByRole('menu', {
+      name: 'Salin perintah npx — Opsi tambahan web',
+    });
+    await expect(htmlMenu).toBeVisible();
+    await expect(htmlMenu.getByRole('menuitem')).toHaveCount(2);
+    await page.keyboard.press('Escape');
+
+    // Door 3 via click: verify semantic <ol> 3 steps + localized Mode CSS + localized CodeBlock
+    await quickstartCard
+      .getByRole('radio', {name: /React, Next\.js & AI IDE/})
+      .click();
+    await expect(quickstartCard.locator('ol.mh-qs-steps > li.mh-qs-step')).toHaveCount(3);
+    await expect(
+      quickstartCard.getByRole('radiogroup', {name: 'Mode CSS'}),
+    ).toBeVisible();
+    await expect(quickstartCard).toContainText('Setup Tanpa Clone + src/mehan.css');
+
+    // Docked Theme Editor at 1200x900: verify zero overflow on narrowed main pane
+    await page.setViewportSize({width: 1200, height: 900});
+    await page.getByRole('button', {name: 'Theme Editor', exact: true}).click();
+    await quickstartCard.scrollIntoViewIfNeeded();
+    await assertQuickstartClean(1200);
+    await page.getByRole('button', {name: 'Theme Editor', exact: true}).click();
+
+    // Switch back to Door 1, verify Mobile 360x780 ID Light across Doors 1, 2 & 3 + clamped SplitButton menu
+    await doorAiRadio.click();
+    await page.setViewportSize({width: 360, height: 780});
+    await quickstartCard.scrollIntoViewIfNeeded();
+    await assertQuickstartClean(360);
+
+    await aiSplitTrigger.click();
+    await expect(aiMenu).toBeVisible();
+    const mobileMenuRect = await aiMenu.boundingBox();
+    expect(mobileMenuRect).not.toBeNull();
+    expect(mobileMenuRect!.x).toBeGreaterThanOrEqual(0);
+    expect(mobileMenuRect!.x + mobileMenuRect!.width).toBeLessThanOrEqual(360);
+    await page.keyboard.press('Escape');
+
+    await quickstartCard.getByRole('radio', {name: /HTML & Web Non-React/}).click();
+    await assertQuickstartClean(360);
+    await quickstartCard.getByRole('radio', {name: /React, Next\.js & AI IDE/}).click();
+    await assertQuickstartClean(360);
+    await doorAiRadio.click();
+
+    // Verify EN Dark at 1366x900
+    await page.setViewportSize({width: 1366, height: 900});
+    await page.getByText('EN', {exact: true}).click();
+    await page.getByRole('button', {name: /Dark mode|Mode gelap/}).click();
+    await quickstartCard.scrollIntoViewIfNeeded();
+    await assertQuickstartClean(1366);
+    await expect(
+      quickstartCard.getByRole('button', {
+        name: '2. Copy Chat AI Prompt — No-ZIP options',
+      }),
+    ).toBeVisible();
+
+    const axeResults = await new AxeBuilder({page}).analyze();
+    expect(axeResults.violations).toEqual([]);
     expect(errors).toEqual([]);
   });
 });

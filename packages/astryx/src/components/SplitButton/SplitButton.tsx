@@ -1,7 +1,10 @@
 'use client';
 
-import React, {useEffect, useId, useRef, useState} from 'react';
+import React, {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {ChevronDown} from 'lucide-react';
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export interface SplitButtonItem {
   /** Stable identifier passed to onSelectItem */
@@ -29,6 +32,8 @@ export interface SplitButtonProps {
   variant?: 'primary' | 'secondary';
   /** Control height scale */
   size?: 'sm' | 'md' | 'lg';
+  /** Optional leading icon rendered inside the primary action segment */
+  icon?: React.ReactNode;
   /** Disable both primary and menu segments */
   isDisabled?: boolean;
   /** Accessible suffix for the trailing menu trigger */
@@ -42,6 +47,7 @@ export function SplitButton({
   onSelectItem,
   variant = 'primary',
   size = 'md',
+  icon,
   isDisabled = false,
   menuLabel = 'More actions',
 }: SplitButtonProps) {
@@ -49,6 +55,7 @@ export function SplitButton({
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const menuId = useId();
 
@@ -101,6 +108,34 @@ export function SplitButton({
     };
   }, [open]);
 
+  useIsomorphicLayoutEffect(() => {
+    if (!open) return;
+    const clampMenuToViewport = () => {
+      const menuEl = menuRef.current;
+      if (!menuEl) return;
+      menuEl.style.transform = '';
+      const rect = menuEl.getBoundingClientRect();
+      const viewportWidth =
+        document.documentElement.clientWidth || window.innerWidth;
+      const pad = 12;
+      let dx = 0;
+      if (rect.right > viewportWidth - pad) {
+        dx = viewportWidth - pad - rect.right;
+      }
+      if (rect.left + dx < pad) {
+        dx += pad - (rect.left + dx);
+      }
+      if (Math.abs(dx) >= 0.5) {
+        menuEl.style.transform = `translateX(${Math.round(dx)}px)`;
+      }
+    };
+    clampMenuToViewport();
+    window.addEventListener('resize', clampMenuToViewport);
+    return () => {
+      window.removeEventListener('resize', clampMenuToViewport);
+    };
+  }, [open, items.length]);
+
   const moveFocus = (delta: 1 | -1) => {
     if (enabledIndices.length === 0) return;
     const pos = enabledIndices.indexOf(activeIndex);
@@ -127,8 +162,15 @@ export function SplitButton({
         className="mehan-split-main"
         disabled={isDisabled}
         onClick={() => {
-          if (!isDisabled) onAction();
+          if (isDisabled) return;
+          if (open) setOpen(false);
+          onAction();
         }}>
+        {icon ? (
+          <span className="mehan-split-icon" aria-hidden="true">
+            {icon}
+          </span>
+        ) : null}
         <span>{label}</span>
       </button>
       <button
@@ -163,9 +205,10 @@ export function SplitButton({
 
       {open && (
         <div
+          ref={menuRef}
           id={menuId}
           role="menu"
-          aria-label={`${label} options`}
+          aria-label={`${label} — ${menuLabel}`}
           className="mehan-split-menu"
           onKeyDown={e => {
             if (e.key === 'ArrowDown') {
@@ -184,6 +227,8 @@ export function SplitButton({
               const last = enabledIndices[enabledIndices.length - 1];
               setActiveIndex(last);
               itemRefs.current[last]?.focus();
+            } else if (e.key === 'Tab') {
+              setOpen(false);
             }
           }}>
           {items.map((item, index) => (
