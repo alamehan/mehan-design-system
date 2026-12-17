@@ -340,14 +340,25 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
         version: runtime.version,
         knownCount: runtime.knownClasses.length,
         report: runtime.audit(),
-        emptySvgCount: document.querySelectorAll('[data-mh-vignette="delete"] svg')
+        resetVignetteSvgCount: document.querySelectorAll('[data-mh-vignette="reset"] svg')
           .length,
       };
     });
     expect(refAudit.version).toBe(rootPkg.version);
     expect(refAudit.knownCount).toBeGreaterThanOrEqual(130);
     expect(refAudit.report).toEqual({ok: true, issues: []});
-    expect(refAudit.emptySvgCount).toBe(1);
+    expect(refAudit.resetVignetteSvgCount).toBe(1);
+
+    // 1a. Verify live Reward-early-punish-late drawer validation (.mh-field-error + aria-invalid)
+    await page.locator('[data-mh-drawer-open="create-check-drawer"]').click();
+    await expect(page.locator('#new-gate-title-err')).toBeHidden();
+    await page.locator('#btn-save-gate').click();
+    await expect(page.locator('#new-gate-title-err')).toBeVisible();
+    await expect(page.locator('#new-gate-title')).toHaveAttribute('aria-invalid', 'true');
+    await page.locator('#new-gate-title').fill('Zero-downtime index check');
+    await expect(page.locator('#new-gate-title-err')).toBeHidden();
+    await expect(page.locator('#new-gate-title')).not.toHaveAttribute('aria-invalid', 'true');
+    await page.locator('#create-check-drawer [data-mh-drawer-close]').first().click();
     expect(
       (
         await new AxeBuilder({page})
@@ -518,8 +529,9 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
     expect(splitClamp.right).toBeLessThanOrEqual(splitClamp.vw - 11);
     await page.keyboard.press('Escape');
 
-    // 3. Inject intentional violations (ghost class, illegal aria-selected, alertdialog close X,
-    // raw <details>/<progress>/<table>, >1 primary CTA in modal footer, >2 controls in empty-actions)
+    // 3. Inject intentional violations (ghost class, illegal aria-selected, alertdialog close X & missing vignette,
+    // raw <details>/<progress>/<table>, >1 primary CTA in modal footer, >2 controls in empty-actions,
+    // blank free-text input missing placeholder, lazy placeholder, vague "Submit" button, bare "Simpan" in create modal)
     // and prove `audit()` catches every single one while passing an explicit `data-mh-custom` widget!
     const caughtViolations = await page.evaluate(() => {
       const sandbox = document.createElement('div');
@@ -532,6 +544,10 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
         '<table><tr><td>Bare table</td></tr></table>',
         '<div class="mh-modal-footer"><button type="button" class="mh-btn mh-btn-primary">A</button><button type="button" class="mh-btn mh-btn-primary">B</button></div>',
         '<div class="mh-empty-actions"><button type="button" class="mh-btn mh-btn-primary">1</button><button type="button" class="mh-btn mh-btn-secondary">2</button><button type="button" class="mh-btn mh-btn-ghost">3</button></div>',
+        '<label class="mh-field"><span class="mh-label">Nama lengkap</span><input class="mh-input" /></label>',
+        '<label class="mh-field"><span class="mh-label">Email kerja</span><input class="mh-input" placeholder="Masukkan email kerja" /></label>',
+        '<button type="button" class="mh-btn mh-btn-primary">Submit</button>',
+        '<dialog class="mh-modal"><div class="mh-modal-header"><strong class="mh-h3">Tambah karyawan</strong></div><div class="mh-modal-footer"><button type="button" class="mh-btn mh-btn-primary">Simpan</button></div></dialog>',
       ].join('');
       document.body.appendChild(sandbox);
       const runtime = (
@@ -565,7 +581,12 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
     ).toBe(true);
     expect(
       caughtViolations.report.issues.some(msg =>
-        msg.includes('Consequence alertdialog'),
+        msg.includes('Consequence alertdialog must not render'),
+      ),
+    ).toBe(true);
+    expect(
+      caughtViolations.report.issues.some(msg =>
+        msg.includes('missing [data-mh-vignette'),
       ),
     ).toBe(true);
     expect(
@@ -582,6 +603,26 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
     ).toBe(true);
     expect(
       caughtViolations.report.issues.some(msg => msg.includes('top-level controls')),
+    ).toBe(true);
+    expect(
+      caughtViolations.report.issues.some(msg =>
+        msg.includes('missing a concrete example placeholder'),
+      ),
+    ).toBe(true);
+    expect(
+      caughtViolations.report.issues.some(msg =>
+        msg.includes('Lazy placeholder'),
+      ),
+    ).toBe(true);
+    expect(
+      caughtViolations.report.issues.some(msg =>
+        msg.includes('Vague button label "Submit"'),
+      ),
+    ).toBe(true);
+    expect(
+      caughtViolations.report.issues.some(msg =>
+        msg.includes('Creation dialog ("Tambah karyawan") uses bare "Simpan" CTA'),
+      ),
     ).toBe(true);
     expect(caughtViolations.okReport).toEqual({ok: true, issues: []});
 
@@ -771,11 +812,11 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
     // Door 1: verify 5-file manifest + SplitButton localized menu without English "options" leak
     await expect(quickstartCard.locator('.mh-qs-manifest-row')).toHaveCount(5);
     const aiSplitTrigger = quickstartCard.getByRole('button', {
-      name: '2. Salin Prompt Chat AI — Opsi tanpa ZIP',
+      name: '2. Salin Prompt Chat AI — Alternatif tanpa ZIP',
     });
     await aiSplitTrigger.click();
     const aiMenu = quickstartCard.getByRole('menu', {
-      name: '2. Salin Prompt Chat AI — Opsi tanpa ZIP',
+      name: '2. Salin Prompt Chat AI — Alternatif tanpa ZIP',
     });
     await expect(aiMenu).toBeVisible();
     await expect(aiMenu.getByRole('menuitem')).toHaveCount(2);
@@ -859,7 +900,7 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
     await assertQuickstartClean(1366);
     await expect(
       quickstartCard.getByRole('button', {
-        name: '2. Copy Chat AI Prompt — No-ZIP options',
+        name: '2. Copy Chat AI Prompt — No-ZIP alternatives',
       }),
     ).toBeVisible();
 

@@ -40,13 +40,13 @@ export const STUDIO_COPY = {
         'Ganti [DESKRIPSI APLIKASI] di baris akhir dengan idemu — pratinjau hidup langsung tampil patuh Mehan.',
       cardAiZipBtn: '1. Unduh ZIP + Prompt (.zip)',
       cardAiPromptBtn: '2. Salin Prompt Chat AI',
-      cardAiMoreLabel: 'Opsi tanpa ZIP',
+      cardAiMoreLabel: 'Alternatif tanpa ZIP',
       cardAiOfflineBtn: 'Salin prompt mandiri (tanpa ZIP)',
       cardAiOfflineDesc:
-        '1 teks utuh jika chat AI tidak mendukung unggah file .zip.',
-      cardAiRealBtn: 'Salin kit React browser (.md)',
+        'Pengganti penuh Langkah 1 & 2 — cukup tempel 1 prompt ini saja lalu tulis idemu di baris akhir.',
+      cardAiRealBtn: 'Salin kit React browser (tanpa ZIP)',
       cardAiRealDesc:
-        'Khusus sandbox yang mengizinkan impor React & CDN eksternal.',
+        'Pengganti penuh Langkah 1 & 2 khusus sandbox yang mengizinkan impor React & CDN eksternal.',
       manifestTitle: 'Isi paket mehan-portable-kit.zip',
       manifestPromptDesc:
         'Salinan cadangan prompt siap tempel untuk ChatGPT, Gemini, atau Claude.',
@@ -172,13 +172,13 @@ export const STUDIO_COPY = {
         'Replace [DESCRIBE YOUR APP HERE] at the bottom — live preview renders 100% Mehan-compliant.',
       cardAiZipBtn: '1. Download ZIP + Prompt (.zip)',
       cardAiPromptBtn: '2. Copy Chat AI Prompt',
-      cardAiMoreLabel: 'No-ZIP options',
+      cardAiMoreLabel: 'No-ZIP alternatives',
       cardAiOfflineBtn: 'Copy self-contained prompt (no ZIP)',
       cardAiOfflineDesc:
-        'Single paste-ready prompt when a chat UI does not accept .zip uploads.',
-      cardAiRealBtn: 'Copy Browser React kit (.md)',
+        'Replaces Steps 1 & 2 — paste this single prompt alone and describe your app at the bottom.',
+      cardAiRealBtn: 'Copy Browser React kit (no ZIP)',
       cardAiRealDesc:
-        'For sandboxes that permit external React & CDN ESM imports.',
+        'Replaces Steps 1 & 2 for sandboxes that permit external React & CDN ESM imports.',
       manifestTitle: 'Inside mehan-portable-kit.zip',
       manifestPromptDesc:
         'Backup copy of the paste-ready prompt for ChatGPT, Gemini, or Claude.',

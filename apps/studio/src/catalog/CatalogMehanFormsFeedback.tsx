@@ -77,6 +77,7 @@ export function useCatalogMehanFormsFeedback(): SpecimenDefinition[] {
           <TextInput
             id="spec-work-email"
             label="Work email"
+            placeholder="e.g., nadia@company.com"
             size="sm"
             value={emailVal}
             onChange={setEmailVal}

@@ -420,12 +420,16 @@ export function SpecimenCard({
   const [showCode, setShowCode] = useState(false);
 
   const handleCopy = async () => {
-    await copyText(item.code);
+    const copied = await copyText(item.code);
     showToast({
       type: 'info',
-      body: isId
-        ? `Kode JSX ${item.name} disalin.`
-        : `Copied ${item.name} JSX snippet.`,
+      body: copied
+        ? isId
+          ? `Kode JSX ${item.name} disalin.`
+          : `Copied ${item.name} JSX snippet.`
+        : isId
+          ? 'Clipboard dibatasi browser — buka pratinjau kode untuk menyalin manual.'
+          : 'Clipboard restricted by browser — expand the code preview to copy manually.',
     });
   };
 

@@ -11,6 +11,10 @@
  *    of `StudioShell` / `WorkspaceLayout` flex `min-height: 0` chains.
  * 3. `no-dashed-empty-state`: flags `1px dashed` / `borderStyle: 'dashed'` on non-dropzone
  *    empty states.
+ * 4. `ux-copy-governance`: enforces Mehan's Practical UX & Interface Writing rules
+ *    (bans vague button labels like `Submit`/`OK`/`Yes`/`No`, requires accessible field
+ *    labels, bans lazy/echo placeholders like `Enter text`/`Type here`, and requires
+ *    concrete example placeholders on blank free-text `<TextInput>` / `<TextArea>`).
  */
 
 export interface EslintAstNode {
@@ -425,16 +429,201 @@ export const noDashedEmptyStateRule: EslintRuleModule = {
   },
 };
 
+const BANNED_VAGUE_BUTTON_LABEL_RE =
+  /^(?:submit|ok|okay|yes|no|proceed|process|oke|ya|tidak)$/i;
+const LAZY_PLACEHOLDER_RE =
+  /^(?:enter\s+(?:text|value|here|name|email|title)|type\s+(?:here|something|text)|input\s+(?:here|text|value)|write\s+here|masukkan\s+(?:teks|nilai|data|nama|email|di\s+sini)|ketik\s+(?:di\s+sini|sesuatu)|isi\s+di\s+sini|\.{2,}|-+)$/i;
+
+function hasJsxSpreadAttribute(openingNode: EslintAstNode): boolean {
+  const attrs = Array.isArray(openingNode.attributes)
+    ? (openingNode.attributes as EslintAstNode[])
+    : [];
+  return attrs.some(attr => attr?.type === 'JSXSpreadAttribute');
+}
+
+function getLiteralJsxAttr(
+  openingNode: EslintAstNode,
+  attrName: string,
+): string | null {
+  const attrs = Array.isArray(openingNode.attributes)
+    ? (openingNode.attributes as EslintAstNode[])
+    : [];
+  for (const attr of attrs) {
+    if (attr?.type !== 'JSXAttribute') continue;
+    const nameNode = attr.name as EslintAstNode | undefined;
+    if (nameNode?.name !== attrName) continue;
+    const valNode = attr.value as EslintAstNode | null | undefined;
+    if (valNode?.type === 'Literal' && typeof valNode.value === 'string') {
+      return valNode.value;
+    }
+    if (
+      valNode?.type === 'JSXExpressionContainer' &&
+      (valNode.expression as EslintAstNode | undefined)?.type === 'Literal' &&
+      typeof (valNode.expression as EslintAstNode).value === 'string'
+    ) {
+      return String((valNode.expression as EslintAstNode).value);
+    }
+  }
+  return null;
+}
+
+function isSpecimenContext(node: EslintAstNode): boolean {
+  const seen = new Set<EslintAstNode>();
+  let cur: EslintAstNode | undefined = node;
+  while (cur && !seen.has(cur)) {
+    seen.add(cur);
+    const opening =
+      cur.type === 'JSXOpeningElement'
+        ? cur
+        : cur.type === 'JSXElement'
+          ? (cur.openingElement as EslintAstNode | undefined)
+          : undefined;
+    if (opening) {
+      const attrs = readJsxAttrMap(opening);
+      if (attrs.has('data-mehan-specimen') || attrs.has('data-mh-specimen')) {
+        return true;
+      }
+    }
+    cur = cur.parent as EslintAstNode | undefined;
+  }
+  return false;
+}
+
+function isTruthyJsxBoolAttr(openingNode: EslintAstNode, attrName: string): boolean {
+  const attrs = Array.isArray(openingNode.attributes)
+    ? (openingNode.attributes as EslintAstNode[])
+    : [];
+  for (const attr of attrs) {
+    if (attr?.type !== 'JSXAttribute') continue;
+    const nameNode = attr.name as EslintAstNode | undefined;
+    if (nameNode?.name !== attrName) continue;
+    const valNode = attr.value as EslintAstNode | null | undefined;
+    if (!valNode) return true;
+    if (valNode.type === 'JSXExpressionContainer') {
+      const expr = valNode.expression as EslintAstNode | undefined;
+      if (expr?.type === 'Literal' && expr.value === false) return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+export const uxCopyGovernanceRule: EslintRuleModule = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Enforce Mehan Practical UX & Interface Writing rules on Button, TextInput, and TextArea (accessible labels, concrete non-echo placeholders on blank free-text fields, and specific Verb + Noun button labels).',
+    },
+    messages: {
+      vagueButtonLabel:
+        'Vague button label "{{label}}" violates Mehan UX Writing. Use a specific Verb + Noun label in Sentence case (e.g., "Add employee", "Save changes").',
+      missingFieldLabel:
+        '<{{tag}}> is missing an accessible label ("label", "aria-label", or "aria-labelledby").',
+      lazyPlaceholder:
+        'Unhelpful placeholder "{{placeholder}}" on <{{tag}}>. Provide a concrete example (e.g., "e.g., Nadia Putri" or "mis. nadia@perusahaan.id") instead of an empty or label-echoing prompt.',
+      missingExamplePlaceholder:
+        'Blank free-text <{{tag}}> is missing a helpful example placeholder (e.g., "e.g., Nadia Putri").',
+    },
+    schema: [],
+  },
+  create(context) {
+    return {
+      JSXOpeningElement(node) {
+        const nameNode = node.name as EslintAstNode | undefined;
+        if (nameNode?.type !== 'JSXIdentifier') return;
+        const tag = String(nameNode.name ?? '');
+        if (isSpecimenContext(node)) return;
+
+        if (tag === 'Button') {
+          const litLabel = getLiteralJsxAttr(node, 'label');
+          if (litLabel && BANNED_VAGUE_BUTTON_LABEL_RE.test(litLabel.trim())) {
+            context.report({
+              node,
+              messageId: 'vagueButtonLabel',
+              data: {label: litLabel.trim()},
+            });
+          }
+          return;
+        }
+
+        if (tag !== 'TextInput' && tag !== 'TextArea') return;
+        if (hasJsxSpreadAttribute(node)) return;
+
+        const attrs = readJsxAttrMap(node);
+        if (
+          isTruthyJsxBoolAttr(node, 'isReadOnly') ||
+          isTruthyJsxBoolAttr(node, 'readOnly') ||
+          isTruthyJsxBoolAttr(node, 'isDisabled') ||
+          isTruthyJsxBoolAttr(node, 'disabled')
+        ) {
+          return;
+        }
+
+        const hasAccessibleLabel =
+          attrs.has('label') ||
+          attrs.has('aria-label') ||
+          attrs.has('aria-labelledby');
+        if (!hasAccessibleLabel) {
+          context.report({
+            node,
+            messageId: 'missingFieldLabel',
+            data: {tag},
+          });
+        }
+
+        const rawType = getLiteralJsxAttr(node, 'type')?.trim().toLowerCase();
+        if (rawType === 'password') return;
+
+        const litPlaceholder = getLiteralJsxAttr(node, 'placeholder');
+        const litLabel = getLiteralJsxAttr(node, 'label')?.trim() ?? '';
+        if (litPlaceholder !== null) {
+          const ph = litPlaceholder.trim();
+          const escapedLbl = litLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const isEcho =
+            Boolean(ph && escapedLbl) &&
+            new RegExp(
+              `^(?:enter|type|input|fill|write|masukkan|ketik|isi)\\s+(?:your\\s+|the\\s+)?${escapedLbl}\\.?$`,
+              'i',
+            ).test(ph);
+          if (!ph || LAZY_PLACEHOLDER_RE.test(ph) || isEcho) {
+            context.report({
+              node,
+              messageId: 'lazyPlaceholder',
+              data: {tag, placeholder: ph || '(empty)'},
+            });
+          }
+          return;
+        }
+
+        if (attrs.has('placeholder')) return;
+
+        const litValue = getLiteralJsxAttr(node, 'value');
+        const startsBlank =
+          litValue === '' || (!attrs.has('value') && !attrs.has('defaultValue'));
+        if (startsBlank) {
+          context.report({
+            node,
+            messageId: 'missingExamplePlaceholder',
+            data: {tag},
+          });
+        }
+      },
+    };
+  },
+};
+
 export const mehanEslintRules: Record<string, EslintRuleModule> = {
   'no-raw-controls': noRawControlsRule,
   'no-calc-viewport-offset': noCalcViewportOffsetRule,
   'no-dashed-empty-state': noDashedEmptyStateRule,
+  'ux-copy-governance': uxCopyGovernanceRule,
 };
 
 export const mehanEslintPlugin = {
   meta: {
     name: '@mehan/astryx/eslint',
-    version: '1.3.1',
+    version: '1.3.2',
   },
   rules: mehanEslintRules,
   configs: {
@@ -444,6 +633,7 @@ export const mehanEslintPlugin = {
         '@mehan/no-raw-controls': 'error',
         '@mehan/no-calc-viewport-offset': 'error',
         '@mehan/no-dashed-empty-state': 'warn',
+        '@mehan/ux-copy-governance': 'error',
       } as const,
     },
   },

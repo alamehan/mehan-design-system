@@ -500,8 +500,8 @@ function StudioInner({
     showToast({
       type: 'info',
       body: isId
-        ? `Kit React Browser (${atmosphereName} · ${accentName}) disalin ke clipboard.`
-        : `Copied Browser React AI Kit (${atmosphereName} · ${accentName}).`,
+        ? `Kit React Browser mandiri (${atmosphereName} · ${accentName}) disalin — tempel langsung tanpa ZIP lalu isi idemu di baris akhir.`
+        : `Copied standalone Browser React Kit (${atmosphereName} · ${accentName}) — paste alone (no ZIP) and describe your app at the bottom.`,
     });
   };
 
@@ -514,8 +514,8 @@ function StudioInner({
     showToast({
       type: 'info',
       body: isId
-        ? `Prompt Chat AI mandiri (${atmosphereName} · ${accentName}) disalin — aman tanpa lampiran ZIP!`
-        : `Copied Self-Contained Chat AI Prompt (${atmosphereName} · ${accentName}) — zero ZIP required!`,
+        ? `Prompt Chat AI mandiri (${atmosphereName} · ${accentName}) disalin — tempel 1 prompt ini saja (tanpa ZIP) lalu isi idemu di baris akhir.`
+        : `Copied standalone Chat AI Prompt (${atmosphereName} · ${accentName}) — paste this single prompt alone (no ZIP) and describe your app at the bottom.`,
     });
   };
 
@@ -881,6 +881,7 @@ function StudioInner({
 
                               <TextInput
                                 label={isId ? 'Nama ruang kerja proyek' : 'Project workspace name'}
+                                placeholder={isId ? 'mis. Peluncuran Q4' : 'e.g., Q4 launch'}
                                 size="sm"
                                 value={heroProjectName}
                                 onChange={setHeroProjectName}

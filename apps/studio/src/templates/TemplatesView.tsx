@@ -1499,6 +1499,7 @@ export function TemplatesView({lang, copy}: TemplatesViewProps) {
                             <Stack gap={3}>
                               <TextInput
                                 label={isId ? 'Target klaster' : 'Cluster target'}
+                                placeholder="e.g., ap-southeast-prod"
                                 size="sm"
                                 value={topoEnvName}
                                 onChange={setTopoEnvName}
@@ -1938,11 +1939,13 @@ export function TemplatesView({lang, copy}: TemplatesViewProps) {
 
             <TextInput
               label={isId ? 'Nama organisasi' : 'Organization name'}
+              placeholder={isId ? 'mis. Nusantara Studio' : 'e.g., Acme Systems'}
               value={orgDraft.value}
               onChange={orgDraft.setValue}
             />
             <TextInput
               label={isId ? 'Email tagihan' : 'Billing email'}
+              placeholder={isId ? 'mis. tagihan@perusahaan.id' : 'e.g., billing@acme.com'}
               value={billingEmail}
               onChange={setBillingEmail}
             />
@@ -1997,6 +2000,7 @@ export function TemplatesView({lang, copy}: TemplatesViewProps) {
               <Stack gap={3}>
                 <TextInput
                   label={isId ? 'Kunci tanda tangan webhook' : 'Webhook signing secret'}
+                  placeholder="whsec_live_..."
                   value={webhookSecret}
                   onChange={setWebhookSecret}
                 />

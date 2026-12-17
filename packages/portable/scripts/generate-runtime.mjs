@@ -17,7 +17,7 @@ export async function generatePortableRuntime() {
     fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'),
   );
   const version =
-    typeof rootPkg.version === 'string' ? rootPkg.version : '1.3.1';
+    typeof rootPkg.version === 'string' ? rootPkg.version : '1.3.2';
 
   const {
     EMPTY_SCENE_PRESET_IDS,
@@ -1096,6 +1096,96 @@ export async function generatePortableRuntime() {
       var badClose = dlg.querySelector('.mh-modal-header [data-mh-modal-close], .mh-icon-btn[data-mh-modal-close]');
       if (badClose) {
         flag(badClose, 'Consequence alertdialog must not render a header/icon close button.');
+      }
+      if (!dlg.querySelector('[data-mh-vignette]')) {
+        flag(dlg, 'Consequence alertdialog missing [data-mh-vignette="delete|reset|replace|restore"].');
+      }
+    });
+
+    // UX & Interface Writing Guards (Accessible Labels, Concrete Placeholders & Specific Verb+Noun CTAs)
+    var BANNED_VAGUE_BTN_RE = /^(?:submit|ok|okay|yes|no|proceed|process|oke|ya|tidak)$/i;
+    var CREATE_DLG_RE = /^(?:add|create|new|invite|register|propose|tambah|buat|undang|daftarkan)\\b/i;
+    var BARE_SAVE_RE = /^(?:save|simpan)$/i;
+    var LAZY_PH_RE = /^(?:enter\\s+(?:text|value|here|name|email|title)|type\\s+(?:here|something|text)|input\\s+(?:here|text|value)|write\\s+here|masukkan\\s+(?:teks|nilai|data|nama|email|di\\s+sini)|ketik\\s+(?:di\\s+sini|sesuatu)|isi\\s+di\\s+sini|\\.{2,}|-+)$/i;
+    var NON_TEXT_INPUT_RE = /^(?:hidden|submit|button|reset|image|checkbox|radio|range|color|file|date|time|datetime-local|month|week|number)$/i;
+
+    scope.querySelectorAll('input, textarea').forEach(function (el) {
+      if (el.hasAttribute('hidden')) return;
+      if (el.closest('[data-mh-specimen], [data-mehan-specimen], .mh-otp')) return;
+      var customHost = el.closest('[data-mh-custom], [data-mehan-custom]');
+      if (customHost && (customHost.getAttribute('data-mh-custom') || customHost.getAttribute('data-mehan-custom') || '').trim()) {
+        return;
+      }
+      var tag = el.tagName.toLowerCase();
+      var inputType = tag === 'input' ? String(el.getAttribute('type') || 'text').trim().toLowerCase() : 'textarea';
+      if (tag === 'input' && inputType === 'hidden') return;
+      if (tag === 'input' && inputType === 'file' && (el.closest('.mh-dropzone') || (typeof getComputedStyle === 'function' && getComputedStyle(el).display === 'none'))) {
+        return;
+      }
+      if (tag === 'input' && (inputType === 'submit' || inputType === 'button' || inputType === 'reset' || inputType === 'image')) {
+        return;
+      }
+      if (tag === 'input' && String(el.getAttribute('maxlength') || '') === '1') return;
+
+      var wrapLabel = el.closest('label');
+      var forLabel = el.id ? scope.querySelector('label[for="' + el.id.replace(/\\\\/g, '\\\\\\\\').replace(/"/g, '\\\\"') + '"]') : null;
+      var ariaLabel = (el.getAttribute('aria-label') || '').trim();
+      var ariaLabelledBy = (el.getAttribute('aria-labelledby') || '').trim();
+      if (!wrapLabel && !forLabel && !ariaLabel && !ariaLabelledBy) {
+        flag(el, 'Editable <' + tag + '> missing an accessible <label> or aria-label.');
+      }
+
+      if (tag === 'input' && (NON_TEXT_INPUT_RE.test(inputType) || inputType === 'password')) return;
+      if (el.readOnly || el.disabled) return;
+      var ph = String(el.getAttribute('placeholder') || '').trim();
+      var labelNode = forLabel || (wrapLabel ? (wrapLabel.querySelector('.mh-label') || wrapLabel) : null);
+      var labelText = labelNode ? String(labelNode.textContent || '').replace(/\\s+/g, ' ').trim() : ariaLabel;
+      var escapedLbl = labelText ? labelText.replace(/[.*+?^{}$()|[\\]\\\\]/g, '\\\\$&') : '';
+      var isEchoPh = Boolean(
+        ph &&
+          escapedLbl &&
+          new RegExp('^(?:enter|type|input|fill|write|masukkan|ketik|isi)\\\\s+(?:your\\\\s+|the\\\\s+)?' + escapedLbl + '\\\\.?$', 'i').test(ph),
+      );
+      if (ph && (LAZY_PH_RE.test(ph) || isEchoPh)) {
+        flag(el, 'Lazy placeholder "' + ph + '" on <' + tag + '>; provide a concrete example (e.g., "e.g., Nadia Putri") instead of echoing the label.');
+      } else if (!ph && !String(el.value || '').trim() && !String(el.defaultValue || '').trim()) {
+        flag(el, 'Blank free-text <' + tag + '> missing a concrete example placeholder (e.g., "e.g., Nadia Putri").');
+      }
+    });
+
+    scope.querySelectorAll('button').forEach(function (btn) {
+      if (btn.hasAttribute('hidden') || btn.closest('[data-mh-specimen], [data-mehan-specimen]')) return;
+      if (
+        btn.classList.contains('mh-icon-btn') ||
+        btn.classList.contains('mh-panel-toggle') ||
+        btn.classList.contains('mh-chip') ||
+        btn.classList.contains('mh-choice') ||
+        btn.classList.contains('mh-tab') ||
+        btn.classList.contains('mh-select-option') ||
+        btn.classList.contains('mh-select-trigger') ||
+        btn.closest('.mh-seg') ||
+        btn.getAttribute('role') === 'radio' ||
+        btn.getAttribute('role') === 'tab' ||
+        btn.getAttribute('role') === 'switch'
+      ) {
+        return;
+      }
+      var txt = String(btn.textContent || '').replace(/\\s+/g, ' ').trim();
+      if (txt && BANNED_VAGUE_BTN_RE.test(txt)) {
+        flag(btn, 'Vague button label "' + txt + '"; use a specific Verb + Noun label in Sentence case (e.g., "Add employee", "Save changes").');
+      }
+    });
+
+    scope.querySelectorAll('dialog.mh-modal, dialog.mh-drawer').forEach(function (dlg) {
+      if (dlg.closest('[data-mh-specimen], [data-mehan-specimen]') || dlg.getAttribute('role') === 'alertdialog') return;
+      var titleEl = dlg.querySelector('.mh-modal-header strong, .mh-modal-header h1, .mh-modal-header h2, .mh-modal-header h3, .mh-modal-header h4');
+      var dlgTitle = String((titleEl ? titleEl.textContent : dlg.getAttribute('aria-label')) || '').replace(/\\s+/g, ' ').trim();
+      if (!dlgTitle || !CREATE_DLG_RE.test(dlgTitle)) return;
+      var primaryBtn = dlg.querySelector('.mh-modal-footer .mh-btn-primary');
+      if (!primaryBtn) return;
+      var pTxt = String(primaryBtn.textContent || '').replace(/\\s+/g, ' ').trim();
+      if (pTxt && BARE_SAVE_RE.test(pTxt)) {
+        flag(primaryBtn, 'Creation dialog ("' + dlgTitle + '") uses bare "' + pTxt + '" CTA; use a specific Verb + Noun label matching the action (e.g., "' + dlgTitle + '").');
       }
     });
 

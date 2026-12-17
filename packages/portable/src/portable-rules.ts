@@ -90,6 +90,8 @@ details.mh-disclosure>summary::-webkit-details-marker{display:none}
 /* Borderless Recessed-Well Form Controls + Custom Select Chevron + Socket Check/Radio/Range */
 .mh-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .mh-label{font-size:var(--mh-ctrl-font-sm,12.5px);font-weight:600;color:var(--mh-ink-2);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mh-field-help{font-size:12px;line-height:1.4;color:var(--mh-ink-3)}
+.mh-field-error{font-size:12px;line-height:1.4;font-weight:500;color:var(--mh-danger)}
 .mh-input,.mh-select,.mh-textarea{width:100%;min-width:0;border:0;outline:none;border-radius:var(--mh-r-md);background-color:var(--mh-well);box-shadow:var(--mh-shadow-well);color:var(--mh-ink);font-size:var(--mh-ctrl-font-md,14px);transition:box-shadow 140ms ease}
 .mh-input{height:var(--mh-ctrl-md,36px);padding:0 12px}
 .mh-select{height:var(--mh-ctrl-md,36px);padding:0 36px 0 12px;appearance:none;-webkit-appearance:none;background-image:${SELECT_CHEVRON_URI};background-repeat:no-repeat;background-position:right 11px center;background-size:15px 15px;cursor:pointer}

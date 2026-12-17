@@ -349,10 +349,11 @@ export function useCatalogCoreFormsViz(): SpecimenDefinition[] {
       pkg: 'core',
       summaryEn: 'Recessed well (or 1px bordered) text field with visible label and clear button.',
       summaryId: 'Kolom teks utama bergaya sumur cekung atau bingkai 1px dengan tombol bersihkan.',
-      code: `<TextInput label="Project name" value={name} onChange={setName} hasClear />`,
+      code: `<TextInput label="Project name" placeholder="e.g., Q4 design system" value={name} onChange={setName} hasClear />`,
       render: () => (
         <TextInput
           label="Project name"
+          placeholder="e.g., Q4 design system"
           size="sm"
           hasClear
           value={projectInput}
@@ -457,6 +458,7 @@ export function useCatalogCoreFormsViz(): SpecimenDefinition[] {
           <InputGroupText>mehan.design/</InputGroupText>
           <TextInput
             label="Workspace slug"
+            placeholder="product-studio"
             isLabelHidden
             value={slugText}
             onChange={setSlugText}
@@ -613,10 +615,11 @@ export function useCatalogCoreFormsViz(): SpecimenDefinition[] {
       pkg: 'core',
       summaryEn: 'Multi-line recessed text input with optional character count and auto-resize.',
       summaryId: 'Kolom teks multi-baris cekung untuk catatan atau ringkasan rilis.',
-      code: `<TextArea label="Release summary" rows={2} value={notes} onChange={setNotes} />`,
+      code: `<TextArea label="Release summary" placeholder="e.g., Highlights contrast fixes and new dialog vignettes." rows={2} value={notes} onChange={setNotes} />`,
       render: () => (
         <TextArea
           label="Release summary"
+          placeholder="e.g., Highlights contrast fixes and new dialog vignettes."
           rows={2}
           value={notesVal}
           onChange={setNotesVal}

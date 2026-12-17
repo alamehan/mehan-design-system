@@ -33,9 +33,9 @@ function readJsonSafe(filePath) {
 function readWorkspaceVersion() {
   try {
     const pkg = readJsonSafe(path.join(cliRoot, 'package.json'));
-    return typeof pkg.version === 'string' ? pkg.version : '1.3.1';
+    return typeof pkg.version === 'string' ? pkg.version : '1.3.2';
   } catch {
-    return '1.3.1';
+    return '1.3.2';
   }
 }
 
@@ -370,23 +370,32 @@ if (cmd === 'ai-kit') {
   const {dnaOptions, tokenOverrides, components} = resolveCliSeedOptions();
   const out = readFlag('--out', null);
   const isOffline = args.includes('--offline');
-  const {generateAiPrototypeKit, generateOfflineAiPrototypeKit} =
-    await importPortableModule();
-  const kit = isOffline
-    ? generateOfflineAiPrototypeKit(dnaOptions)
-    : generateAiPrototypeKit({
-        ...dnaOptions,
-        tokens: tokenOverrides,
-        components,
-        cdnBaseUrl: readHomepageCdnUrl(),
-        runtimePrefix: readCurrentScope().slice(1),
-      });
+  const isZipPrompt = args.includes('--zip-prompt');
+  const {
+    generateAiPrototypeKit,
+    generateChatAiZipPrompt,
+    generateOfflineAiPrototypeKit,
+  } = await importPortableModule();
+  const kit = isZipPrompt
+    ? generateChatAiZipPrompt(dnaOptions)
+    : isOffline
+      ? generateOfflineAiPrototypeKit(dnaOptions)
+      : generateAiPrototypeKit({
+          ...dnaOptions,
+          tokens: tokenOverrides,
+          components,
+          cdnBaseUrl: readHomepageCdnUrl(),
+          runtimePrefix: readCurrentScope().slice(1),
+        });
+  const kitKindLabel = isZipPrompt
+    ? 'ZIP Companion Chat AI Prompt '
+    : isOffline
+      ? 'Self-Contained Portable '
+      : '';
   if (out) {
     const dest = path.resolve(process.cwd(), out);
     fs.writeFileSync(dest, kit, 'utf8');
-    console.log(
-      `✅ Wrote Mehan ${isOffline ? 'Self-Contained Portable ' : ''}AI Prototype Kit to ${dest}`,
-    );
+    console.log(`✅ Wrote Mehan ${kitKindLabel}AI Prototype Kit to ${dest}`);
   } else {
     process.stdout.write(kit);
   }
@@ -499,33 +508,6 @@ if (cmd === 'set-scope') {
   process.exit(0);
 }
 
-function buildConsumerAgentRulesMarkdown(
-  track,
-  dnaOptions,
-  scope,
-  portableTgzUrl,
-) {
-  const isReact = track === 'react';
-  return `# Mehan Design System — Consumer Compliance Contract (${dnaOptions.atmosphere} · ${dnaOptions.accent})
-
-Follow these binding UI & UX rules whenever creating or editing views in this project:
-
-1. **Product Identity Lock:** Give this product its own domain name and a sculpted multi-element geometric emblem (${isReact ? '`<IconTile motion="hover" size="sm">`' : '`.mh-icon-tile[data-motion="hover"]`'} — calm at rest in topbars). **Never** render Mehan Studio's 12-theme picker, a theme-preset badge, or a single-letter \`"M"\` monogram; expose only an icon-only Moon/Sun Light/Dark toggle in the header.
-2. **Flow-Safe UI/UX Co-Evolution (\`Preserve-or-Compress\`):** Any UI overhaul must preserve \`100%\` of existing user tasks, keyboard shortcuts, and undo/draft state recovery while keeping primary-task interaction steps \`<= before\`. Never hide frequent actions behind extra menus/drawers for faux minimalism, keep at most \`1\` dominant primary CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`), and ensure primary task controls remain immediately reachable on mobile \`360px–375px\` and desktop \`1366px\`.
-3. **Zero-Tolerance Strict Component Governance (4-Step Ladder):**
-   - **Step 1 (Reuse First):** Never leave raw unstyled \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, or bare \`<table>\` elements (${isReact ? `use \`@astryxdesign/core\` + \`${scope}/astryx\` components, never raw \`<select>\` or \`<TextInput type="date|color|range|number">\`, and enable \`${scope}/astryx/eslint\`` : 'use official `.mh-*` classes: `.mh-btn`, `.mh-input`, `.mh-select` [auto-hydrates to custom floating Listbox], `.mh-textarea`, `.mh-table`, `.mh-modal`/`.mh-drawer`, and declare `type="button"` on non-submit buttons'}).
-   - **Step 2 (Compose):** Compose existing primitives before inventing custom markup.
-   - **Step 3 (Foundation-Sealed Custom Widget):** Only when no catalog component exists, build strictly from Mehan's 7-role tactile tokens (\`socket < well < paper < tray < surface < raised < float\`), neutral \`:focus-visible\` ink (\`Focus != Selection\`), and \`>= 44px\` coarse-pointer hit areas, AND explicitly mark the root control with ${isReact ? '`data-mehan-custom="<reason>"`' : '`data-mh-custom="<reason>"`'}.
-   - **Step 4 (Closed Vocabulary):** Never invent Tailwind-like utility classes (\`.mh-flex\`, \`.mh-p-4\`, \`.mh-btn-outline\`).
-4. **Spatial Shell Ergonomics & Mobile Wrapping (\`360px–375px\`):** Use ${isReact ? '`<StudioShell>` (`100dvh` flex chain with `minHeight: 0` panes) or `<WorkspaceLayout>`' : '`.mh-studio-shell` (`100dvh` flex chain with `min-height: 0` panes) or `.mh-workspace`'} with zero \`calc(100dvh - ...)\` math. Keep outer height flexible at \`<= 560px\` height (\`200%\` zoom) and \`<= 768px\` mobile, cap mobile sticky headers at \`<= 240px\`, and allow long status badges/buttons to wrap cleanly inside narrow cards with \`0px\` horizontal overflow.
-5. **Calm Visual Forms, 2-Tier 2.5D Empty States & Role-Based Dialogs:**
-   - Use ${isReact ? '`<ChoiceTiles>` (`<VisualTile>` / `<MaterialGem>`)' : '`.mh-choice-tiles > .mh-choice` (`role="radiogroup"` + `role="radio" aria-checked="true|false"`)'} so unselected tiles stay calm neutral and only the active choice lights up in brand accent. Keep segmented controls single-row (\`2–4\` items); switch \`4+\` mobile items to ${isReact ? '`<Selector placement="below">`' : '`.mh-select` (hydrated floating Listbox)'}.
-   - Use ${isReact ? '`<MehanEmptyState scene="workbench | canvas | document | atlas | media | vault" />`' : '`.mh-empty` + `[data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"]`'} with **zero** \`1px dashed\` borders (reserve dashed borders strictly for file dropzones) and **at most 2 top-level action buttons** (pack extra sample presets into a secondary \`SplitButton\`).
-   - Standard modals/drawers allow \`X\`, \`Escape\`, and backdrop click; irreversible/state-replacing confirmations use ${isReact ? '`<ConfirmDialog kind="delete | reset | replace | restore" />`' : '`<dialog class="mh-modal" role="alertdialog">` + `[data-mh-vignette="delete|reset|replace|restore"]`'} (**no** header \`X\` button, backdrop-click blocked, \`Cancel\` auto-focused, verb-first action label).
-6. **Automated Compliance Verification:** Run \`npx -y -p "${portableTgzUrl}" mehan doctor .\` (or \`window.MehanPortable.audit()\` in portable HTML) before completing UI changes and resolve all reported issues.
-`;
-}
-
 function ensureAgentPointerFile(filePath, portableTgzUrl) {
   const relRuleLink = '.agents/rules/mehan-design-system.md';
   const pointerSection = [
@@ -550,7 +532,7 @@ function ensureAgentPointerFile(filePath, portableTgzUrl) {
   fs.writeFileSync(filePath, `${existing}${sep}${pointerSection}`, 'utf8');
 }
 
-function writeConsumerAgentRulesIfEnabled(
+async function writeConsumerAgentRulesIfEnabled(
   targetDir,
   track,
   dnaOptions,
@@ -562,12 +544,18 @@ function writeConsumerAgentRulesIfEnabled(
     return null;
   }
   const portableTgzUrl = `${githubRepoUrl}/raw/main/release/${scope.slice(1)}-portable.tgz`;
+  const {buildConsumerAgentRulesMarkdown} = await importPortableModule();
   const rulesDir = path.join(targetDir, '.agents', 'rules');
   fs.mkdirSync(rulesDir, {recursive: true});
   const rulesPath = path.join(rulesDir, 'mehan-design-system.md');
   fs.writeFileSync(
     rulesPath,
-    buildConsumerAgentRulesMarkdown(track, dnaOptions, scope, portableTgzUrl),
+    buildConsumerAgentRulesMarkdown({
+      ...dnaOptions,
+      track,
+      scope,
+      portableTarballUrl: portableTgzUrl,
+    }),
     'utf8',
   );
   ensureAgentPointerFile(path.join(targetDir, 'AGENTS.md'), portableTgzUrl);
@@ -969,7 +957,13 @@ if (cmd === 'doctor') {
         cursor += 1;
       }
       const attrs = source.slice(startIndex + m[0].length, cursor);
-      results.push({tagName, attrs, index: startIndex});
+      results.push({
+        tagName,
+        attrs,
+        index: startIndex,
+        openEnd: cursor + 1,
+        selfClosing: cursor > 0 && source[cursor - 1] === '/',
+      });
     }
     return results;
   }
@@ -1291,7 +1285,28 @@ if (cmd === 'doctor') {
       );
     }
 
-    // 5b. Check PascalCase <TextInput type="date|datetime-local|time|color|range|number"> in JSX/TSX
+    // 5b. Check PascalCase <TextInput type="date|datetime-local|time|color|range|number"> & UX Copy checks in JSX/TSX
+    const BANNED_VAGUE_BTN_RE =
+      /^(?:submit|ok|okay|yes|no|proceed|process|oke|ya|tidak)$/i;
+    const LAZY_PH_RE =
+      /^(?:enter\s+(?:text|value|here|name|email|title)|type\s+(?:here|something|text)|input\s+(?:here|text|value)|write\s+here|masukkan\s+(?:teks|nilai|data|nama|email|di\s+sini)|ketik\s+(?:di\s+sini|sesuatu)|isi\s+di\s+sini|\.{2,}|-+)$/i;
+
+    function maskSpecimenBlocksForUxChecks(source) {
+      let out = source;
+      const specRe = /<([a-zA-Z][a-zA-Z0-9]*)\b([^>]*\bdata-(?:mehan|mh)-specimen\b[^>]*)>/gi;
+      let sm;
+      while ((sm = specRe.exec(out)) !== null) {
+        const tag = sm[1];
+        const openEnd = sm.index + sm[0].length;
+        const inner = findBalancedBlockInner(out, openEnd, tag);
+        if (inner === null) continue;
+        const maskedInner = inner.replace(/[^\n]/g, ' ');
+        out = out.slice(0, openEnd) + maskedInner + out.slice(openEnd + inner.length);
+        specRe.lastIndex = openEnd + maskedInner.length;
+      }
+      return out;
+    }
+
     if (isJsxLike) {
       const nativeTextInputTargets = {
         date: '<DateInput>',
@@ -1305,30 +1320,67 @@ if (cmd === 'doctor') {
         tagScanSource,
         /<(TextInput)(?=[\s/>])/g,
       )) {
-        const typeMatch = /\btype\s*=\s*(?:["']([^"']+)["']|\{\s*["'`]([^"'`]+)["'`]\s*\})/.exec(
-          attrs,
-        );
+        const typeMatch =
+          /\btype\s*=\s*(?:["']([^"']+)["']|\{\s*["'`]([^"'`]+)["'`]\s*\})/.exec(
+            attrs,
+          );
         const rawType = (typeMatch?.[1] ?? typeMatch?.[2] ?? '').toLowerCase();
         const target = nativeTextInputTargets[rawType];
         if (target) {
-          const line = lineOfIndex(raw, index);
           violations.push(
-            `${rel}:${line} — <TextInput type="${rawType}"> falls back to browser-native popup/spinner chrome; use ${target} instead.`,
+            `${rel}:${lineOfIndex(raw, index)} — <TextInput type="${rawType}"> falls back to browser-native popup/spinner chrome; use ${target} instead.`,
           );
+        }
+      }
+
+      const uxJsxScanSource = maskSpecimenBlocksForUxChecks(tagScanSource);
+      for (const {tagName, attrs, index} of scanOpeningTags(
+        uxJsxScanSource,
+        /<(TextInput|TextArea|Button)(?=[\s/>])/g,
+      )) {
+        const line = lineOfIndex(raw, index);
+        if (tagName === 'TextInput' || tagName === 'TextArea') {
+          const phMatch =
+            /\bplaceholder\s*=\s*(?:["']([^"']*)["']|\{\s*["'`]([^"'`]*)["'`]\s*\})/.exec(
+              attrs,
+            );
+          if (phMatch) {
+            const ph = (phMatch[1] ?? phMatch[2] ?? '').trim();
+            if (!ph || LAZY_PH_RE.test(ph)) {
+              violations.push(
+                `${rel}:${line} — <${tagName}> uses empty or lazy placeholder "${ph || '(empty)'}"; provide a concrete example (e.g., "e.g., Nadia Putri").`,
+              );
+            }
+          }
+        }
+        if (tagName === 'Button') {
+          const lblMatch =
+            /\blabel\s*=\s*(?:["']([^"']+)["']|\{\s*["'`]([^"'`]+)["'`]\s*\})/.exec(
+              attrs,
+            );
+          const lbl = (lblMatch?.[1] ?? lblMatch?.[2] ?? '').trim();
+          if (lbl && BANNED_VAGUE_BTN_RE.test(lbl)) {
+            violations.push(
+              `${rel}:${line} — <Button label="${lbl}"> uses a vague action label; use a specific Verb + Noun label in Sentence case (e.g., "Add employee", "Save changes").`,
+            );
+          }
         }
       }
     }
 
-    // 6. Static UX Governance checks on Portable HTML action containers (.mh-empty-actions & .mh-modal-footer)
+    // 6. Static UX & Interface Writing checks on Portable HTML (.mh-empty-actions, .mh-modal-footer, alertdialog vignette, vague buttons, creation modal bare Save, blank free-text placeholders)
     if (ext === '.html' || ext === '.vue' || ext === '.svelte') {
+      const htmlScanBase = isJsxLike ? tagScanSource : scrubbed;
+      const uxHtmlScanSource = maskSpecimenBlocksForUxChecks(htmlScanBase);
+
       const containerRe = /<(div|footer)\b([^>]*\bclass\s*=\s*["'][^"']*\b(mh-empty-actions|mh-modal-footer)\b[^"']*["'][^>]*)>/gi;
       let cm;
-      while ((cm = containerRe.exec(scrubbed)) !== null) {
+      while ((cm = containerRe.exec(uxHtmlScanSource)) !== null) {
         const tag = cm[1];
         const clsName = cm[3];
         const line = lineOfIndex(raw, cm.index);
         const inner = findBalancedBlockInner(
-          scrubbed,
+          uxHtmlScanSource,
           cm.index + cm[0].length,
           tag,
         );
@@ -1344,6 +1396,127 @@ if (cmd === 'doctor') {
           if (ctrlCount > 2) {
             violations.push(
               `${rel}:${line} — .mh-empty-actions contains ${ctrlCount} top-level controls; keep empty-state actions to <= 2 controls (group extra presets in .mh-split).`,
+            );
+          }
+        }
+      }
+
+      // 6b. Consequence <dialog role="alertdialog"> must include [data-mh-vignette], and creation modals must not use bare "Save"/"Simpan"
+      const CREATE_DLG_RE =
+        /^(?:add|create|new|invite|register|propose|tambah|buat|undang|daftarkan)\b/i;
+      const BARE_SAVE_RE = /^(?:save|simpan)$/i;
+      for (const {attrs, index, openEnd, selfClosing} of scanOpeningTags(
+        uxHtmlScanSource,
+        /<(dialog)(?=[\s/>])/gi,
+      )) {
+        if (selfClosing) continue;
+        const inner = findBalancedBlockInner(uxHtmlScanSource, openEnd, 'dialog');
+        if (inner === null) continue;
+        const isAlert =
+          /\brole\s*=\s*["']alertdialog["']/i.test(attrs) ||
+          /\bdata-mh-alert\b/i.test(attrs);
+        if (isAlert) {
+          if (!/\bdata-mh-vignette\s*=/i.test(inner)) {
+            violations.push(
+              `${rel}:${lineOfIndex(raw, index)} — Consequence <dialog role="alertdialog"> missing [data-mh-vignette="delete|reset|replace|restore"].`,
+            );
+          }
+          continue;
+        }
+        const headerTitleMatch =
+          /<div\b[^>]*\bmh-modal-header\b[^>]*>[\s\S]*?<(?:strong|h[1-4])\b[^>]*>([\s\S]*?)<\/(?:strong|h[1-4])>/i.exec(
+            inner,
+          );
+        const ariaTitleMatch = /\baria-label\s*=\s*["']([^"']+)["']/i.exec(attrs);
+        const dlgTitle = (headerTitleMatch?.[1] ?? ariaTitleMatch?.[1] ?? '')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (dlgTitle && CREATE_DLG_RE.test(dlgTitle)) {
+          const primaryBtnMatch =
+            /<button\b[^>]*\bmh-btn-primary\b[^>]*>([\s\S]*?)<\/button>/i.exec(
+              inner,
+            );
+          const pTxt = (primaryBtnMatch?.[1] ?? '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (pTxt && BARE_SAVE_RE.test(pTxt)) {
+            violations.push(
+              `${rel}:${lineOfIndex(raw, index)} — Creation dialog ("${dlgTitle}") uses bare "${pTxt}" CTA; use a specific Verb + Noun label matching the action (e.g., "${dlgTitle}").`,
+            );
+          }
+        }
+      }
+
+      // 6c. Vague static <button> labels (`Submit`, `OK`, `Yes`, `No`, `Proceed`, `Oke`, `Ya`, `Tidak`)
+      for (const {attrs, index, openEnd, selfClosing} of scanOpeningTags(
+        uxHtmlScanSource,
+        /<(button)(?=[\s/>])/gi,
+      )) {
+        if (
+          selfClosing ||
+          /\b(?:mh-icon-btn|mh-panel-toggle|mh-chip|mh-choice|mh-tab)\b/.test(attrs) ||
+          /\brole\s*=\s*["'](?:radio|tab|switch)["']/i.test(attrs)
+        ) {
+          continue;
+        }
+        const inner = findBalancedBlockInner(uxHtmlScanSource, openEnd, 'button');
+        if (inner === null) continue;
+        const plain = inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (plain && BANNED_VAGUE_BTN_RE.test(plain)) {
+          violations.push(
+            `${rel}:${lineOfIndex(raw, index)} — Vague <button> label "${plain}"; use a specific Verb + Noun label in Sentence case (e.g., "Add employee", "Save changes").`,
+          );
+        }
+      }
+
+      // 6d. Blank free-text <input> / <textarea> example placeholder check in Portable HTML
+      const NON_TEXT_INPUT_RE =
+        /^(?:hidden|submit|button|reset|image|checkbox|radio|range|color|file|date|time|datetime-local|month|week|number|password)$/i;
+      for (const {tagName: rawTag, attrs, index, openEnd, selfClosing} of scanOpeningTags(
+        uxHtmlScanSource,
+        /<(input|textarea)(?=[\s/>])/gi,
+      )) {
+        const tagName = rawTag.toLowerCase();
+        const isDisabledOrReadonlyOrHidden =
+          /(?:^|\s)(?:readonly|disabled|hidden)(?=\s|$|\/|=(?:["'](?:true|readonly|disabled|hidden|until-found)?["']|\{\s*true\s*\}))/i.test(
+            attrs,
+          );
+        if (
+          isDisabledOrReadonlyOrHidden ||
+          /\b(?:v-bind|\{\.\.\.)/i.test(attrs) ||
+          hasExplicitCustomOptIn(attrs)
+        ) {
+          continue;
+        }
+        if (tagName === 'input') {
+          const typeMatch = /\btype\s*=\s*["']([^"']+)["']/i.exec(attrs);
+          const inputType = (typeMatch?.[1] ?? 'text').trim().toLowerCase();
+          if (NON_TEXT_INPUT_RE.test(inputType)) continue;
+          if (/\bmaxlength\s*=\s*["']?1["']?\b/i.test(attrs)) continue;
+        }
+        const phMatch = /\bplaceholder\s*=\s*["']([^"']*)["']/i.exec(attrs);
+        const hasDynamicPh =
+          /\b(?::placeholder|v-bind:placeholder|placeholder\s*=\s*\{)/i.test(attrs);
+        const line = lineOfIndex(raw, index);
+        if (phMatch) {
+          const ph = phMatch[1].trim();
+          if (!ph || LAZY_PH_RE.test(ph)) {
+            violations.push(
+              `${rel}:${line} — <${tagName}> uses empty or lazy placeholder "${ph || '(empty)'}"; provide a concrete example (e.g., "e.g., Nadia Putri").`,
+            );
+          }
+        } else if (!hasDynamicPh) {
+          const valMatch = /\bvalue\s*=\s*["']([^"']+)["']/i.exec(attrs);
+          let hasInitialText = Boolean(valMatch && valMatch[1].trim());
+          if (tagName === 'textarea' && !hasInitialText && !selfClosing) {
+            const inner = findBalancedBlockInner(uxHtmlScanSource, openEnd, 'textarea');
+            hasInitialText = Boolean(inner && inner.trim());
+          }
+          if (!hasInitialText) {
+            violations.push(
+              `${rel}:${line} — Blank free-text <${tagName}> missing a helpful example placeholder (e.g., "e.g., Nadia Putri").`,
             );
           }
         }
@@ -1495,26 +1668,24 @@ if (cmd === 'init') {
       });
       const finalEmbeddedCss = `${embeddedFontsCss}\n\n${portableCssCore}`;
       fs.writeFileSync(
+        path.join(outDir, 'mehan-theme.css'),
+        finalEmbeddedCss,
+        'utf8',
+      );
+      fs.writeFileSync(
         path.join(outDir, 'mehan-portable.css'),
         finalEmbeddedCss,
         'utf8',
       );
-      if (fs.existsSync(path.join(outDir, 'mehan-theme.css'))) {
-        fs.writeFileSync(
-          path.join(outDir, 'mehan-theme.css'),
-          finalEmbeddedCss,
-          'utf8',
-        );
-      }
     } else {
       fs.writeFileSync(
-        path.join(outDir, 'mehan-portable.css'),
+        path.join(outDir, 'mehan-theme.css'),
         portableCssCore,
         'utf8',
       );
       fs.writeFileSync(
-        path.join(outDir, 'mehan-theme.css'),
-        portableCssCore,
+        path.join(outDir, 'mehan-portable.css'),
+        generatePortableCss(),
         'utf8',
       );
       fs.writeFileSync(
@@ -1558,8 +1729,8 @@ if (cmd === 'init') {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Workspace Application</title>
-${fontsLink}  <link rel="stylesheet" href="./mehan/mehan-portable.css" />
+  <title>Workspace application</title>
+${fontsLink}  <link rel="stylesheet" href="./mehan/mehan-theme.css" />
 </head>
 <body>
   <div class="mh-app-frame">
@@ -1568,7 +1739,7 @@ ${fontsLink}  <link rel="stylesheet" href="./mehan/mehan-portable.css" />
         <span class="mh-icon-tile" data-size="sm" data-motion="hover" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
         </span>
-        <strong class="mh-h2">Workspace Application</strong>
+        <strong class="mh-h2">Workspace application</strong>
       </div>
       <div class="mh-row">
         <button type="button" class="mh-icon-btn is-ghost" data-mh-theme-toggle aria-label="Toggle color mode">
@@ -1580,10 +1751,10 @@ ${fontsLink}  <link rel="stylesheet" href="./mehan/mehan-portable.css" />
       <section class="mh-card mh-stack">
         <div class="mh-empty">
           <div class="mh-empty-scene" data-mh-empty-scene="workbench"></div>
-          <h1 class="mh-h2">Mehan Portable Ready</h1>
+          <h1 class="mh-h2">Workspace ready</h1>
           <p class="mh-muted">Start building inside <code class="mh-code">index.html</code> with semantic <code class="mh-code">.mh-*</code> components.</p>
           <div class="mh-empty-actions">
-            <button type="button" class="mh-btn mh-btn-primary" data-mh-toast="Mehan Portable active!">Test action</button>
+            <button type="button" class="mh-btn mh-btn-primary" data-mh-toast="Mehan Portable runtime active.">Show sample toast</button>
           </div>
         </div>
       </section>
@@ -1606,7 +1777,7 @@ ${fontsLink}  <link rel="stylesheet" href="./mehan/mehan-portable.css" />
       }
     }
 
-    const rulesPath = writeConsumerAgentRulesIfEnabled(
+    const rulesPath = await writeConsumerAgentRulesIfEnabled(
       targetDir,
       'portable',
       dnaOptions,
@@ -1625,7 +1796,7 @@ ${fontsLink}  <link rel="stylesheet" href="./mehan/mehan-portable.css" />
         );
       }
       console.log(
-        '   Add to HTML <head>: <link rel="stylesheet" href="./mehan/mehan-portable.css" />',
+        '   Add to HTML <head>: <link rel="stylesheet" href="./mehan/mehan-theme.css" />',
       );
       console.log(
         '   Add before </body>: <script src="./mehan/mehan-portable.min.js"></script>',
@@ -1814,7 +1985,7 @@ export function MehanProvider({
     : relLocalTgz
       ? `"${relLocalTgz.startsWith('.') ? relLocalTgz : `./${relLocalTgz}`}"`
       : `"${githubTgz}"`;
-  const rulesPath = writeConsumerAgentRulesIfEnabled(
+  const rulesPath = await writeConsumerAgentRulesIfEnabled(
     targetDir,
     'react',
     dnaOptions,
@@ -1854,7 +2025,7 @@ Zero-Clone Universal Usage (works in any folder on Windows, macOS, and Linux):
   • npx -y -p "${portableHelpTgz}" mehan init . --portable [--atmosphere porcelain] [--accent blueberry|#hex] [--embed-fonts]
   • npx -y -p "${portableHelpTgz}" mehan init . --github [--tailwind] [--from theme.json]
   • npx -y -p "${portableHelpTgz}" mehan doctor [project-folder-or-html]
-  • npx -y -p "${portableHelpTgz}" mehan ai-kit [--offline] [--from theme.json] [--out kit.md]
+  • npx -y -p "${portableHelpTgz}" mehan ai-kit [--zip-prompt | --offline] [--from theme.json] [--out kit.md]
   • npx -y -p "${portableHelpTgz}" mehan tokens [--from theme.json] [--out mehan-tokens.w3c.json]
 Monorepo Maintainer Usage:
   • Double-click STUDIO.html to open Interactive Studio offline

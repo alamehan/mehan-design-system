@@ -391,7 +391,7 @@ export function generatePortableCss(
           ]
         : [];
     return [
-      `/* Mehan Portable CSS v1.3.1 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
+      `/* Mehan Portable CSS v1.3.2 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
       `:root{color-scheme:light;${baseParameterizedVarsBlock(dna, 'light')}}`,
       ...(customOptions.explicitThemeAttrOnly
         ? []
@@ -405,7 +405,7 @@ export function generatePortableCss(
   }
 
   const lines: string[] = [
-    '/* Mehan Portable CSS v1.3.1 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
+    '/* Mehan Portable CSS v1.3.2 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
   ];
 
   const def = resolveMehanDna({
@@ -590,11 +590,13 @@ export function generateAiPrototypeKit(options?: MehanAiKitOptions): string {
     return `- **\`${entry.name}\`** ({ ${sig}${more} }): ${entry.summary}`;
   }).join('\n');
 
-  return `# Mehan Design System — Real-Engine Single-HTML Prototype Kit (${dna.atmosphere.name} · ${dna.accent.name})
+  return `# Mehan Design System — Standalone Browser React Single-HTML Prototype Kit (${dna.atmosphere.name} · ${dna.accent.name})
+
+> **100% Standalone Prompt (Replaces ZIP + Companion Prompt):** Paste this single prompt **alone** — do **not** attach \`mehan-portable-kit.zip\` or combine it with another Mehan prompt. Write your app idea at the bottom under **\`### Build This Application:\`**.
 
 Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile, clear, accessible single-file HTML app powered by **100% real Mehan Design System & Meta Astryx React 19 components** (zero npm install, zero bundler, zero third-party CDN risk).
 
-> **Sandbox Note:** If your chat preview iframe blocks external \`<script src>\` tags via strict CSP, switch to \`MEHAN-PORTABLE-AI-KIT.md\` (\`node bin/mehan.mjs ai-kit --offline\`), which embeds 100% inline CSS + inline JS with zero external script tags.
+> **Sandbox Note:** If your chat preview iframe blocks external \`<script src>\` tags via strict CSP (ChatGPT Canvas, Gemini Canvas, Claude Artifacts), use the **1. Download ZIP + 2. Copy Chat AI Prompt** flow or **Copy self-contained prompt (no ZIP)** (\`MEHAN-PORTABLE-AI-KIT.md\`), which embed 100% inline CSS + inline JS with zero external script tags.
 
 ## 1. Single-File HTML & Product Identity Contract
 1. **Return ONE complete, runnable \`.html\` file** starting with \`<!doctype html>\` using the head + runtime tags in **Section 6**.
@@ -614,6 +616,11 @@ Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile
 4. **Two-Tier Floating 2.5D Empty States (\`<= 2\` Controls):** Use \`<MehanEmptyState scene="workbench | canvas | document | atlas | media | vault" />\` (or \`tier="compact"\` in side rails) with **zero** stage baseplate rectangles and **zero** \`1px dashed\` borders (reserve dashed borders strictly for \`<FileInput mode="dropzone">\` / \`<ImageWell>\`). Keep empty-state actions to **at most 2 top-level controls**, grouping extra starter samples inside \`secondaryAction.items\` (\`<SplitButton variant="secondary">\`).
 5. **Role-Based Dialogs & Consequence Vignettes:** Standard \`<Dialog>\` / \`<Drawer>\` overlays include \`<DialogHeader onOpenChange={...}>\` (\`X\`, \`Escape\`, backdrop click). Irreversible or state-replacing confirmations use \`<ConfirmDialog kind="delete | reset | replace | restore" />\` (\`role="alertdialog"\`, top 2.5D \`<ModalVignette>\`, **no** \`X\` button, backdrop-click disabled, \`Cancel\` auto-focused, verb-first \`actionLabel\`).
 6. **7-Role Custom Component Derivation Recipe:** Whenever a domain requires a custom widget (timeline track, node graph, audio deck, Kanban card), build it strictly from Mehan tokens: \`var(--mehan-socket)\` (grooves), \`var(--mehan-well)\` + \`var(--mehan-shadow-well)\` (recessed inputs), \`var(--mehan-paper)\` (canvas), \`var(--mehan-tray)\` + \`var(--mehan-shadow-tray)\` (inner groups — never white card-inside-card!), \`var(--color-background-card)\` + \`var(--shadow-low)\` (cards), \`var(--mehan-raised-grad)\` + \`var(--mehan-shadow-raised)\` (buttons/pills), and \`var(--mehan-float)\` + \`var(--shadow-med)\` (popovers), with \`--focus-outline-color\` on \`:focus-visible\`, \`>= 44px\` touch targets, and explicit \`data-mehan-custom="<reason>"\`.
+7. **Practical UX & Interface Writing Contract (Mandatory):**
+   - **Visible Labels + Concrete Example Placeholders:** Every free-text \`<TextInput>\` and \`<TextArea>\` keeps a visible \`label\` AND provides a concrete example \`placeholder\` (e.g. \`"e.g., Nadia Putri"\`, \`"e.g., nadia@company.com"\` — never blank on entry forms, never label-echoing like \`"Enter name"\` or \`"Type here"\`, and omit example passwords on \`type="password"\`).
+   - **Specific \`Verb + Noun\` CTAs & Sentence Case:** Write headings, labels, tabs, menus, and buttons in Sentence case. Use specific 1–4 word \`Verb + Noun\` actions (\`Add employee\`, \`Create workspace\`, \`Save changes\`) — never vague \`Submit\`, \`OK\`, \`Yes\`, \`No\`, \`Proceed\`, or bare \`Save\`/\`Simpan\` on entity-creation modals.
+   - **Humane Form Timing (*Reward Early, Punish Late*) & Diagnostic Errors:** Never show red errors while typing first entry into an untouched field; validate on \`onBlur\`/\`onSubmit\` and clear errors immediately on \`onChange\` as soon as valid. Write blame-free *"What happened -> How to fix it"* guidance.
+   - **Proportional 3-Tier Confirmation, Semantics & Numerals:** Reversible actions run immediately + \`Undo\` toast; row removals use \`<InlineConfirm>\`; irreversible/state-replacing actions use \`<ConfirmDialog kind="delete|reset|replace|restore">\`. Keep \`Selector\` (pick a value) distinct from \`DropdownMenu\` (run a command), and format dynamic metrics/currency with \`hasTabularNumbers\` without truncation.
 
 ## 3. Verified Core & Extension Prop Quick Reference (Do Not Invent Props!)
 - **\`StudioShell\`** (\`@mehan/astryx\`): \`<StudioShell topbar={<HStack ... />} startRail={{ title: 'Layers', content: ... }} endInspector={{ title: 'Properties', content: ... }} statusBar={<Text type="supporting">Ready</Text>}>{stage}</StudioShell>\`
@@ -634,7 +641,8 @@ ${autoSyncedExtensionLines}
 - [ ] Zero Studio theme-picker UI, zero theme badge in the header, and zero \`"M"\` monogram.
 - [ ] Zero \`1px dashed\` borders on non-dropzone empty states and zero \`calc(100dvh - ...)\` height math.
 - [ ] Zero raw unstyled HTML controls (\`<select>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, bare \`<table>\`, or \`<TextInput type="date|color|range|number">\`); custom widgets carry \`data-mehan-custom="..."\`.
-- [ ] Mobile \`360px–375px\`: sticky header \`<= 240px\`, long status badges wrap cleanly inside cards, \`SegmentedControl\` stays single-row (or switches to \`Selector placement="below"\`), and \`0px\` horizontal overflow.
+- [ ] Every free-text \`<TextInput>\` / \`<TextArea>\` has a visible label + realistic example \`placeholder\`, buttons use specific \`Verb + Noun\` Sentence case (zero \`Submit\` / \`OK\` / \`Yes\` / \`No\` / bare \`Save\` on create modals), and form errors follow *Reward early, punish late*.
+- [ ] Responsive Mobile (\`360px–375px\`) to Desktop (\`1366px+\`): multi-column grids/panes stack cleanly \`< 768px\`, outer \`100dvh\` locks release at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), tables wrap in \`.mehan-table-scroll\`, sticky headers stay \`<= 240px\`, \`SegmentedControl\` stays single-row (or switches to \`Selector placement="below"\`), touch targets are \`>= 44px\` with \`16px\` inputs, and outer/inner horizontal overflow is \`0px\`.
 - [ ] Every \`<Selector>\` has \`placement="below"\` and every custom HTML \`<button type="button">\` declares \`type="button"\`.
 
 ## 6. Starter Single-File HTML Template (Build Inside \`<script type="text/tsx">\`)
@@ -783,6 +791,9 @@ ${autoSyncedExtensionLines}
 </body>
 </html>
 \`\`\`
+
+### Build This Application:
+[DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:
 `;
 }
 
@@ -1267,6 +1278,7 @@ export function generateStarterCdnHtml(options?: MehanAiKitOptions): string {
                         </Stepper>
                         <TextArea
                           label="Executive summary"
+                          placeholder="e.g., Cuts p95 checkout latency across regional edges."
                           value={selected.note}
                           onChange={val =>
                             setRows(prev =>
@@ -1407,30 +1419,37 @@ export function generateOfflineAiPrototypeKit(
     explicitThemeAttrOnly: true,
   });
 
-  return `# Mehan Design System — Self-Contained Portable HTML/CSS & Chat AI Kit (${dna.atmosphere.name} · ${dna.accent.name})
+  return `# Mehan Design System — Standalone Self-Contained Chat AI & Portable HTML Kit (${dna.atmosphere.name} · ${dna.accent.name})
+
+> **100% Standalone Prompt (No ZIP Required — Replaces Steps 1 & 2):** Paste this single prompt **alone** — do **not** attach \`mehan-portable-kit.zip\` or combine it with another Mehan prompt. Write your app idea at the very bottom under **\`### Build This Application:\`**.
 
 Use the embedded **Mehan Portable CSS + Minified Progressive Runtime** below to build a tactile, clear, accessible single-file HTML app (or Vue / Svelte / HTMX / lightweight React view) that renders **100% natively inside ChatGPT Canvas, Gemini Canvas, Claude Artifacts, and local offline browsers** with zero external \`<script src>\` tags, zero build step, and 100% Mehan visual & UX compliance.
 
-## 1. Visual Surfaces, Closed Vocabulary & UX Laws (Non-Negotiable)
+## 1. Visual Surfaces, Closed Vocabulary, UX Writing & Responsive Laws (Non-Negotiable)
 1. **Closed Vocabulary — Never Invent Utility Classes (Zero Native HTML Leakage):** \`.mh-*\` is a semantic component kit, **NOT** Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-text-sm\`, \`.mh-btn-outline\`, or \`.mh-card-header\`. Every interactive \`button\`, \`input\`, \`select\`, \`textarea\`, \`details\`, \`dialog\`, \`progress\`, \`meter\`, and \`table\` must carry an official \`.mh-*\` class (or explicit \`data-mh-custom="<reason>"\` when built strictly from \`var(--mh-*)\` tokens). Note: \`<select class="mh-select">\` automatically hydrates into a tactile custom floating Listbox (top-layer \`<dialog>\`-safe!) with zero stiff OS-native dropdown chrome. Ensure \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
-2. **Flow-Safe UI/UX Co-Evolution (\`Preserve-or-Compress\`):** Preserve \`100%\` of user tasks, shortcuts, and state recovery; keep primary-task steps \`<= before\` and \`<= 1\` dominant \`.mh-btn-primary\` CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`). On narrow mobile (\`360px–375px\`), long \`.mh-badge\` pills and standalone buttons wrap gracefully with \`0px\` outer or inner card overflow.
-3. **Product Identity Lock:** Give the app its own domain title and a sculpted \`.mh-icon-tile\` multi-layer geometric SVG emblem (\`data-size="sm" data-motion="hover"\` — calm at rest in topbars; never a single-letter \`<text>\` \`"M"\` monogram). **Never** render a 12-theme picker or theme-preset badge; use an icon-only Moon/Sun \`<button type="button" class="mh-icon-btn is-ghost" data-mh-theme-toggle aria-label="Toggle color mode">\` in the header.
-4. **7-Role Tactile Surface Hierarchy (Zero Hard Outlines):**
+2. **Flow-Safe UI/UX Co-Evolution (\`Preserve-or-Compress\`) & Responsive Containment (\`360px–1366px+\`):** Preserve \`100%\` of user tasks, shortcuts, and state recovery; keep primary-task steps \`<= before\` and \`<= 1\` dominant \`.mh-btn-primary\` CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`). Across mobile (\`360px–375px\`) to desktop (\`1366px+\`), stack multi-column grids/panes cleanly below \`768px\`, release \`100dvh\` locks at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), wrap wide data in \`.mh-table-wrap\` / \`.mh-chip-row-scroll\`, cap sticky mobile headers at \`<= 240px\`, keep touch targets \`>= 44px\` with \`16px\` coarse-pointer inputs, clamp floating menus to the viewport, and guarantee \`0px\` outer or inner horizontal overflow.
+3. **Practical UX & Interface Writing Contract:**
+   - **Visible Labels + Concrete Example Placeholders:** Every free-text \`<input>\` and \`<textarea>\` has a visible \`<label>\` AND a concrete example \`placeholder\` (\`e.g., Nadia Putri\`, \`e.g., nadia@company.com\`, \`mis. Rilis Q4\` — never empty on blank entry forms, never label-echoing like \`"Enter name"\` / \`"Type here"\`, and omit sample passwords on \`type="password"\`).
+   - **Specific \`Verb + Noun\` CTAs & Sentence Case:** Write headings, labels, tabs, menus, buttons, and short \`<= 2\`-word \`<th>\` headers in Sentence case. Use specific 1–4 word \`Verb + Noun\` CTAs (\`Add employee\`, \`Create gate\`, \`Save changes\`) — never vague \`Submit\`, \`OK\`, \`Yes\`, \`No\`, \`Proceed\`, or bare \`Save\`/\`Simpan\` on entity-creation modals.
+   - **Humane Form Timing (*Reward Early, Punish Late*) & Diagnostic Errors:** Validate untouched inputs on \`blur\`/\`submit\`, never while typing the first entry; clear \`.mh-field-error\` + \`aria-invalid="true"\` immediately on \`input\` once valid. State *what went wrong* and *how to fix it* without blaming the user.
+   - **Proportional Confirmation, Numerals & Dialog Scroll:** Reversible actions execute immediately + \`Undo\` toast; irreversible/state-replacing actions use \`role="alertdialog"\` + matching \`[data-mh-vignette="delete|reset|replace|restore"]\`. Use \`.mh-mono\` / \`tabular-nums\` for dynamic metrics without ellipsis truncation, and scroll dialogs inside \`.mh-scroll-body\`.
+4. **Product Identity Lock:** Give the app its own domain title and a sculpted \`.mh-icon-tile\` multi-layer geometric SVG emblem (\`data-size="sm" data-motion="hover"\` — calm at rest in topbars; never a single-letter \`<text>\` \`"M"\` monogram). **Never** render a 12-theme picker or theme-preset badge; use an icon-only Moon/Sun \`<button type="button" class="mh-icon-btn is-ghost" data-mh-theme-toggle aria-label="Toggle color mode">\` in the header.
+5. **7-Role Tactile Surface Hierarchy (Zero Hard Outlines):**
    - Page background: \`var(--mh-paper)\` · Primary card: \`.mh-card\` (\`var(--mh-surface)\` + \`var(--mh-shadow-card)\`) · Inner grouping box: \`.mh-tray\` (\`var(--mh-tray)\` + \`var(--mh-shadow-tray)\` — never nest white \`.mh-card\` inside \`.mh-card\`) · Recessed input/track: \`.mh-well\` (\`var(--mh-well)\` + \`var(--mh-shadow-well)\`) · Control groove: \`var(--mh-socket)\` · Raised button/pill: \`var(--mh-raised-grad)\` + \`var(--mh-shadow-raised)\` · Floating overlay: \`var(--mh-float)\`.
    - **Custom Component Derivation:** Build any custom domain widget (timeline, node graph, audio deck, Kanban card) strictly from these 7 token roles, with neutral \`--mh-ink\` \`:focus-visible\` outlines (\`Focus != Selection\`), \`>= 44px\` coarse-pointer hit areas, and explicit \`data-mh-custom="<reason>"\`.
-5. **Choose the Matching Spatial Archetype:**
+6. **Choose the Matching Spatial Archetype:**
    - **Full-Viewport Creative / IDE Studio:** \`.mh-studio-shell\` (\`100dvh\` zero-outer-scroll flex chain: \`.mh-studio-topbar\` + \`.mh-studio-body\` > \`aside.mh-studio-rail\` + \`.mh-studio-stage\` + \`aside.mh-studio-rail.is-end\` + \`.mh-studio-statusbar\`), toggled via \`<button type="button" class="mh-panel-toggle" data-mh-panel-toggle="left-rail" aria-label="Toggle explorer">\` (\`Ctrl/⌘ + \\\`).
    - **2-Pane Form + Live Result:** \`.mh-workspace.is-2col\` (\`.mh-ws-pane\` + \`.mh-ws-main\`).
    - **3-Pane Explorer:** \`.mh-workspace\` or \`.mh-column-view\` + \`<dialog class="mh-drawer">\`.
    - **Focused Wizard / Utility:** \`.mh-stepper > .mh-step\` + centered \`.mh-card\`.
    - **Operations / Analytics Dashboard:** \`<= 4\` \`.mh-metric\` cards + \`.mh-chart\` + \`.mh-table-wrap > .mh-table\` + slide-over \`<dialog class="mh-drawer">\`.
-6. **Every HTML Button Must Declare \`type="button"\`** (unless submitting a \`<form>\` via \`type="submit"\`), and **never** put \`aria-selected\` on segmented/choice buttons (use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\`).
+7. **Every HTML Button Must Declare \`type="button"\`** (unless submitting a \`<form>\` via \`type="submit"\`), and **never** put \`aria-selected\` on segmented/choice buttons (use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\`).
 
 ## 2. Verified \`.mh-*\` Component Markup Recipes
 - **Buttons & SplitButton (\`<= 2\` top-level actions per empty state / section header):**
   \`<button type="button" class="mh-btn mh-btn-primary">Create project</button>\` · \`<div class="mh-split"><button type="button" class="mh-btn mh-btn-secondary">Load sample</button><button type="button" class="mh-btn mh-btn-secondary" data-mh-split-trigger aria-label="More sample options" aria-expanded="false">▾</button><div class="mh-split-menu" hidden><button type="button" class="mh-split-item">Load Q4 roadmap</button><button type="button" class="mh-split-item">Load blank template</button></div></div>\`
-- **Recessed Inputs, Custom Select, Check/Radio & 3D Range Slider:**
-  \`<label class="mh-field"><span class="mh-label">Project title</span><input class="mh-input" placeholder="For example: Edge telemetry" /></label>\` · \`<select class="mh-select" aria-label="Region"><option value="ap">Asia Pacific</option></select>\` · \`<label class="mh-check-row"><input type="checkbox" class="mh-check" checked /><span>Auto-save draft</span></label>\` · \`<input type="range" class="mh-range" min="0" max="100" value="64" aria-label="Opacity" />\`
+- **Recessed Inputs, Validation Feedback, Custom Select, Check/Radio & 3D Range Slider:**
+  \`<label class="mh-field"><span class="mh-label">Project title</span><input class="mh-input" placeholder="e.g., Edge telemetry" aria-describedby="title-err" /><span class="mh-field-error" id="title-err" hidden>Add a short project title before continuing.</span></label>\` · \`<select class="mh-select" aria-label="Region"><option value="ap">Asia Pacific</option></select>\` · \`<label class="mh-check-row"><input type="checkbox" class="mh-check" checked /><span>Auto-save draft</span></label>\` · \`<input type="range" class="mh-range" min="0" max="100" value="64" aria-label="Opacity" />\`
 - **Calm Monochrome-to-Primary Visual Choice Tiles & Single-Row Segmented Control:**
   \`<div class="mh-choice-tiles" role="radiogroup" aria-label="Layout"><button type="button" role="radio" aria-checked="true" class="mh-choice is-active"><span class="mh-choice-visual"><svg class="mh-visual-tile" viewBox="0 0 88 44"><rect x="8" y="7" width="22" height="30" rx="4" fill="currentColor" opacity=".22" stroke="currentColor" stroke-width="1.4"/><rect x="35" y="7" width="45" height="30" rx="4" fill="currentColor" opacity=".11" stroke="currentColor" stroke-width="1.4"/></svg></span><span class="mh-choice-title">Split workbench</span><span class="mh-choice-desc">Side rail + live preview</span></button><button type="button" role="radio" aria-checked="false" class="mh-choice"><span class="mh-material-gem" style="--mh-gem:#2563eb"></span><span class="mh-choice-title">Canvas stage</span><span class="mh-choice-desc">Interactive viewport</span></button></div>\`
   \`<div class="mh-seg" role="radiogroup" aria-label="Status"><button type="button" role="radio" aria-checked="true" class="is-active">All</button><button type="button" role="radio" aria-checked="false">Active</button></div>\` *(keep \`.mh-seg\` to 2–4 short items; use \`.mh-select\` or \`.mh-chip-row-scroll > .mh-chip\` on narrow mobile screens).*
@@ -1480,6 +1499,9 @@ ${MEHAN_PORTABLE_RUNTIME_MIN_JS}
 </body>
 </html>
 \`\`\`
+
+### Build This Application:
+[DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:
 `;
 }
 
@@ -1695,11 +1717,12 @@ ${compactCss}
     <div class="mh-scroll-body mh-modal-body mh-stack">
       <label class="mh-field">
         <span class="mh-label">Gate title</span>
-        <input class="mh-input" id="new-gate-title" placeholder="For example: Zero-downtime index check" />
+        <input class="mh-input" id="new-gate-title" placeholder="e.g., Zero-downtime index check" aria-describedby="new-gate-title-err" />
+        <span class="mh-field-error" id="new-gate-title-err" hidden>Add a short gate title so reviewers know what to verify.</span>
       </label>
       <label class="mh-field">
         <span class="mh-label">Owner</span>
-        <input class="mh-input" id="new-gate-owner" placeholder="For example: Platform Reliability" />
+        <input class="mh-input" id="new-gate-owner" placeholder="e.g., Platform Reliability" />
       </label>
       <label class="mh-field">
         <span class="mh-label">Rollout tier</span>
@@ -1712,13 +1735,13 @@ ${compactCss}
     </div>
     <div class="mh-modal-footer">
       <button type="button" class="mh-btn mh-btn-ghost" data-mh-drawer-close>Cancel</button>
-      <button type="button" class="mh-btn mh-btn-primary" id="btn-save-gate">Add gate</button>
+      <button type="button" class="mh-btn mh-btn-primary" id="btn-save-gate">Add readiness gate</button>
     </div>
   </dialog>
 
   <dialog id="reset-confirm-dlg" class="mh-modal" role="alertdialog" aria-labelledby="rc-title" aria-describedby="rc-desc">
     <div class="mh-scroll-body">
-      <div data-mh-vignette="delete"></div>
+      <div data-mh-vignette="reset"></div>
       <div class="mh-modal-body mh-stack" style="gap:6px">
         <h2 id="rc-title" class="mh-h2">Reset all gate approvals?</h2>
         <p id="rc-desc" class="mh-muted">Every approved gate will return to pending review before promotion can proceed.</p>
@@ -1868,18 +1891,45 @@ ${MEHAN_PORTABLE_RUNTIME_MIN_JS}
         window.mhToast('Approved ' + next.id + '.');
       });
 
+      var gateTitleInput = document.getElementById('new-gate-title');
+      var gateTitleErr = document.getElementById('new-gate-title-err');
+      var gateTitleTouched = false;
+
+      function syncGateTitleError(forceShow) {
+        var valid = String(gateTitleInput.value || '').trim().length > 0;
+        var show = !valid && (forceShow || gateTitleTouched);
+        gateTitleErr.hidden = !show;
+        if (show) gateTitleInput.setAttribute('aria-invalid', 'true');
+        else gateTitleInput.removeAttribute('aria-invalid');
+        return valid;
+      }
+
+      // Reward early, punish late: validate on blur/submit and clear immediately on input once valid
+      gateTitleInput.addEventListener('blur', function () {
+        gateTitleTouched = true;
+        syncGateTitleError(false);
+      });
+      gateTitleInput.addEventListener('input', function () {
+        if (gateTitleTouched) syncGateTitleError(false);
+      });
+
       document.getElementById('btn-save-gate').addEventListener('click', function () {
-        var titleEl = document.getElementById('new-gate-title');
         var ownerEl = document.getElementById('new-gate-owner');
-        var title = String(titleEl.value || '').trim();
-        if (!title) return;
+        gateTitleTouched = true;
+        if (!syncGateTitleError(true)) {
+          gateTitleInput.focus();
+          return;
+        }
+        var title = String(gateTitleInput.value || '').trim();
         gates.push({
           id: 'G-' + (101 + gates.length),
           title: title,
           owner: String(ownerEl.value || '').trim() || 'Platform Engineering',
           status: 'blocked'
         });
-        titleEl.value = '';
+        gateTitleInput.value = '';
+        gateTitleTouched = false;
+        syncGateTitleError(false);
         ownerEl.value = '';
         document.getElementById('create-check-drawer').close();
         render();
@@ -1908,45 +1958,65 @@ ${MEHAN_PORTABLE_RUNTIME_MIN_JS}
 `;
 }
 
-export function buildPortableAgentRuleMarkdown(
-  options?: MehanPortableKitOptions,
+export interface MehanConsumerRulesOptions extends MehanPortableKitOptions {
+  /** Target consumer stack: framework-free Portable HTML or React 19 + Meta Astryx. */
+  track?: 'portable' | 'react';
+  /** Package scope prefix (defaults to `@mehan`). */
+  scope?: string;
+}
+
+/**
+ * Single source of truth for `.agents/rules/mehan-design-system.md` shared by
+ * `mehan-portable-kit.zip` and `bin/mehan.mjs init` (`--portable` & React).
+ */
+export function buildConsumerAgentRulesMarkdown(
+  options?: MehanConsumerRulesOptions,
 ): string {
+  const isReact = options?.track === 'react';
+  const scope = options?.scope?.startsWith('@') ? options.scope : '@mehan';
   const fullOptions: MehanThemeOptions = {
     ...options,
-    name: options?.name ?? 'mehan-portable',
+    name: options?.name ?? (isReact ? 'mehan-app' : 'mehan-portable'),
     atmosphere: options?.atmosphere ?? 'porcelain',
   };
   const dna = resolveMehanDna(fullOptions);
   const portableTgzUrl = options?.portableTarballUrl ?? DEFAULT_PORTABLE_TGZ_URL;
 
-  return `# Mehan Design System — Consumer UI & UX Compliance Rules (${dna.atmosphere.name} · ${dna.accent.name})
+  return `# Mehan Design System — Consumer UI & UX Compliance Contract (${dna.atmosphere.name} · ${dna.accent.name})
 
 > Active across Antigravity (\`.agents/rules/\`), Claude Code (\`CLAUDE.md\`), Cursor / Codex / Windsurf (\`AGENTS.md\`), and Chat AI attachments.
 
-1. **Closed Vocabulary & Zero Raw Native HTML Leakage (4-Step Ladder):**
-   - \`.mh-*\` is a semantic component system, **not** Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-text-sm\`, or \`.mh-btn-outline\`.
-   - Every interactive \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, and \`<table>\` must use official Mehan classes (\`.mh-btn\`, \`.mh-icon-btn\`, \`.mh-panel-toggle\`, \`.mh-input\`, \`.mh-select\` [auto-hydrates into custom floating Listbox], \`.mh-textarea\`, \`.mh-check\`, \`.mh-radio\`, \`.mh-range\`, \`.mh-switch\`, \`.mh-choice\`, \`.mh-chip\`, \`.mh-tab\`, \`.mh-table\`, \`.mh-modal\`/\`.mh-drawer\`), or explicitly mark token-derived custom widgets with \`data-mh-custom="<reason>"\`. Every HTML \`<button>\` must declare \`type="button"\` (or \`type="submit"\` inside forms).
-2. **Flow-Safe UI/UX Co-Evolution (\`Preserve-or-Compress\`):**
-   - Preserve \`100%\` of existing user capabilities, shortcuts, and state recovery; keep primary-task interaction steps \`<= before\` and \`<= 1\` dominant \`.mh-btn-primary\` CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`).
-   - Mobile \`360px–375px\` containment: long status \`.mh-badge\` pills and standalone buttons wrap cleanly inside narrow cards with \`0px\` horizontal overflow.
-3. **Product Identity Lock:**
-   - Give the application its own domain title and a sculpted multi-layer SVG \`.mh-icon-tile\` (\`data-size="sm" data-motion="hover"\` — calm at rest in headers; never a single-letter \`<text>\` monogram).
-   - Never render a 12-theme switcher or theme-preset badge in product headers; use an icon-only Moon/Sun \`[data-mh-theme-toggle]\` button.
-4. **7-Role Tactile Surface Hierarchy (Zero Hard Outlines):**
-   - Derive custom domain widgets strictly from \`var(--mh-socket)\`, \`var(--mh-well)\` (\`.mh-well\`), \`var(--mh-paper)\`, \`var(--mh-tray)\` (\`.mh-tray\` — never nest white \`.mh-card\` inside \`.mh-card\`), \`var(--mh-surface)\` (\`.mh-card\`), \`var(--mh-raised-grad)\`, and \`var(--mh-float)\`.
-   - Separate neutral keyboard \`:focus-visible\` outlines (\`2px solid var(--mh-ink)\`) from brand selection (\`--mh-accent\`).
-5. **Spatial Layout, Calm Visual Forms, 2.5D Empty States & Consequence Vignettes:**
-   - Full-viewport creative/IDE tools use \`.mh-studio-shell\` (\`100dvh\`, zero \`calc(100vh - ...)\`).
-   - Visual choices use \`.mh-choice-tiles\` (\`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\` — never \`aria-selected\` on radio/segmented buttons). Keep \`.mh-seg\` single-row (\`2–4\` short labels).
-   - Empty states use \`.mh-empty\` + \`[data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"]\` with **zero** \`dashed\` borders (reserve \`.mh-dropzone\` strictly for file upload) and \`<= 2\` top-level action buttons (group extras inside \`.mh-split\`).
-   - Destructive/state-replacing confirmations use \`<dialog class="mh-modal" role="alertdialog">\` + \`[data-mh-vignette="delete|reset|replace|restore"]\`, **no** header \`✕\` close button, and auto-focused \`Cancel\`.
+1. **Product Identity Lock:**
+   - Give this product its own domain title and a sculpted multi-layer SVG emblem (${isReact ? '`<IconTile size="sm" motion="hover">`' : '`.mh-icon-tile[data-size="sm"][data-motion="hover"]`'} — calm at rest in topbars; never a single-letter \`<text>\` \`"M"\` monogram).
+   - Never render Mehan Studio's 12-theme picker or a theme-preset badge in product headers; expose only an icon-only Moon/Sun Light/Dark toggle (${isReact ? '`<IconButton>`' : '`[data-mh-theme-toggle]`'}).
+2. **Closed Vocabulary & Zero-Tolerance Strict Component Governance (4-Step Ladder):**
+   - **Step 1 (Reuse First):** Never leave raw unstyled \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, or bare \`<table>\` elements (${isReact ? `use \`@astryxdesign/core\` + \`${scope}/astryx\`, never raw \`<select>\` or \`<TextInput type="date|color|range|number">\`, and enable \`${scope}/astryx/eslint\`` : 'use official `.mh-*` classes: `.mh-btn`, `.mh-icon-btn`, `.mh-panel-toggle`, `.mh-input`, `.mh-select` [auto-hydrates into custom floating Listbox], `.mh-textarea`, `.mh-check`, `.mh-radio`, `.mh-range`, `.mh-switch`, `.mh-choice`, `.mh-chip`, `.mh-tab`, `.mh-table`, `.mh-modal`/`.mh-drawer`, and declare `type="button"` on non-submit HTML buttons'}).
+   - **Step 2 (Compose):** Compose existing catalog primitives before inventing bespoke markup.
+   - **Step 3 (Foundation-Sealed Custom Widget):** Only when no catalog component exists, derive strictly from Mehan's 7 tactile surface roles (\`socket < well < paper < tray < surface < raised < float\` — never nest white cards inside white cards), neutral \`:focus-visible\` ink (\`Focus != Selection\`), and \`>= 44px\` coarse-pointer targets, AND mark the root element with ${isReact ? '`data-mehan-custom="<reason>"`' : '`data-mh-custom="<reason>"`'}.
+   - **Step 4 (Closed Vocabulary):** \`.mh-*\` is a semantic component kit, **not** Tailwind. Never invent ghost classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-text-sm\`, or \`.mh-btn-outline\`.
+3. **Practical UX & Interface Writing Contract (12-Chapter Standard):**
+   - **Visible Labels + Concrete Example Placeholders:** Every free-text input and textarea keeps a visible label AND a realistic example \`placeholder\` (\`e.g., Nadia Putri\`, \`e.g., nadia@company.com\`, \`mis. Rilis Q4\` — never empty on blank entry forms, never label-echoing like \`"Enter name"\` / \`"Type here"\`, and omit sample passwords on \`type="password"\`).
+   - **Specific \`Verb + Noun\` CTAs & Sentence Case:** Write headings, labels, tabs, menus, buttons, and short \`<= 2\`-word \`<th>\` headers in Sentence case. Use specific 1–4 word \`Verb + Noun\` actions (\`Add employee\`, \`Create gate\`, \`Save changes\`) — never vague \`Submit\`, \`OK\`, \`Yes\`, \`No\`, \`Proceed\`, or bare \`Save\`/\`Simpan\` on entity-creation modals.
+   - **Humane Form Timing (*Reward Early, Punish Late*) & Diagnostic Errors:** Validate untouched inputs on \`blur\`/\`submit\`, never while typing first entry; clear errors immediately on \`input\`/\`change\` once valid. State *what happened* and *how to fix it* without blaming the user.
+   - **Proportional Confirmation, Numerals & Dialog Scroll:** Reversible actions run immediately + \`Undo\` toast; row removals use inline confirmation; irreversible/state-replacing confirmations use ${isReact ? '`<ConfirmDialog kind="delete|reset|replace|restore">`' : '`<dialog class="mh-modal" role="alertdialog">` + `[data-mh-vignette="delete|reset|replace|restore"]`'} (no header \`✕\` button, backdrop-click blocked, \`Cancel\` auto-focused). Format dynamic metrics/currency with \`tabular-nums\` without truncation, and scroll dialogs inside inner content containers (${isReact ? '`<LayoutContent>`' : '`.mh-scroll-body`'}).
+4. **Flow-Safe UX (\`Preserve-or-Compress\`) & Responsive Mobile-to-Desktop Containment (\`360px–1366px+\`):**
+   - Preserve \`100%\` of existing user capabilities, shortcuts, and state recovery with primary-task steps \`<= before\` and \`<= 1\` dominant primary CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`).
+   - Use ${isReact ? '`<StudioShell>` or `<WorkspaceLayout>`' : '`.mh-studio-shell` or `.mh-workspace`'} with zero \`calc(100dvh - ...)\` math. Stack multi-column grids/panes below \`768px\`, release \`100dvh\` locks at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), wrap wide data in ${isReact ? '`.mehan-table-scroll`' : '`.mh-table-wrap` / `.mh-chip-row-scroll`'}, cap sticky mobile headers at \`<= 240px\`, keep touch targets \`>= 44px\` with \`16px\` coarse-pointer inputs, clamp popovers/menus inside the viewport, and guarantee \`0px\` outer/inner horizontal overflow.
+5. **Calm Monochrome-to-Primary Visual Forms & 2-Tier Floating 2.5D Empty States:**
+   - Use ${isReact ? '`<ChoiceTiles>` (`<VisualTile>` / `<MaterialGem>`)' : '`.mh-choice-tiles > .mh-choice` (`role="radiogroup"` + `role="radio" aria-checked="true|false"` — never `aria-selected`)'} so unselected tiles stay calm neutral and only the selected choice lights up in brand accent. Keep segmented controls single-row (\`2–4\` short labels); switch \`4+\` or long mobile options to ${isReact ? '`<Selector placement="below">`' : '`.mh-select` (hydrated Listbox)'}.
+   - Empty states use ${isReact ? '`<MehanEmptyState scene="workbench|canvas|document|atlas|media|vault" />`' : '`.mh-empty` + `[data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"]`'} with **zero** \`dashed\` borders (reserve dashed borders strictly for file dropzones) and \`<= 2\` top-level action buttons (group extra sample presets in a secondary \`SplitButton\` / \`.mh-split\`).
 6. **Automated Compliance Verification (\`0\` Issues Required):**
-   - In browser runtime: verify \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\` (or open with \`?mh-doctor=1\`).
-   - In terminal / CI (zero clone required):
+   - ${isReact ? `Enable \`${scope}/astryx/eslint\` (when ESLint is present) and verify ` : 'In browser runtime verify `window.MehanPortable.audit()` returns `{ ok: true, issues: [] }` (or open with `?mh-doctor=1`), and in '}terminal / CI (zero clone required):
      \`\`\`bash
      npx -y -p "${portableTgzUrl}" mehan doctor .
      \`\`\`
 `;
+}
+
+export function buildPortableAgentRuleMarkdown(
+  options?: MehanPortableKitOptions,
+): string {
+  return buildConsumerAgentRulesMarkdown({...options, track: 'portable'});
 }
 
 function buildChatAiZipPromptBody(
@@ -1972,12 +2042,12 @@ function buildChatAiZipPromptBody(
 ${fontsSnippet}
 \`\`\`
 - **Closed Vocabulary (Anti-Tailwind Rule):** \`.mh-*\` is a semantic component kit, NOT Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-btn-outline\`, or \`.mh-text-sm\`. Use only real classes from \`mehan/mehan-theme.css\` plus standard CSS / \`var(--mh-*)\` tokens for custom domain widgets.
-- **Strict Mehan Craft & Flow-Safe UX Checklist:**
+- **Strict Mehan Craft, UX Writing & Responsive Checklist:**
   1. Product Identity: Custom domain title + multi-layer SVG \`.mh-icon-tile\` (\`data-size="sm" data-motion="hover"\`), icon-only \`[data-mh-theme-toggle]\` Moon/Sun button, zero theme-picker chrome, zero \`<text>\` single-letter monograms.
   2. Zero Native HTML Leakage: Every \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, and \`<table>\` carries an official \`.mh-*\` class (or \`data-mh-custom="<reason>"\` when built strictly from \`var(--mh-*)\` tokens). \`<select class="mh-select">\` automatically hydrates into a custom floating Listbox (no stiff OS dropdown!). Every \`<button>\` declares \`type="button"\` (or \`type="submit"\`), and \`.mh-seg\` / \`.mh-choice-tiles\` use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\` (never \`aria-selected\`).
-  3. Flow-Safe UX & Empty States: Preserve 100% of user tasks without hiding frequent controls behind extra menus; keep \`<= 1\` \`.mh-btn-primary\` per decision group; use \`.mh-empty\` + \`<div class="mh-empty-scene" data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"></div>\` with zero \`dashed\` borders and \`<= 2\` top-level buttons (group extra samples in \`.mh-split\`).
-  4. Irreversible confirmations use \`<dialog class="mh-modal" role="alertdialog">\` + \`<div data-mh-vignette="delete|reset|replace|restore"></div>\` with no header \`✕\` button.
-  5. Mobile \`360px–375px\` & Desktop \`1366px\`: long status \`.mh-badge\` pills wrap cleanly inside narrow cards, \`0px\` outer/inner horizontal overflow, and \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
+  3. Practical UX & Interface Writing: Every free-text \`<input>\` / \`<textarea>\` has a visible \`<label>\` + concrete example \`placeholder\` (\`e.g., Nadia Putri\`, \`e.g., nadia@company.com\` — never empty on blank entry forms, never label-echoing \`"Enter name"\` / \`"Type here"\`, and omit sample passwords on \`type="password"\`). Use Sentence case and specific 1–4 word \`Verb + Noun\` CTAs (\`Add employee\`, \`Create gate\` — never \`Submit\`, \`OK\`, \`Yes\`, \`No\`, \`Proceed\`, or bare \`Save\`/\`Simpan\` on create modals). Validate forms *Reward early, punish late* (\`.mh-field-error\` + \`aria-invalid="true"\` on \`blur\`/\`submit\`, cleared immediately on \`input\`), and format dynamic metrics with \`.mh-mono\` / \`tabular-nums\`.
+  4. Flow-Safe UX, Empty States & Consequence Dialogs: Preserve 100% of user tasks without hiding frequent controls behind extra menus; keep \`<= 1\` \`.mh-btn-primary\` per decision group; use \`.mh-empty\` + \`<div class="mh-empty-scene" data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"></div>\` with zero \`dashed\` borders and \`<= 2\` top-level buttons (group extra samples in \`.mh-split\`); irreversible/state-replacing confirmations use \`<dialog class="mh-modal" role="alertdialog">\` + \`<div data-mh-vignette="delete|reset|replace|restore"></div>\` with no header \`✕\` button and scroll inside \`.mh-scroll-body\`.
+  5. Responsive Mobile (\`360px–375px\`) to Desktop (\`1366px+\`): stack multi-column grids/panes \`< 768px\`, release \`100dvh\` locks at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), wrap wide data in \`.mh-table-wrap\` / \`.mh-chip-row-scroll\`, cap sticky mobile headers at \`<= 240px\`, keep touch targets \`>= 44px\` + \`16px\` coarse-pointer inputs, clamp popovers/menus, ensure \`0px\` outer/inner horizontal overflow, and verify \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
 
 ### Build This Application:
 [DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:

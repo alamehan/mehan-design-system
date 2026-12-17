@@ -20,12 +20,14 @@ import {
   KNOWN_PORTABLE_CLASSES,
   MEHAN_ASTRYX_CATALOG,
   MEHAN_PORTABLE_RUNTIME_MIN_JS,
+  buildConsumerAgentRulesMarkdown,
   buildGoogleFontsCss2Url,
   generateAiPrototypeKit,
   generateChatAiZipPrompt,
   generateOfflineAiPrototypeKit,
   generatePortableCss,
   generatePortableKitZip,
+  generatePortableReferenceHtml,
   listZipEntryPaths,
   readZipArchive,
 } from '@mehan/portable';
@@ -169,7 +171,7 @@ describe('@mehan/dna optical depth, silky button physics & WCAG AA contrast laws
       density: 'compact',
       motion: 'calm',
     });
-    expect(offlineKit).toContain('Visual Surfaces, Closed Vocabulary & UX Laws');
+    expect(offlineKit).toContain('Visual Surfaces, Closed Vocabulary, UX Writing & Responsive Laws');
     expect(offlineKit).toContain('Closed Vocabulary — Never Invent Utility Classes');
     expect(offlineKit).toContain('https://fonts.googleapis.com/css2?');
     expect(offlineKit).toContain('data-density="compact"');
@@ -492,5 +494,50 @@ describe('@mehan/dna optical depth, silky button physics & WCAG AA contrast laws
 
     const splitMeta = MEHAN_ASTRYX_CATALOG.find(c => c.name === 'SplitButton');
     expect(splitMeta?.props.some(p => p.name === 'icon')).toBe(true);
+  });
+
+  it('locks standalone Chat AI prompt slots, UX & Interface Writing contract, broad mobile rules, and golden reference HTML', () => {
+    const zipPrompt = generateChatAiZipPrompt({atmosphere: 'porcelain', accent: 'blueberry'});
+    const offlineKit = generateOfflineAiPrototypeKit({atmosphere: 'porcelain', accent: 'blueberry'});
+    const reactKit = generateAiPrototypeKit({atmosphere: 'porcelain', accent: 'blueberry'});
+
+    // All 3 Chat AI prompts end with the Build This Application slot and enforce UX Writing + broad mobile rules
+    for (const [label, text] of [
+      ['zipPrompt', zipPrompt],
+      ['offlineKit', offlineKit],
+      ['reactKit', reactKit],
+    ]) {
+      expect(text, `${label} missing app prompt slot`).toContain('### Build This Application:');
+      expect(text, `${label} missing description placeholder`).toContain(
+        '[DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:',
+      );
+      expect(text, `${label} missing UX Writing contract`).toContain('Practical UX & Interface Writing');
+      expect(text, `${label} missing placeholder guidance`).toContain('placeholder');
+      expect(text, `${label} missing Verb + Noun CTA guidance`).toContain('Verb + Noun');
+      expect(text, `${label} missing Reward early, punish late`).toMatch(/reward early, punish late/i);
+      expect(text, `${label} missing broad mobile contract`).toContain('<= 240px');
+    }
+
+    // Both standalone fallback kits clearly instruct standalone (replaces Steps 1 & 2, no ZIP)
+    expect(offlineKit).toContain('100% Standalone Prompt');
+    expect(offlineKit).toContain('Replaces Steps 1 & 2');
+    expect(reactKit).toContain('100% Standalone Prompt');
+
+    // Unified single-source consumer rules cover both Portable and React tracks
+    const portableRules = buildConsumerAgentRulesMarkdown({track: 'portable', atmosphere: 'stone', accent: 'emerald'});
+    const reactRules = buildConsumerAgentRulesMarkdown({track: 'react', atmosphere: 'stone', accent: 'emerald'});
+    expect(portableRules).toContain('Practical UX & Interface Writing Contract');
+    expect(portableRules).toContain('.mh-select');
+    expect(reactRules).toContain('Practical UX & Interface Writing Contract');
+    expect(reactRules).toContain('@mehan/astryx/eslint');
+
+    // Golden reference HTML uses `data-mh-vignette="reset"` + `.mh-field-error` humane validation specimen
+    const refHtml = generatePortableReferenceHtml({atmosphere: 'porcelain', accent: 'blueberry'});
+    expect(refHtml).toContain('data-mh-vignette="reset"');
+    expect(refHtml).not.toContain('data-mh-vignette="delete"');
+    expect(refHtml).toContain('class="mh-field-error"');
+    expect(refHtml).toContain('Add readiness gate');
+    expect(KNOWN_PORTABLE_CLASSES).toContain('mh-field-error');
+    expect(KNOWN_PORTABLE_CLASSES).toContain('mh-field-help');
   });
 });

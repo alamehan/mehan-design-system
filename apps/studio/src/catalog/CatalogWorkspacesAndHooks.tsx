@@ -673,6 +673,7 @@ export function useCatalogWorkspacesAndHooks(): SpecimenDefinition[] {
         <Stack gap={2} style={{width: '100%'}}>
           <TextInput
             label="Live auto-persisted note"
+            placeholder="e.g., Release notes draft"
             size="sm"
             value={draftDemo.value}
             onChange={draftDemo.setValue}

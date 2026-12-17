@@ -16,6 +16,7 @@ export {
   KNOWN_PORTABLE_CLASSES,
   MEHAN_PORTABLE_RUNTIME_JS,
   MEHAN_PORTABLE_RUNTIME_MIN_JS,
+  buildConsumerAgentRulesMarkdown,
   buildPortableAgentRuleMarkdown,
   buildPortableKitFiles,
   generateAiPrototypeKit,
@@ -26,6 +27,7 @@ export {
   generatePortableReferenceHtml,
   generateStarterCdnHtml,
   type MehanAiKitOptions,
+  type MehanConsumerRulesOptions,
   type MehanPortableCssOptions,
   type MehanPortableKitOptions,
 } from './generator';

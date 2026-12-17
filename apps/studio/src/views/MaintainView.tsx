@@ -144,8 +144,15 @@ export function MaintainView({lang, copy, themeState, dna}: MaintainViewProps) {
   }, [dna, isId]);
 
   const handleCopy = async (text: string, msg: string) => {
-    await copyText(text);
-    showToast({type: 'info', body: msg});
+    const copied = await copyText(text);
+    showToast({
+      type: 'info',
+      body: copied
+        ? msg
+        : isId
+          ? 'Clipboard dibatasi browser — sorot lalu salin langsung dari pratinjau kode.'
+          : 'Clipboard restricted by browser — select and copy directly from the code preview.',
+    });
   };
 
   const handleDownloadW3c = () => {
@@ -294,6 +301,7 @@ export function MaintainView({lang, copy, themeState, dna}: MaintainViewProps) {
               <div style={{flex: '1 1 180px'}}>
                 <TextInput
                   label={isId ? 'Scope npm tujuan' : 'Target npm scope'}
+                  placeholder="@acme"
                   size="sm"
                   value={targetScope}
                   onChange={setTargetScope}

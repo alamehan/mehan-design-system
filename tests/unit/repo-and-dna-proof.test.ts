@@ -576,6 +576,7 @@ describe('Mehan Design System v1.3 — Mathematical DNA, 2.5D Scenes, Portable P
     ]) {
       expect(astryxCss).toContain(sel);
     }
+    expect(astryxCss).toContain("input:not([type='checkbox']):not([type='radio'])");
 
     const studioCss = fs.readFileSync(
       path.join(repoRoot, 'apps/studio/src/studio.css'),
@@ -1035,6 +1036,62 @@ describe('Mehan Design System v1.3 — Mathematical DNA, 2.5D Scenes, Portable P
     const dashedVisitor =
       mehanEslintPlugin.rules['no-dashed-empty-state'].create(mockCtx as never);
     dashedVisitor.Literal?.({type: 'Literal', value: '1px dashed #cbd5e1'});
+
+    // v1.3.2 `ux-copy-governance` AST visitor proof (vague buttons, missing labels, lazy/echo placeholders, blank inputs)
+    const uxReported: string[] = [];
+    const uxVisitor = mehanEslintPlugin.rules['ux-copy-governance'].create({
+      report: (d: {messageId: string}) => uxReported.push(d.messageId),
+    } as never);
+    uxVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'Button'},
+      attributes: [
+        {type: 'JSXAttribute', name: {type: 'JSXIdentifier', name: 'label'}, value: {type: 'Literal', value: 'Submit'}},
+      ],
+    });
+    uxVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'Button'},
+      attributes: [
+        {type: 'JSXAttribute', name: {type: 'JSXIdentifier', name: 'label'}, value: {type: 'Literal', value: 'Add employee'}},
+      ],
+    });
+    uxVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'TextInput'},
+      attributes: [
+        {type: 'JSXAttribute', name: {type: 'JSXIdentifier', name: 'value'}, value: {type: 'Literal', value: ''}},
+      ],
+    });
+    uxVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'TextInput'},
+      attributes: [
+        {type: 'JSXAttribute', name: {type: 'JSXIdentifier', name: 'label'}, value: {type: 'Literal', value: 'Full name'}},
+        {type: 'JSXAttribute', name: {type: 'JSXIdentifier', name: 'placeholder'}, value: {type: 'Literal', value: 'Enter full name'}},
+      ],
+    });
+    // Password & JSX spread exemptions must pass with 0 reports
+    uxVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'TextInput'},
+      attributes: [
+        {type: 'JSXAttribute', name: {type: 'JSXIdentifier', name: 'label'}, value: {type: 'Literal', value: 'Password'}},
+        {type: 'JSXAttribute', name: {type: 'JSXIdentifier', name: 'type'}, value: {type: 'Literal', value: 'password'}},
+        {type: 'JSXAttribute', name: {type: 'JSXIdentifier', name: 'value'}, value: {type: 'Literal', value: ''}},
+      ],
+    });
+    uxVisitor.JSXOpeningElement?.({
+      type: 'JSXOpeningElement',
+      name: {type: 'JSXIdentifier', name: 'TextInput'},
+      attributes: [{type: 'JSXSpreadAttribute', argument: {type: 'Identifier', name: 'field'}}],
+    });
+    expect(uxReported).toEqual([
+      'vagueButtonLabel',
+      'missingFieldLabel',
+      'missingExamplePlaceholder',
+      'lazyPlaceholder',
+    ]);
     expect(reported).toEqual([
       {messageId: 'rawControl', tag: 'button'},
       {messageId: 'rawControl', tag: 'button'},
@@ -1063,8 +1120,13 @@ describe('Mehan Design System v1.3 — Mathematical DNA, 2.5D Scenes, Portable P
         path.join(embedSiteDir, 'mehan/mehan-portable.css'),
         'utf8',
       );
+      const embeddedThemeCss = fs.readFileSync(
+        path.join(embedSiteDir, 'mehan/mehan-theme.css'),
+        'utf8',
+      );
       expect(embeddedCss).toContain('SIL Open Font License 1.1');
       expect(embeddedCss).toContain('data:font/woff2;base64,');
+      expect(embeddedThemeCss).toBe(embeddedCss);
       expect(
         fs.existsSync(
           path.join(embedSiteDir, 'mehan/fonts/LICENSE-Bricolage-Grotesque.txt'),
@@ -1075,6 +1137,13 @@ describe('Mehan Design System v1.3 — Mathematical DNA, 2.5D Scenes, Portable P
           path.join(embedSiteDir, '.agents/rules/mehan-design-system.md'),
         ),
       ).toBe(true);
+      const zipPromptCliOut = execFileSync(
+        process.execPath,
+        [cliPath, 'ai-kit', '--zip-prompt', '--atmosphere', 'stone', '--accent', 'emerald'],
+        {stdio: 'pipe', encoding: 'utf8'},
+      );
+      expect(zipPromptCliOut).toContain('Stone · Mint');
+      expect(zipPromptCliOut).toContain('### Build This Application:');
 
       // Write a compliant HTML page and verify `doctor` exits 0
       const cleanHtmlPath = path.join(embedSiteDir, 'index.html');
@@ -1199,6 +1268,41 @@ export function Panel({count}: {count: number}) {
           file: 'bad-tsx-html-select.html',
           content: '<!doctype html><html><body><script type="text/tsx">export function App(){ return <select className="mh-select"><option>A</option></select>; }</script></body></html>',
           expectSubstr: 'forbidden in React/JSX',
+        },
+        {
+          file: 'bad-blank-placeholder.html',
+          content: '<!doctype html><html><body><label class="mh-field"><span class="mh-label">Nama lengkap</span><input class="mh-input" /></label></body></html>',
+          expectSubstr: 'missing a helpful example placeholder',
+        },
+        {
+          file: 'bad-lazy-placeholder.html',
+          content: '<!doctype html><html><body><label class="mh-field"><span class="mh-label">Email</span><input class="mh-input" placeholder="Masukkan teks" /></label></body></html>',
+          expectSubstr: 'empty or lazy placeholder',
+        },
+        {
+          file: 'bad-vague-button.html',
+          content: '<!doctype html><html><body><button type="button" class="mh-btn mh-btn-primary">Submit</button></body></html>',
+          expectSubstr: 'Vague <button> label',
+        },
+        {
+          file: 'BadVagueButton.tsx',
+          content: 'export function Bad() { return <Button variant="primary" label="OK" onClick={() => {}} />; }',
+          expectSubstr: 'vague action label',
+        },
+        {
+          file: 'bad-alertdialog-vignette.html',
+          content: '<!doctype html><html><body><dialog class="mh-modal" role="alertdialog"><div class="mh-modal-body">Delete?</div></dialog></body></html>',
+          expectSubstr: 'missing [data-mh-vignette',
+        },
+        {
+          file: 'bad-create-modal-bare-save.html',
+          content: '<!doctype html><html><body><dialog class="mh-modal"><div class="mh-modal-header"><strong class="mh-h3">Tambah karyawan</strong></div><div class="mh-modal-footer"><button type="button" class="mh-btn mh-btn-primary">Simpan</button></div></dialog></body></html>',
+          expectSubstr: 'Creation dialog ("Tambah karyawan") uses bare "Simpan" CTA',
+        },
+        {
+          file: 'bad-aria-hidden-input-bypass.html',
+          content: '<!doctype html><html><body><label class="mh-field"><span class="mh-label">Nama</span><input class="mh-input" aria-hidden="false" /></label></body></html>',
+          expectSubstr: 'missing a helpful example placeholder',
         },
       ];
       for (const tc of badSnippets) {
@@ -1327,6 +1431,24 @@ export function Panel({count}: {count: number}) {
           path.join(npxDir, '.agents/rules/mehan-design-system.md'),
         ),
       ).toBe(true);
+      expect(
+        fs.existsSync(path.join(npxDir, 'mehan/mehan-theme.css')),
+      ).toBe(true);
+      expect(
+        fs.readFileSync(path.join(npxDir, 'mehan/mehan-portable.css'), 'utf8'),
+      ).toContain(':root[data-atmosphere="cacao"]');
+      // Parity lock: CLI `.agents/rules/mehan-design-system.md` matches ZIP single-source generator
+      const cliRulesText = fs.readFileSync(
+        path.join(npxDir, '.agents/rules/mehan-design-system.md'),
+        'utf8',
+      );
+      expect(cliRulesText).toContain('Stone · Mint');
+      expect(cliRulesText).toContain('Practical UX & Interface Writing Contract');
+      const kitRulesText = fs.readFileSync(
+        path.join(kitExtractDir, '.agents/rules/mehan-design-system.md'),
+        'utf8',
+      );
+      expect(kitRulesText).toContain('Practical UX & Interface Writing Contract');
       expect(
         fs.existsSync(path.join(npxDir, 'mehan/mehan-portable.min.js')),
       ).toBe(true);

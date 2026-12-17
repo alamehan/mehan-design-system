@@ -4249,4 +4249,12 @@
       line-height: 1.35;
     }
   }
+  /* iOS Safari auto-zoom guard: enforce >= 16px on coarse-pointer editable fields across Core & Mehan inputs */
+  @media (pointer: coarse) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not([type='image']),
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
 }

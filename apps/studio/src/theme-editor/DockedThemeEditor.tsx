@@ -36,6 +36,7 @@ import {
 } from '@mehan/astryx/dna';
 import {
   generateAiPrototypeKit,
+  generateChatAiZipPrompt,
   generateOfflineAiPrototypeKit,
   generatePortableCss,
   generateStarterCdnHtml,
@@ -781,6 +782,7 @@ export function DockedThemeEditor({
             />
           </Tooltip>
           <DropdownMenu
+            menuMaxHeight={440}
             button={{
               label: isId ? 'Ekspor tema' : 'Export theme',
               isIconOnly: true,
@@ -847,8 +849,33 @@ export function DockedThemeEditor({
               },
               {
                 label: isId
-                  ? 'Salin Prompt Chat AI Mandiri'
-                  : 'Copy Self-Contained Chat AI Prompt',
+                  ? 'Salin Prompt Chat AI (pendamping .zip)'
+                  : 'Copy Chat AI Prompt (for .zip)',
+                onClick: async () => {
+                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+                  const prompt = generateChatAiZipPrompt({
+                    ...seed,
+                    radiusBase: seed.radiusBase ?? undefined,
+                    density,
+                    defaultMode: mode,
+                  });
+                  const copied = await copyText(prompt);
+                  showToast({
+                    type: 'info',
+                    body: copied
+                      ? isId
+                        ? 'Prompt Chat AI disalin — tempel bersama mehan-portable-kit.zip.'
+                        : 'Copied Chat AI Prompt — paste alongside mehan-portable-kit.zip.'
+                      : isId
+                        ? 'Clipboard dibatasi browser — buka PROMPT-CHAT-AI.md langsung dari dalam ZIP.'
+                        : 'Clipboard restricted by browser — open PROMPT-CHAT-AI.md inside the ZIP.',
+                  });
+                },
+              },
+              {
+                label: isId
+                  ? 'Salin Prompt Mandiri (tanpa ZIP)'
+                  : 'Copy Self-Contained Prompt (no ZIP)',
                 onClick: async () => {
                   const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
                   const md = generateOfflineAiPrototypeKit({
@@ -857,12 +884,16 @@ export function DockedThemeEditor({
                     density,
                     defaultMode: mode,
                   });
-                  await copyText(md);
+                  const copied = await copyText(md);
                   showToast({
                     type: 'info',
-                    body: isId
-                      ? 'Prompt Chat AI mandiri disalin.'
-                      : 'Copied Self-Contained Chat AI Prompt',
+                    body: copied
+                      ? isId
+                        ? 'Prompt Chat AI mandiri disalin — tempel 1 prompt ini saja (tanpa ZIP) lalu tulis idemu di baris akhir.'
+                        : 'Copied standalone Chat AI Prompt — paste alone (no ZIP) and describe your app at the bottom.'
+                      : isId
+                        ? 'Clipboard dibatasi browser di origin ini — izinkan akses clipboard atau buka lewat HTTPS.'
+                        : 'Clipboard restricted on this origin — allow clipboard permission or open over HTTPS.',
                   });
                 },
               },
@@ -876,19 +907,23 @@ export function DockedThemeEditor({
                     radiusBase: seed.radiusBase ?? undefined,
                     density,
                   });
-                  await copyText(css);
+                  const copied = await copyText(css);
                   showToast({
                     type: 'info',
-                    body: isId
-                      ? 'mehan-portable.css disalin.'
-                      : 'Copied standalone mehan-portable.css',
+                    body: copied
+                      ? isId
+                        ? 'mehan-portable.css disalin.'
+                        : 'Copied standalone mehan-portable.css'
+                      : isId
+                        ? 'Clipboard dibatasi browser di origin ini.'
+                        : 'Clipboard restricted on this origin.',
                   });
                 },
               },
               {
                 label: isId
-                  ? 'Salin Kit React Browser (.md)'
-                  : 'Copy Browser React AI Kit (.md)',
+                  ? 'Salin Kit React Browser (tanpa ZIP)'
+                  : 'Copy Browser React Kit (no ZIP)',
                 onClick: async () => {
                   const {tokens, components} = extractThemeExportOverrides(themeState);
                   const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
@@ -902,12 +937,16 @@ export function DockedThemeEditor({
                     cdnBaseUrl: STUDIO_CDN_BASE_URL,
                     runtimePrefix: STUDIO_RUNTIME_PREFIX,
                   });
-                  await copyText(md);
+                  const copied = await copyText(md);
                   showToast({
                     type: 'info',
-                    body: isId
-                      ? 'Kit React Browser disalin.'
-                      : 'Copied Browser React AI Kit',
+                    body: copied
+                      ? isId
+                        ? 'Kit React Browser mandiri disalin — tempel langsung tanpa ZIP lalu tulis idemu di baris akhir.'
+                        : 'Copied standalone Browser React Kit — paste alone (no ZIP) and describe your app at the bottom.'
+                      : isId
+                        ? 'Clipboard dibatasi browser di origin ini.'
+                        : 'Clipboard restricted on this origin.',
                   });
                 },
               },

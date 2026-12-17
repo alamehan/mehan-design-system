@@ -1,8 +1,10 @@
-# Mehan Design System — Real-Engine Single-HTML Prototype Kit (Porcelain · Blueberry)
+# Mehan Design System — Standalone Browser React Single-HTML Prototype Kit (Porcelain · Blueberry)
+
+> **100% Standalone Prompt (Replaces ZIP + Companion Prompt):** Paste this single prompt **alone** — do **not** attach `mehan-portable-kit.zip` or combine it with another Mehan prompt. Write your app idea at the bottom under **`### Build This Application:`**.
 
 Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile, clear, accessible single-file HTML app powered by **100% real Mehan Design System & Meta Astryx React 19 components** (zero npm install, zero bundler, zero third-party CDN risk).
 
-> **Sandbox Note:** If your chat preview iframe blocks external `<script src>` tags via strict CSP, switch to `MEHAN-PORTABLE-AI-KIT.md` (`node bin/mehan.mjs ai-kit --offline`), which embeds 100% inline CSS + inline JS with zero external script tags.
+> **Sandbox Note:** If your chat preview iframe blocks external `<script src>` tags via strict CSP (ChatGPT Canvas, Gemini Canvas, Claude Artifacts), use the **1. Download ZIP + 2. Copy Chat AI Prompt** flow or **Copy self-contained prompt (no ZIP)** (`MEHAN-PORTABLE-AI-KIT.md`), which embed 100% inline CSS + inline JS with zero external script tags.
 
 ## 1. Single-File HTML & Product Identity Contract
 1. **Return ONE complete, runnable `.html` file** starting with `<!doctype html>` using the head + runtime tags in **Section 6**.
@@ -22,6 +24,11 @@ Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile
 4. **Two-Tier Floating 2.5D Empty States (`<= 2` Controls):** Use `<MehanEmptyState scene="workbench | canvas | document | atlas | media | vault" />` (or `tier="compact"` in side rails) with **zero** stage baseplate rectangles and **zero** `1px dashed` borders (reserve dashed borders strictly for `<FileInput mode="dropzone">` / `<ImageWell>`). Keep empty-state actions to **at most 2 top-level controls**, grouping extra starter samples inside `secondaryAction.items` (`<SplitButton variant="secondary">`).
 5. **Role-Based Dialogs & Consequence Vignettes:** Standard `<Dialog>` / `<Drawer>` overlays include `<DialogHeader onOpenChange={...}>` (`X`, `Escape`, backdrop click). Irreversible or state-replacing confirmations use `<ConfirmDialog kind="delete | reset | replace | restore" />` (`role="alertdialog"`, top 2.5D `<ModalVignette>`, **no** `X` button, backdrop-click disabled, `Cancel` auto-focused, verb-first `actionLabel`).
 6. **7-Role Custom Component Derivation Recipe:** Whenever a domain requires a custom widget (timeline track, node graph, audio deck, Kanban card), build it strictly from Mehan tokens: `var(--mehan-socket)` (grooves), `var(--mehan-well)` + `var(--mehan-shadow-well)` (recessed inputs), `var(--mehan-paper)` (canvas), `var(--mehan-tray)` + `var(--mehan-shadow-tray)` (inner groups — never white card-inside-card!), `var(--color-background-card)` + `var(--shadow-low)` (cards), `var(--mehan-raised-grad)` + `var(--mehan-shadow-raised)` (buttons/pills), and `var(--mehan-float)` + `var(--shadow-med)` (popovers), with `--focus-outline-color` on `:focus-visible`, `>= 44px` touch targets, and explicit `data-mehan-custom="<reason>"`.
+7. **Practical UX & Interface Writing Contract (Mandatory):**
+   - **Visible Labels + Concrete Example Placeholders:** Every free-text `<TextInput>` and `<TextArea>` keeps a visible `label` AND provides a concrete example `placeholder` (e.g. `"e.g., Nadia Putri"`, `"e.g., nadia@company.com"` — never blank on entry forms, never label-echoing like `"Enter name"` or `"Type here"`, and omit example passwords on `type="password"`).
+   - **Specific `Verb + Noun` CTAs & Sentence Case:** Write headings, labels, tabs, menus, and buttons in Sentence case. Use specific 1–4 word `Verb + Noun` actions (`Add employee`, `Create workspace`, `Save changes`) — never vague `Submit`, `OK`, `Yes`, `No`, `Proceed`, or bare `Save`/`Simpan` on entity-creation modals.
+   - **Humane Form Timing (*Reward Early, Punish Late*) & Diagnostic Errors:** Never show red errors while typing first entry into an untouched field; validate on `onBlur`/`onSubmit` and clear errors immediately on `onChange` as soon as valid. Write blame-free *"What happened -> How to fix it"* guidance.
+   - **Proportional 3-Tier Confirmation, Semantics & Numerals:** Reversible actions run immediately + `Undo` toast; row removals use `<InlineConfirm>`; irreversible/state-replacing actions use `<ConfirmDialog kind="delete|reset|replace|restore">`. Keep `Selector` (pick a value) distinct from `DropdownMenu` (run a command), and format dynamic metrics/currency with `hasTabularNumbers` without truncation.
 
 ## 3. Verified Core & Extension Prop Quick Reference (Do Not Invent Props!)
 - **`StudioShell`** (`@mehan/astryx`): `<StudioShell topbar={<HStack ... />} startRail={{ title: 'Layers', content: ... }} endInspector={{ title: 'Properties', content: ... }} statusBar={<Text type="supporting">Ready</Text>}>{stage}</StudioShell>`
@@ -86,7 +93,8 @@ Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile
 - [ ] Zero Studio theme-picker UI, zero theme badge in the header, and zero `"M"` monogram.
 - [ ] Zero `1px dashed` borders on non-dropzone empty states and zero `calc(100dvh - ...)` height math.
 - [ ] Zero raw unstyled HTML controls (`<select>`, `<details>`, `<dialog>`, `<progress>`, `<meter>`, bare `<table>`, or `<TextInput type="date|color|range|number">`); custom widgets carry `data-mehan-custom="..."`.
-- [ ] Mobile `360px–375px`: sticky header `<= 240px`, long status badges wrap cleanly inside cards, `SegmentedControl` stays single-row (or switches to `Selector placement="below"`), and `0px` horizontal overflow.
+- [ ] Every free-text `<TextInput>` / `<TextArea>` has a visible label + realistic example `placeholder`, buttons use specific `Verb + Noun` Sentence case (zero `Submit` / `OK` / `Yes` / `No` / bare `Save` on create modals), and form errors follow *Reward early, punish late*.
+- [ ] Responsive Mobile (`360px–375px`) to Desktop (`1366px+`): multi-column grids/panes stack cleanly `< 768px`, outer `100dvh` locks release at `<= 768px` & `<= 560px` (`200%` zoom), tables wrap in `.mehan-table-scroll`, sticky headers stay `<= 240px`, `SegmentedControl` stays single-row (or switches to `Selector placement="below"`), touch targets are `>= 44px` with `16px` inputs, and outer/inner horizontal overflow is `0px`.
 - [ ] Every `<Selector>` has `placement="below"` and every custom HTML `<button type="button">` declares `type="button"`.
 
 ## 6. Starter Single-File HTML Template (Build Inside `<script type="text/tsx">`)
@@ -239,3 +247,6 @@ Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile
 </body>
 </html>
 ```
+
+### Build This Application:
+[DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:

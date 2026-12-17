@@ -467,12 +467,14 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
                       </Text>
                       <TextInput
                         label={isId ? 'Nama organisasi' : 'Organization name'}
+                        placeholder={isId ? 'mis. Mehan Studio' : 'e.g., Mehan Studio'}
                         size="sm"
                         value={orgName}
                         onChange={setOrgName}
                       />
                       <TextInput
                         label="URL slug"
+                        placeholder="mehan-studio"
                         size="sm"
                         value={orgSlug}
                         onChange={setOrgSlug}
@@ -608,6 +610,7 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
                     {/* Tier 1: Visible defaults */}
                     <TextInput
                       label={isId ? '1. Nama proyek (Utama)' : '1. Project name (Primary)'}
+                      placeholder={isId ? 'mis. Portal Pelanggan Q4' : 'e.g., Q4 customer portal'}
                       size="sm"
                       value={projName}
                       onChange={setProjName}
@@ -673,6 +676,7 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
                     >
                       <TextInput
                         label="Webhook endpoint URL"
+                        placeholder="https://api.example.com/webhooks/events"
                         size="sm"
                         value={webhookUrl}
                         onChange={setWebhookUrl}
@@ -1246,11 +1250,13 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
                         ? 'Tiga tombol Primary bersaing + label huruf besar kabur ("OK", "SUBMIT").'
                         : 'Three competing Primary fills + vague shouting labels ("OK", "SUBMIT").'}
                     </Text>
-                    <HStack gap={2} wrap="wrap" vAlign="center">
-                      <Button variant="primary" size="sm" label="SUBMIT" />
-                      <Button variant="primary" size="sm" label="EXPORT ALL" />
-                      <Button variant="primary" size="sm" label="OK" />
-                    </HStack>
+                    <div data-mehan-specimen="anti-pattern">
+                      <HStack gap={2} wrap="wrap" vAlign="center">
+                        <Button variant="primary" size="sm" label="SUBMIT" />
+                        <Button variant="primary" size="sm" label="EXPORT ALL" />
+                        <Button variant="primary" size="sm" label="OK" />
+                      </HStack>
+                    </div>
                   </div>
                 </Grid>
 
@@ -1432,6 +1438,7 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
                     <div id="ux-u1-slug-wrap">
                       <TextInput
                         label="Workspace slug"
+                        placeholder="e.g., design-systems"
                         size="sm"
                         value={u1Slug}
                         onChange={setU1Slug}
@@ -1766,6 +1773,7 @@ export function UxCopyView({lang, copy, onOpenConfirmDemo}: UxCopyViewProps) {
                       <div style={{maxWidth: 420}}>
                         <TextInput
                           label={isId ? 'Email kerja' : 'Work email'}
+                          placeholder={isId ? 'mis. nama@perusahaan.com' : 'e.g., name@company.com'}
                           value={badEmail}
                           onChange={setBadEmail}
                           status={{

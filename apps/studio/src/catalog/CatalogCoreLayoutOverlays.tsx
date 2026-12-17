@@ -509,11 +509,12 @@ export function useCatalogCoreLayoutOverlays(): SpecimenDefinition[] {
       pkg: 'core',
       summaryEn: 'Coordinates vertical field rhythm, required/optional markers, and validation spacing.',
       summaryId: 'Pengatur ritme vertikal kolom form beserta penanda wajib atau opsional.',
-      code: `<FormLayout><TextInput label="System name" isRequired ... /></FormLayout>`,
+      code: `<FormLayout><TextInput label="System name" placeholder="e.g., Mehan Design System" isRequired ... /></FormLayout>`,
       render: () => (
         <FormLayout>
           <TextInput
             label="System name"
+            placeholder="e.g., Mehan Design System"
             size="sm"
             isRequired
             value={flName}
