@@ -38,7 +38,7 @@ export const STUDIO_COPY = {
         'Lampirkan file ZIP langsung ke chat AI (jangan diekstrak), lalu klik Salin Prompt Chat AI dan tempel.',
       cardAiStep3:
         'Ganti [DESKRIPSI APLIKASI] di baris akhir dengan idemu — pratinjau hidup langsung tampil patuh Mehan.',
-      cardAiZipBtn: '1. Unduh ZIP + Prompt (.zip)',
+      cardAiZipBtn: '1. Unduh Paket (.zip)',
       cardAiPromptBtn: '2. Salin Prompt Chat AI',
       cardAiMoreLabel: 'Alternatif tanpa ZIP',
       cardAiOfflineBtn: 'Salin prompt mandiri (tanpa ZIP)',
@@ -170,7 +170,7 @@ export const STUDIO_COPY = {
         'Attach the ZIP directly in Chat AI (no extraction), then click Copy Chat AI Prompt and paste.',
       cardAiStep3:
         'Replace [DESCRIBE YOUR APP HERE] at the bottom — live preview renders 100% Mehan-compliant.',
-      cardAiZipBtn: '1. Download ZIP + Prompt (.zip)',
+      cardAiZipBtn: '1. Download Kit (.zip)',
       cardAiPromptBtn: '2. Copy Chat AI Prompt',
       cardAiMoreLabel: 'No-ZIP alternatives',
       cardAiOfflineBtn: 'Copy self-contained prompt (no ZIP)',

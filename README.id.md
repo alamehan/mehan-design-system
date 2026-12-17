@@ -56,7 +56,7 @@ Saat membangun aplikasi digital modern, banyak tim terjebak di antara dua piliha
 <summary><strong>🛠️ Quickstart 30 Detik (Chat AI, Web Tanpa React &amp; React / Next.js)</strong></summary>
 
 ### 1. Prototipe Chat AI (ChatGPT, Gemini, Claude — Bebas Blokir CSP)
-1. Unduh **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** (atau klik **1. Unduh ZIP + Prompt (.zip)** di Live Studio untuk membawa tema kustommu).
+1. Unduh **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** (atau klik **1. Unduh Paket (.zip)** di Live Studio untuk membawa tema kustommu).
 2. Lampirkan file `.zip` langsung ke ChatGPT, Gemini, atau Claude (tanpa perlu diekstrak), klik **2. Salin Prompt Chat AI** di Live Studio (atau tempel isi `PROMPT-CHAT-AI.md` dari dalam ZIP), lalu tulis aplikasi yang ingin dibuat.
 3. AI membaca langsung contoh referensi emas `examples/reference-single-file.html`, `mehan/mehan-theme.css`, dan `mehan/mehan-portable.min.js` dari lampiran dan menghasilkan 1 file `.html` mandiri yang tampil utuh di ChatGPT Canvas, Gemini Canvas, maupun Claude Artifacts. *(Butuh alternatif mandiri pengganti Langkah 1 & 2 tanpa file ZIP? Buka menu panah `▾` di sebelah tombol Salin Prompt Chat AI untuk menyalin [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) atau [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md) dan tempel sendiri dengan ide aplikasimu di baris paling bawah.)*
 

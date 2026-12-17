@@ -56,7 +56,7 @@ Teams building modern digital products often get stuck between two painful choic
 <summary><strong>🛠️ 30-Second Quickstart (Chat AI, Portable Web &amp; React / Next.js)</strong></summary>
 
 ### 1. Chat AI Prototyping (ChatGPT, Gemini, Claude — Zero Sandbox CSP Blocks)
-1. Download **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** (or click **1. Download ZIP + Prompt (.zip)** in Live Studio to embed your custom theme).
+1. Download **[`mehan-portable-kit.zip`](./release/mehan-portable-kit.zip)** (or click **1. Download Kit (.zip)** in Live Studio to embed your custom theme).
 2. Attach the `.zip` directly to ChatGPT, Gemini, or Claude (no extraction required), click **2. Copy Chat AI Prompt** in Live Studio (or paste `PROMPT-CHAT-AI.md` from inside the archive), and describe your application.
 3. The AI reads the golden reference `examples/reference-single-file.html`, `mehan/mehan-theme.css`, and `mehan/mehan-portable.min.js` directly from the archive and returns a self-contained `.html` app that renders natively inside ChatGPT Canvas, Gemini Canvas, and Claude Artifacts. *(Need a standalone no-ZIP alternative that replaces Steps 1 & 2 completely? Open the chevron `▾` menu next to Copy Chat AI Prompt to copy [`MEHAN-PORTABLE-AI-KIT.md`](./release/MEHAN-PORTABLE-AI-KIT.md) or [`MEHAN-AI-PROTOTYPE-KIT.md`](./release/MEHAN-AI-PROTOTYPE-KIT.md) and paste it alone with your app idea at the bottom.)*
 

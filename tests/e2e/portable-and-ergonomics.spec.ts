@@ -648,7 +648,7 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
     const [zipDownload] = await Promise.all([
       page.waitForEvent('download'),
       page
-        .getByRole('button', {name: /Download ZIP \+ Prompt \(\.zip\)/})
+        .getByRole('button', {name: /Download Kit \(\.zip\)/})
         .first()
         .click(),
     ]);
