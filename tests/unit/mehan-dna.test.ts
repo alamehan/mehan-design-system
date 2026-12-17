@@ -501,16 +501,17 @@ describe('@mehan/dna optical depth, silky button physics & WCAG AA contrast laws
     const offlineKit = generateOfflineAiPrototypeKit({atmosphere: 'porcelain', accent: 'blueberry'});
     const reactKit = generateAiPrototypeKit({atmosphere: 'porcelain', accent: 'blueberry'});
 
-    // All 3 Chat AI prompts end with the Build This Application slot and enforce UX Writing + broad mobile rules
+    // All 3 Chat AI prompts end with the plain-language Build This Application brief and enforce UX Writing + broad mobile rules
     for (const [label, text] of [
       ['zipPrompt', zipPrompt],
       ['offlineKit', offlineKit],
       ['reactKit', reactKit],
     ]) {
-      expect(text, `${label} missing app prompt slot`).toContain('### Build This Application:');
-      expect(text, `${label} missing description placeholder`).toContain(
-        '[DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:',
-      );
+      expect(text, `${label} missing app prompt slot`).toContain('### Build This Application');
+      expect(text, `${label} missing App idea prompt line`).toContain('- **App idea**');
+      expect(text, `${label} missing AI hint guard rule`).toContain('NEVER apply anything inside `(...)`');
+      expect(text, `${label} missing User Override Precedence`).toContain('User Override Precedence');
+      expect(text, `${label} missing coarse-pointer desktop height guard`).toContain('coarse-pointer');
       expect(text, `${label} missing UX Writing contract`).toContain('Practical UX & Interface Writing');
       expect(text, `${label} missing placeholder guidance`).toContain('placeholder');
       expect(text, `${label} missing Verb + Noun CTA guidance`).toContain('Verb + Noun');
@@ -539,5 +540,42 @@ describe('@mehan/dna optical depth, silky button physics & WCAG AA contrast laws
     expect(refHtml).toContain('Add readiness gate');
     expect(KNOWN_PORTABLE_CLASSES).toContain('mh-field-error');
     expect(KNOWN_PORTABLE_CLASSES).toContain('mh-field-help');
+  });
+
+  it('preserves white --mh-on-primary ink in Dark mode and supports compact/standard/comfortable density cleanly', () => {
+    // 1. Dark-mode Portable primary gradient surfaces stay white (#ffffff), never dark --mh-on-accent (#14110f)
+    const defaultStudioCss = generatePortableCss({
+      name: 'mehan-porcelain',
+      atmosphere: 'porcelain',
+      accent: 'blueberry',
+      density: 'standard',
+      sizeBase: 36,
+    });
+    expect(defaultStudioCss).toContain('--mh-on-primary:#ffffff');
+    expect(defaultStudioCss).toContain('.mh-btn-primary{color:var(--mh-on-primary,#fff)');
+    expect(defaultStudioCss).toContain('.mh-check:checked::after{content:"";width:5px;height:9px;border:solid var(--mh-on-primary,#fff)');
+    expect(defaultStudioCss).toContain('.mh-radio:checked::after{content:"";width:7px;height:7px;border-radius:999px;background:var(--mh-on-primary,#fff)');
+    expect(defaultStudioCss).toContain('color:var(--mh-on-primary,#fff);box-shadow:var(--mh-shadow-primary)');
+
+    // 2. Default sizeBase: 36 Studio exports do NOT lock [data-density="compact"] back to 36px,
+    // and [data-density="comfortable"] matches resolveMehanDna({ density: 'comfortable' }) 1:1 (38/42/50px)
+    expect(defaultStudioCss).not.toContain(':root[data-density="compact"]{--mh-ctrl-sm:32px;--mh-ctrl-md:36px');
+    const comfortableDna = resolveMehanDna({name: 'comfort', density: 'comfortable'});
+    expect(comfortableDna.sizing.controlSm).toBe('38px');
+    expect(comfortableDna.sizing.controlMd).toBe('42px');
+    expect(comfortableDna.sizing.controlLg).toBe('50px');
+    expect(defaultStudioCss).toContain(
+      ':root[data-density="comfortable"]{--mh-ctrl-sm:38px;--mh-ctrl-md:42px;--mh-ctrl-lg:50px}',
+    );
+
+    // 3. Explicit non-default compact sizeBase (e.g., 30px) preserves its custom compact height without breaking comfortable
+    const customCompactCss = generatePortableCss({
+      name: 'custom-compact',
+      density: 'compact',
+      sizeBase: 30,
+    });
+    expect(customCompactCss).toContain(
+      ':root[data-density="compact"]{--mh-ctrl-sm:26px;--mh-ctrl-md:30px;--mh-ctrl-lg:38px}',
+    );
   });
 });

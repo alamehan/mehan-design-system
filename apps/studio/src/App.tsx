@@ -76,6 +76,7 @@ import {
   downloadTextFile,
   getBuiltInPresets,
   loadPersistedStudioState,
+  resolveSeedDensity,
   savePersistedStudioState,
   type InstallCssMode,
   type NamedStudioPreset,
@@ -333,8 +334,7 @@ function StudioInner({
     [themeState],
   );
 
-  const activeDensity: 'compact' | 'standard' =
-    seed.sizeBase <= 32 ? 'compact' : 'standard';
+  const activeDensity = resolveSeedDensity(seed);
 
   const aiKitOptions = useMemo(() => {
     const {tokens, components} = extractThemeExportOverrides(themeState);

@@ -5,6 +5,7 @@ import {
   isMehanAtmosphereId,
   isPresetAccent,
   resolvePresetAccentId,
+  type MehanDensity,
 } from '@mehan/astryx/dna';
 import {
   MEHAN_ASTRYX_CATALOG,
@@ -31,7 +32,7 @@ export const GITHUB_REPO_URL =
   rawRepoField.trim().length > 0
     ? rawRepoField.trim().replace(/^git\+/, '').replace(/\.git$/, '').replace(/\/$/, '')
     : 'https://github.com/alamehan/mehan-design-system';
-export const STUDIO_VERSION = rootPkg.version ?? '1.3.2';
+export const STUDIO_VERSION = rootPkg.version ?? '1.3.3';
 export const STUDIO_MINOR_VERSION = STUDIO_VERSION.split('.').slice(0, 2).join('.');
 export const STUDIO_RUNTIME_PREFIX =
   /^@([a-z0-9-]+)\//i.exec(astryxPkg.name ?? '')?.[1]?.toLowerCase() ?? 'mehan';
@@ -304,8 +305,10 @@ const HEX_3_OR_6_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 export function resolveSeedDensity(
   seed: Pick<StudioSeedConfig, 'sizeBase'>,
-): 'compact' | 'standard' {
-  return seed.sizeBase <= 32 ? 'compact' : 'standard';
+): MehanDensity {
+  if (seed.sizeBase <= 32) return 'compact';
+  if (seed.sizeBase >= 42) return 'comfortable';
+  return 'standard';
 }
 
 function sanitizeAccentSeed(raw: unknown): string {
@@ -626,7 +629,7 @@ export async function downloadLivePortableKitZip(
   mode: 'light' | 'dark',
 ): Promise<void> {
   const {seed} = themeState;
-  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+  const density = resolveSeedDensity(seed);
   const fontFiles = await extractBundledFontsForBrowserZip([
     seed.headingFont,
     seed.bodyFont,
@@ -646,7 +649,7 @@ export async function downloadLivePortableKitZip(
 }
 
 export function buildCliSeedFlagString(seed: StudioSeedConfig): string {
-  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+  const density = resolveSeedDensity(seed);
   const parts = [
     `--atmosphere ${seed.atmosphere}`,
     `--accent "${seed.accent}"`,

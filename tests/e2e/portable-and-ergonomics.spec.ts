@@ -367,6 +367,57 @@ test.describe('Mehan v1.3 — Portable 1:1 Parity, Custom Listbox, Mobile Contai
       ).violations,
     ).toEqual([]);
 
+    // 1a-dark. Verify Dark mode primary button & icon-tile ink stays white (#ffffff) with 0 axe contrast issues,
+    // and verify compact (32px) / standard (36px) / comfortable (42px) density attribute switching works cleanly!
+    await page.locator('[data-mh-theme-toggle]').click();
+    const darkPrimaryInk = await page.evaluate(() => {
+      const btn = document.querySelector<HTMLElement>('.mh-btn-primary');
+      const tile = document.querySelector<HTMLElement>('.mh-icon-tile');
+      return {
+        theme: document.documentElement.dataset.theme,
+        btnColor: btn ? getComputedStyle(btn).color : '',
+        tileColor: tile ? getComputedStyle(tile).color : '',
+      };
+    });
+    expect(darkPrimaryInk).toEqual({
+      theme: 'dark',
+      btnColor: 'rgb(255, 255, 255)',
+      tileColor: 'rgb(255, 255, 255)',
+    });
+    expect(
+      (
+        await new AxeBuilder({page})
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+    const densityHeights = await page.evaluate(() => {
+      const html = document.documentElement;
+      const prev = html.dataset.density ?? 'standard';
+      const smBtn = document.querySelector<HTMLElement>('.mh-btn-primary.mh-btn-sm');
+      const mdCtrl = document.querySelector<HTMLElement>('.mh-select-trigger');
+      const measure = (d: string) => {
+        html.dataset.density = d;
+        return {
+          sm: smBtn ? Math.round(smBtn.getBoundingClientRect().height) : 0,
+          md: mdCtrl ? Math.round(mdCtrl.getBoundingClientRect().height) : 0,
+        };
+      };
+      const out = {
+        compact: measure('compact'),
+        standard: measure('standard'),
+        comfortable: measure('comfortable'),
+      };
+      html.dataset.density = prev;
+      return out;
+    });
+    expect(densityHeights).toEqual({
+      compact: {sm: 28, md: 32},
+      standard: {sm: 32, md: 36},
+      comfortable: {sm: 38, md: 42},
+    });
+    await page.locator('[data-mh-theme-toggle]').click();
+
     // 1b. Verify custom tactile .mh-select floating Listbox hydration, <label for> click,
     // keyboard ArrowDown+Enter selection, bubbling change event, and dynamic <option> MutationObserver sync!
     const regionSelectCheck = await page.evaluate(() => {

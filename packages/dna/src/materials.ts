@@ -17,7 +17,7 @@ import {
 } from './accents';
 import {ensureContrast, mixHex, withHexAlpha} from './color';
 
-export type MehanDensity = 'standard' | 'compact';
+export type MehanDensity = 'compact' | 'standard' | 'comfortable';
 export type MehanMotion = 'expressive' | 'standard' | 'crisp' | 'calm';
 export type MehanLipStyle = 'candy' | 'subtle' | 'flat';
 export type MehanSegmentedStyle = 'raised' | 'espresso';
@@ -50,7 +50,7 @@ export interface MehanThemeOptions {
   bodyFont?: string;
   /** Optional code/monospace font family */
   codeFont?: string;
-  /** Desktop control & layout rhythm ('standard' 36px | 'compact' 32px, default 'standard') */
+  /** Desktop control & layout rhythm ('compact' 32px | 'standard' 36px | 'comfortable' 42px, default 'standard') */
   density?: MehanDensity;
   /** Motion personality ('expressive' | 'standard' | 'crisp' | 'calm', default 'expressive') */
   motion?: MehanMotion;
@@ -244,7 +244,8 @@ export function resolveMehanDna(options: MehanThemeOptions): ResolvedMehanDna {
   const wellStyle: MehanWellStyle = options.wellStyle ?? 'recessed';
 
   const spacingBase = Math.min(16, Math.max(0, options.spacingBase ?? 4));
-  const defaultSizeMd = density === 'compact' ? 32 : 36;
+  const defaultSizeMd =
+    density === 'compact' ? 32 : density === 'comfortable' ? 42 : 36;
   const sizeBase = Math.min(56, Math.max(24, options.sizeBase ?? defaultSizeMd));
   const typeBase = Math.min(24, Math.max(10, options.typeBase ?? 14));
   const typeRatio = Math.min(1.7, Math.max(1.05, options.typeRatio ?? 1.22));
@@ -363,8 +364,13 @@ export function resolveMehanDna(options: MehanThemeOptions): ResolvedMehanDna {
       controlSm: px(Math.max(24, sizeBase - 4)),
       controlMd: px(sizeBase),
       controlLg: px(sizeBase + 8),
-      cardPadding: px(spacingBase * (density === 'compact' ? 3 : 4)),
-      fieldGap: px(density === 'compact' ? 4 : 6),
+      cardPadding: px(
+        spacingBase *
+          (density === 'compact' ? 3 : density === 'comfortable' ? 5 : 4),
+      ),
+      fieldGap: px(
+        density === 'compact' ? 4 : density === 'comfortable' ? 8 : 6,
+      ),
     },
     radii,
     typography: {

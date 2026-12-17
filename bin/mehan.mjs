@@ -33,9 +33,9 @@ function readJsonSafe(filePath) {
 function readWorkspaceVersion() {
   try {
     const pkg = readJsonSafe(path.join(cliRoot, 'package.json'));
-    return typeof pkg.version === 'string' ? pkg.version : '1.3.2';
+    return typeof pkg.version === 'string' ? pkg.version : '1.3.3';
   } catch {
-    return '1.3.2';
+    return '1.3.3';
   }
 }
 
@@ -320,7 +320,11 @@ function resolveCliSeedOptions() {
   const durationStep = readNumberFlag('--duration-step', fromSeed.durationStep);
 
   const derivedDensity =
-    sizeBase !== undefined && sizeBase <= 32 ? 'compact' : 'standard';
+    sizeBase !== undefined && sizeBase <= 32
+      ? 'compact'
+      : sizeBase !== undefined && sizeBase >= 42
+        ? 'comfortable'
+        : 'standard';
   const density = readFlag('--density', fromSeed.density ?? derivedDensity);
   const motion = readFlag('--motion', fromSeed.motion ?? 'expressive');
   const lipStyle = readFlag('--lip', fromSeed.lipStyle ?? 'candy');

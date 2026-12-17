@@ -71,6 +71,16 @@ const DEFAULT_CDN_BASE_URL = 'https://alamehan.github.io/mehan-design-system/cdn
 const DEFAULT_PORTABLE_TGZ_URL =
   'https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz';
 
+const BUILD_THIS_APPLICATION_SLOT = `### Build This Application
+> Write your app idea after \`:\` on the first line. Leave any optional line blank after \`:\` (or delete it) to keep the Mehan kit defaults.
+> **AI rule:** Text inside \`(...)\` is only a hint for the user—NEVER apply anything inside \`(...)\` unless the user explicitly writes it after \`:\`.
+
+- **App idea** *(e.g., Team HRIS for 200 employees, or Cafe POS)*: 
+- **Main pages / features** *(optional — e.g., Dashboard, Employees, Attendance, Payroll)*: 
+- **Language & currency** *(optional — e.g., Bahasa Indonesia · IDR · WIB, or English · USD)*: 
+- **Layout style** *(optional — e.g., Sidebar dashboard, 3-column workspace, or compact single page)*: 
+- **Special requests / overrides** *(optional — e.g., Start in Dark mode, no emojis, slightly bigger buttons & inputs)*: `;
+
 // Worst-case luminance anchors across all 8 atmospheres so standalone
 // `:root[data-accent="<id>"]` clears WCAG 2.2 AA (>= 4.5:1) on EVERY atmosphere!
 const WORST_CASE_LIGHT_BG = Object.values(MEHAN_ATMOSPHERES).reduce(
@@ -203,6 +213,7 @@ function baseParameterizedVarsBlock(
     `--mh-ink-disabled:${S.inkDisabled}`,
     `--mh-accent:${mode === 'light' ? A.accentLight : A.accentDark}`,
     `--mh-on-accent:${mode === 'light' ? A.onAccentLight : A.onAccentDark}`,
+    ...(mode === 'light' ? [`--mh-on-primary:${A.onAccentLight}`] : []),
     `--mh-accent-text:${mode === 'light' ? A.textLight : A.textDark}`,
     `--mh-accent-muted:${mode === 'light' ? A.mutedLight : A.mutedDark}`,
     `--mh-accent-soft:${mode === 'light' ? A.softSolidLight : A.softSolidDark}`,
@@ -306,6 +317,9 @@ function orthogonalAtmosphereDeltaBlock(
       : [`--mh-scene-glass-fill:${SC.glassFill}`]),
     `--mh-accent:${mode === 'light' ? A.accentLight : A.accentDark}`,
     `--mh-on-accent:${mode === 'light' ? A.onAccentLight : A.onAccentDark}`,
+    ...(A.onAccentLight !== '#ffffff'
+      ? [`--mh-on-primary:${A.onAccentLight}`]
+      : []),
     `--mh-accent-text:${mode === 'light' ? A.textLight : A.textDark}`,
     `--mh-accent-muted:${mode === 'light' ? A.mutedLight : A.mutedDark}`,
     `--mh-accent-soft:${mode === 'light' ? A.softSolidLight : A.softSolidDark}`,
@@ -346,6 +360,9 @@ function orthogonalAccentDeltaBlock(
   return [
     `--mh-accent:${accentVal}`,
     `--mh-on-accent:${mode === 'light' ? A.onAccentLight : A.onAccentDark}`,
+    ...(A.onAccentLight !== '#ffffff'
+      ? [`--mh-on-primary:${A.onAccentLight}`]
+      : []),
     `--mh-accent-text:${safeAccentText}`,
     `--mh-accent-muted:${mode === 'light' ? A.mutedLight : A.mutedDark}`,
     `--mh-accent-soft:${softVal}`,
@@ -384,14 +401,28 @@ export function generatePortableCss(
   if (customOptions) {
     const dna = resolveMehanDna(customOptions);
     const darkBlock = baseParameterizedVarsBlock(dna, 'dark');
+    const sizeDensityBucket =
+      dna.sizeBase <= 32
+        ? 'compact'
+        : dna.sizeBase >= 42
+          ? 'comfortable'
+          : dna.density;
+    const defaultMdForBucket =
+      sizeDensityBucket === 'compact'
+        ? 32
+        : sizeDensityBucket === 'comfortable'
+          ? 42
+          : 36;
     const customSizeLock =
-      customOptions.sizeBase !== undefined
+      customOptions.sizeBase !== undefined &&
+      sizeDensityBucket !== 'standard' &&
+      dna.sizeBase !== defaultMdForBucket
         ? [
-            `:root[data-density="compact"]{--mh-ctrl-sm:${dna.sizing.controlSm};--mh-ctrl-md:${dna.sizing.controlMd};--mh-ctrl-lg:${dna.sizing.controlLg}}`,
+            `:root[data-density="${sizeDensityBucket}"]{--mh-ctrl-sm:${dna.sizing.controlSm};--mh-ctrl-md:${dna.sizing.controlMd};--mh-ctrl-lg:${dna.sizing.controlLg}}`,
           ]
         : [];
     return [
-      `/* Mehan Portable CSS v1.3.2 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
+      `/* Mehan Portable CSS v1.3.3 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
       `:root{color-scheme:light;${baseParameterizedVarsBlock(dna, 'light')}}`,
       ...(customOptions.explicitThemeAttrOnly
         ? []
@@ -405,7 +436,7 @@ export function generatePortableCss(
   }
 
   const lines: string[] = [
-    '/* Mehan Portable CSS v1.3.2 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
+    '/* Mehan Portable CSS v1.3.3 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
   ];
 
   const def = resolveMehanDna({
@@ -592,17 +623,18 @@ export function generateAiPrototypeKit(options?: MehanAiKitOptions): string {
 
   return `# Mehan Design System — Standalone Browser React Single-HTML Prototype Kit (${dna.atmosphere.name} · ${dna.accent.name})
 
-> **100% Standalone Prompt (Replaces ZIP + Companion Prompt):** Paste this single prompt **alone** — do **not** attach \`mehan-portable-kit.zip\` or combine it with another Mehan prompt. Write your app idea at the bottom under **\`### Build This Application:\`**.
+> **100% Standalone Prompt (Replaces ZIP + Companion Prompt):** Paste this single prompt **alone** — do **not** attach \`mehan-portable-kit.zip\` or combine it with another Mehan prompt. Write your app idea at the bottom under **\`### Build This Application\`**.
 
 Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile, clear, accessible single-file HTML app powered by **100% real Mehan Design System & Meta Astryx React 19 components** (zero npm install, zero bundler, zero third-party CDN risk).
 
 > **Sandbox Note:** If your chat preview iframe blocks external \`<script src>\` tags via strict CSP (ChatGPT Canvas, Gemini Canvas, Claude Artifacts), use the **1. Download ZIP + 2. Copy Chat AI Prompt** flow or **Copy self-contained prompt (no ZIP)** (\`MEHAN-PORTABLE-AI-KIT.md\`), which embed 100% inline CSS + inline JS with zero external script tags.
 
 ## 1. Single-File HTML & Product Identity Contract
-1. **Return ONE complete, runnable \`.html\` file** starting with \`<!doctype html>\` using the head + runtime tags in **Section 6**.
-2. **Write clean React 19 + TypeScript/JSX inside \`<script type="text/tsx">\`:** \`${prefix}-runtime.js\` compiles TypeScript + JSX + \`import\` statements directly in the browser. Always mount \`<Theme theme={appTheme} mode={mode}><LayerProvider><WorkspaceApp ... /></LayerProvider></Theme>\` and call \`useToast()\` **inside** \`<WorkspaceApp />\`.
-3. **Product Identity Lock (Never Clone Studio Chrome):** Give the product its **own domain name** and a sculpted \`<IconTile size="sm" motion="hover">\` emblem (static at rest in the topbar). **Never** render a 12-theme switcher, a theme-preset badge, or a single-letter \`"M"\` monogram inside a consumer product; provide only a clean icon-only Moon/Sun \`<IconButton>\` for Light/Dark mode.
-4. **Choose the Matching Spatial Archetype (Not Always a CRUD Table!):**
+1. **Return ONE complete, runnable \`.html\` file** starting with \`<!doctype html>\` using the head + runtime tags in **Section 6**. Match the UI language and \`<html lang="...">\` to the user's **App idea** language by default unless explicitly specified under **Language & currency**.
+2. **User Override Precedence:** Any non-blank line under **\`### Build This Application\`** overrides kit defaults—adjust \`<html lang>\`, initial \`mode\` (\`'light' | 'dark'\`), or \`createMehanTheme({ density: 'compact' | 'standard' | 'comfortable' })\` cleanly while keeping WCAG 2.2 AA contrast, zero native HTML leakage, and \`0px\` horizontal overflow.
+3. **Write clean React 19 + TypeScript/JSX inside \`<script type="text/tsx">\`:** \`${prefix}-runtime.js\` compiles TypeScript + JSX + \`import\` statements directly in the browser. Always mount \`<Theme theme={appTheme} mode={mode}><LayerProvider><WorkspaceApp ... /></LayerProvider></Theme>\` and call \`useToast()\` **inside** \`<WorkspaceApp />\`.
+4. **Product Identity Lock (Never Clone Studio Chrome):** Give the product its **own domain name** and a sculpted \`<IconTile size="sm" motion="hover">\` emblem (static at rest in the topbar). **Never** render a 12-theme switcher, a theme-preset badge, or a single-letter \`"M"\` monogram inside a consumer product; provide only a clean icon-only Moon/Sun \`<IconButton>\` for Light/Dark mode.
+5. **Choose the Matching Spatial Archetype (Not Always a CRUD Table!):**
    - **Full-Viewport Creative / IDE / Canvas Studio:** \`<StudioShell>\` (\`100dvh\` zero-outer-scroll flex chain, neutral \`<PanelToggleButton>\`, \`<CanvasStage>\` + \`<CanvasZoomBar>\`, \`<PropertyRow>\` / \`<PrecisionSlider layout="stacked" defaultValue={...}>\` inspector).
    - **2-Pane Form + Live Result Workbench:** \`<WorkspaceLayout startPane={{ mobileMode: 'stack' }}>\` + \`<ChoiceTiles>\` (\`<VisualTile>\` / \`<MaterialGem>\`) + live reactive preview.
    - **3-Pane Master-Detail Explorer:** \`<WorkspaceLayout startPane={{ isCollapsible: true, mobileMode: 'drawer' }} endPane={...}>\` + \`<ColumnView>\` or \`<Table>\`.
@@ -634,7 +666,7 @@ Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile
 - **Raw HTML Fallback Buttons (Only inside custom canvas/SVG widgets):** Always declare \`type="button"\` (e.g. \`<button type="button" className="...">\`).
 
 ## 4. Complete \`@${prefix}/astryx\` Component Roster & Seeds (Auto-Synced)
-- **\`createMehanTheme\` Seeds:** \`atmosphere\`: \`${atmosphereIds}\` · \`accent\`: \`${accentIds}\` (or any \`#rrggbb\` hex) · \`density\`: \`"standard" | "compact"\` · \`lipStyle\`: \`"candy" | "subtle" | "flat"\` · \`wellStyle\`: \`"recessed" | "bordered"\`.
+- **\`createMehanTheme\` Seeds:** \`atmosphere\`: \`${atmosphereIds}\` · \`accent\`: \`${accentIds}\` (or any \`#rrggbb\` hex) · \`density\`: \`"compact" | "standard" | "comfortable"\` · \`lipStyle\`: \`"candy" | "subtle" | "flat"\` · \`wellStyle\`: \`"recessed" | "bordered"\`.
 ${autoSyncedExtensionLines}
 
 ## 5. Pre-Delivery Self-Audit Checklist
@@ -642,7 +674,7 @@ ${autoSyncedExtensionLines}
 - [ ] Zero \`1px dashed\` borders on non-dropzone empty states and zero \`calc(100dvh - ...)\` height math.
 - [ ] Zero raw unstyled HTML controls (\`<select>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, bare \`<table>\`, or \`<TextInput type="date|color|range|number">\`); custom widgets carry \`data-mehan-custom="..."\`.
 - [ ] Every free-text \`<TextInput>\` / \`<TextArea>\` has a visible label + realistic example \`placeholder\`, buttons use specific \`Verb + Noun\` Sentence case (zero \`Submit\` / \`OK\` / \`Yes\` / \`No\` / bare \`Save\` on create modals), and form errors follow *Reward early, punish late*.
-- [ ] Responsive Mobile (\`360px–375px\`) to Desktop (\`1366px+\`): multi-column grids/panes stack cleanly \`< 768px\`, outer \`100dvh\` locks release at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), tables wrap in \`.mehan-table-scroll\`, sticky headers stay \`<= 240px\`, \`SegmentedControl\` stays single-row (or switches to \`Selector placement="below"\`), touch targets are \`>= 44px\` with \`16px\` inputs, and outer/inner horizontal overflow is \`0px\`.
+- [ ] Responsive Mobile (\`360px–375px\`) to Desktop (\`1366px+\`): multi-column grids/panes stack cleanly \`< 768px\`, outer \`100dvh\` locks release at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), tables wrap in \`.mehan-table-scroll\`, sticky headers stay \`<= 240px\`, \`SegmentedControl\` stays single-row (or switches to \`Selector placement="below"\`), touch targets stay \`>= 44px\` on coarse-pointer/touch screens with \`16px\` inputs (preserving desktop control heights unless requested under **Special requests / overrides**), and outer/inner horizontal overflow is \`0px\`.
 - [ ] Every \`<Selector>\` has \`placement="below"\` and every custom HTML \`<button type="button">\` declares \`type="button"\`.
 
 ## 6. Starter Single-File HTML Template (Build Inside \`<script type="text/tsx">\`)
@@ -792,8 +824,7 @@ ${autoSyncedExtensionLines}
 </html>
 \`\`\`
 
-### Build This Application:
-[DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:
+${BUILD_THIS_APPLICATION_SLOT}
 `;
 }
 
@@ -1421,13 +1452,14 @@ export function generateOfflineAiPrototypeKit(
 
   return `# Mehan Design System — Standalone Self-Contained Chat AI & Portable HTML Kit (${dna.atmosphere.name} · ${dna.accent.name})
 
-> **100% Standalone Prompt (No ZIP Required — Replaces Steps 1 & 2):** Paste this single prompt **alone** — do **not** attach \`mehan-portable-kit.zip\` or combine it with another Mehan prompt. Write your app idea at the very bottom under **\`### Build This Application:\`**.
+> **100% Standalone Prompt (No ZIP Required — Replaces Steps 1 & 2):** Paste this single prompt **alone** — do **not** attach \`mehan-portable-kit.zip\` or combine it with another Mehan prompt. Write your app idea at the very bottom under **\`### Build This Application\`**.
 
 Use the embedded **Mehan Portable CSS + Minified Progressive Runtime** below to build a tactile, clear, accessible single-file HTML app (or Vue / Svelte / HTMX / lightweight React view) that renders **100% natively inside ChatGPT Canvas, Gemini Canvas, Claude Artifacts, and local offline browsers** with zero external \`<script src>\` tags, zero build step, and 100% Mehan visual & UX compliance.
 
 ## 1. Visual Surfaces, Closed Vocabulary, UX Writing & Responsive Laws (Non-Negotiable)
 1. **Closed Vocabulary — Never Invent Utility Classes (Zero Native HTML Leakage):** \`.mh-*\` is a semantic component kit, **NOT** Tailwind. Never invent classes like \`.mh-flex\`, \`.mh-p-4\`, \`.mh-text-sm\`, \`.mh-btn-outline\`, or \`.mh-card-header\`. Every interactive \`button\`, \`input\`, \`select\`, \`textarea\`, \`details\`, \`dialog\`, \`progress\`, \`meter\`, and \`table\` must carry an official \`.mh-*\` class (or explicit \`data-mh-custom="<reason>"\` when built strictly from \`var(--mh-*)\` tokens). Note: \`<select class="mh-select">\` automatically hydrates into a tactile custom floating Listbox (top-layer \`<dialog>\`-safe!) with zero stiff OS-native dropdown chrome. Ensure \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
-2. **Flow-Safe UI/UX Co-Evolution (\`Preserve-or-Compress\`) & Responsive Containment (\`360px–1366px+\`):** Preserve \`100%\` of user tasks, shortcuts, and state recovery; keep primary-task steps \`<= before\` and \`<= 1\` dominant \`.mh-btn-primary\` CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`). Across mobile (\`360px–375px\`) to desktop (\`1366px+\`), stack multi-column grids/panes cleanly below \`768px\`, release \`100dvh\` locks at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), wrap wide data in \`.mh-table-wrap\` / \`.mh-chip-row-scroll\`, cap sticky mobile headers at \`<= 240px\`, keep touch targets \`>= 44px\` with \`16px\` coarse-pointer inputs, clamp floating menus to the viewport, and guarantee \`0px\` outer or inner horizontal overflow.
+2. **Flow-Safe UI/UX Co-Evolution (\`Preserve-or-Compress\`) & Responsive Containment (\`360px–1366px+\`):** Preserve \`100%\` of user tasks, shortcuts, and state recovery; keep primary-task steps \`<= before\` and \`<= 1\` dominant \`.mh-btn-primary\` CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`). Across mobile (\`360px–375px\`) to desktop (\`1366px+\`), stack multi-column grids/panes cleanly below \`768px\`, release \`100dvh\` locks at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), wrap wide data in \`.mh-table-wrap\` / \`.mh-chip-row-scroll\`, cap sticky mobile headers at \`<= 240px\`, keep touch targets \`>= 44px\` on coarse-pointer/touch screens with \`16px\` inputs (already automatic via \`@media (pointer: coarse)\`—do not inflate desktop control heights unless requested under **Special requests / overrides**), clamp floating menus to the viewport, and guarantee \`0px\` outer or inner horizontal overflow.
+   - **Language & User Override Precedence:** Match UI language and \`<html lang="...">\` to the user's **App idea** language by default unless specified under **Language & currency**. Keep the embedded Mehan CSS verbatim; apply any non-blank optional brief overrides cleanly via \`<html lang>\`, \`data-theme="light|dark"\`, \`data-density="compact|standard|comfortable"\`, or targeted \`--mh-*\` CSS variable overrides in a small \`<style>\` block after the kit CSS—while preserving WCAG 2.2 AA contrast, \`0px\` overflow, and \`MehanPortable.audit()\` = \`0\` issues.
 3. **Practical UX & Interface Writing Contract:**
    - **Visible Labels + Concrete Example Placeholders:** Every free-text \`<input>\` and \`<textarea>\` has a visible \`<label>\` AND a concrete example \`placeholder\` (\`e.g., Nadia Putri\`, \`e.g., nadia@company.com\`, \`mis. Rilis Q4\` — never empty on blank entry forms, never label-echoing like \`"Enter name"\` / \`"Type here"\`, and omit sample passwords on \`type="password"\`).
    - **Specific \`Verb + Noun\` CTAs & Sentence Case:** Write headings, labels, tabs, menus, buttons, and short \`<= 2\`-word \`<th>\` headers in Sentence case. Use specific 1–4 word \`Verb + Noun\` CTAs (\`Add employee\`, \`Create gate\`, \`Save changes\`) — never vague \`Submit\`, \`OK\`, \`Yes\`, \`No\`, \`Proceed\`, or bare \`Save\`/\`Simpan\` on entity-creation modals.
@@ -1500,8 +1532,7 @@ ${MEHAN_PORTABLE_RUNTIME_MIN_JS}
 </html>
 \`\`\`
 
-### Build This Application:
-[DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:
+${BUILD_THIS_APPLICATION_SLOT}
 `;
 }
 
@@ -2001,7 +2032,7 @@ export function buildConsumerAgentRulesMarkdown(
    - **Proportional Confirmation, Numerals & Dialog Scroll:** Reversible actions run immediately + \`Undo\` toast; row removals use inline confirmation; irreversible/state-replacing confirmations use ${isReact ? '`<ConfirmDialog kind="delete|reset|replace|restore">`' : '`<dialog class="mh-modal" role="alertdialog">` + `[data-mh-vignette="delete|reset|replace|restore"]`'} (no header \`✕\` button, backdrop-click blocked, \`Cancel\` auto-focused). Format dynamic metrics/currency with \`tabular-nums\` without truncation, and scroll dialogs inside inner content containers (${isReact ? '`<LayoutContent>`' : '`.mh-scroll-body`'}).
 4. **Flow-Safe UX (\`Preserve-or-Compress\`) & Responsive Mobile-to-Desktop Containment (\`360px–1366px+\`):**
    - Preserve \`100%\` of existing user capabilities, shortcuts, and state recovery with primary-task steps \`<= before\` and \`<= 1\` dominant primary CTA per decision group (\`.mh-modal-footer\`, \`.mh-empty-actions\`).
-   - Use ${isReact ? '`<StudioShell>` or `<WorkspaceLayout>`' : '`.mh-studio-shell` or `.mh-workspace`'} with zero \`calc(100dvh - ...)\` math. Stack multi-column grids/panes below \`768px\`, release \`100dvh\` locks at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), wrap wide data in ${isReact ? '`.mehan-table-scroll`' : '`.mh-table-wrap` / `.mh-chip-row-scroll`'}, cap sticky mobile headers at \`<= 240px\`, keep touch targets \`>= 44px\` with \`16px\` coarse-pointer inputs, clamp popovers/menus inside the viewport, and guarantee \`0px\` outer/inner horizontal overflow.
+   - Use ${isReact ? '`<StudioShell>` or `<WorkspaceLayout>`' : '`.mh-studio-shell` or `.mh-workspace`'} with zero \`calc(100dvh - ...)\` math. Stack multi-column grids/panes below \`768px\`, release \`100dvh\` locks at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), wrap wide data in ${isReact ? '`.mehan-table-scroll`' : '`.mh-table-wrap` / `.mh-chip-row-scroll`'}, cap sticky mobile headers at \`<= 240px\`, keep touch targets \`>= 44px\` on coarse-pointer/touch screens with \`16px\` inputs (without inflating desktop control heights unless requested), clamp popovers/menus inside the viewport, and guarantee \`0px\` outer/inner horizontal overflow.
 5. **Calm Monochrome-to-Primary Visual Forms & 2-Tier Floating 2.5D Empty States:**
    - Use ${isReact ? '`<ChoiceTiles>` (`<VisualTile>` / `<MaterialGem>`)' : '`.mh-choice-tiles > .mh-choice` (`role="radiogroup"` + `role="radio" aria-checked="true|false"` — never `aria-selected`)'} so unselected tiles stay calm neutral and only the selected choice lights up in brand accent. Keep segmented controls single-row (\`2–4\` short labels); switch \`4+\` or long mobile options to ${isReact ? '`<Selector placement="below">`' : '`.mh-select` (hydrated Listbox)'}.
    - Empty states use ${isReact ? '`<MehanEmptyState scene="workbench|canvas|document|atlas|media|vault" />`' : '`.mh-empty` + `[data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"]`'} with **zero** \`dashed\` borders (reserve dashed borders strictly for file dropzones) and \`<= 2\` top-level action buttons (group extra sample presets in a secondary \`SplitButton\` / \`.mh-split\`).
@@ -2035,8 +2066,9 @@ function buildChatAiZipPromptBody(
 4. \`.agents/rules/mehan-design-system.md\` (strict UI, UX, accessibility, and spatial laws)
 
 ### Output & Sandbox CSP Contract (Mandatory so Live Canvas / Artifact Preview Works!)
-- Return **ONE complete, self-contained, runnable \`.html\` file** starting with \`<!doctype html>\` and \`<html lang="en" data-theme="${defaultMode}" data-density="${dna.density}" data-motion="${dna.motion}">\`.
+- Return **ONE complete, self-contained, runnable \`.html\` file** starting with \`<!doctype html>\` and \`<html lang="<match user language>" data-theme="${defaultMode}" data-density="${dna.density}" data-motion="${dna.motion}">\`. Match UI language and \`<html lang>\` to the user's **App idea** language by default unless explicitly specified under **Language & currency**.
 - **Embed \`mehan/mehan-theme.css\` verbatim inside \`<style>...</style>\`** and **embed \`mehan/mehan-portable.min.js\` verbatim inside \`<script>...</script>\`**. Do **NOT** link external \`*.github.io\` stylesheets or scripts (ChatGPT Canvas, Gemini Canvas, and Claude Artifacts block external scripts/stylesheets via CSP!).
+- **User Override Precedence:** Any non-blank line under **\`### Build This Application\`** overrides kit defaults. Keep \`mehan/mehan-theme.css\` intact verbatim; apply user preferences cleanly via \`<html lang>\`, \`data-theme="light|dark"\`, \`data-density="compact|standard|comfortable"\` (\`32px | 36px | 42px\`), or targeted \`--mh-*\` CSS variable overrides inside a small custom \`<style>\` block after \`mehan-theme.css\` (never hack global \`button { min-height }\`, and never break WCAG 2.2 AA contrast, \`0px\` overflow, or \`MehanPortable.audit()\`).
 - Include this progressive Google Fonts block in \`<head>\` so live preview renders authentic **${dna.typography.displayFamily}** / **${dna.typography.bodyFamily}** / **${dna.typography.monoFamily}** typography:
 \`\`\`html
 ${fontsSnippet}
@@ -2047,10 +2079,9 @@ ${fontsSnippet}
   2. Zero Native HTML Leakage: Every \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, \`<details>\`, \`<dialog>\`, \`<progress>\`, \`<meter>\`, and \`<table>\` carries an official \`.mh-*\` class (or \`data-mh-custom="<reason>"\` when built strictly from \`var(--mh-*)\` tokens). \`<select class="mh-select">\` automatically hydrates into a custom floating Listbox (no stiff OS dropdown!). Every \`<button>\` declares \`type="button"\` (or \`type="submit"\`), and \`.mh-seg\` / \`.mh-choice-tiles\` use \`role="radiogroup"\` + \`role="radio" aria-checked="true|false"\` (never \`aria-selected\`).
   3. Practical UX & Interface Writing: Every free-text \`<input>\` / \`<textarea>\` has a visible \`<label>\` + concrete example \`placeholder\` (\`e.g., Nadia Putri\`, \`e.g., nadia@company.com\` — never empty on blank entry forms, never label-echoing \`"Enter name"\` / \`"Type here"\`, and omit sample passwords on \`type="password"\`). Use Sentence case and specific 1–4 word \`Verb + Noun\` CTAs (\`Add employee\`, \`Create gate\` — never \`Submit\`, \`OK\`, \`Yes\`, \`No\`, \`Proceed\`, or bare \`Save\`/\`Simpan\` on create modals). Validate forms *Reward early, punish late* (\`.mh-field-error\` + \`aria-invalid="true"\` on \`blur\`/\`submit\`, cleared immediately on \`input\`), and format dynamic metrics with \`.mh-mono\` / \`tabular-nums\`.
   4. Flow-Safe UX, Empty States & Consequence Dialogs: Preserve 100% of user tasks without hiding frequent controls behind extra menus; keep \`<= 1\` \`.mh-btn-primary\` per decision group; use \`.mh-empty\` + \`<div class="mh-empty-scene" data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"></div>\` with zero \`dashed\` borders and \`<= 2\` top-level buttons (group extra samples in \`.mh-split\`); irreversible/state-replacing confirmations use \`<dialog class="mh-modal" role="alertdialog">\` + \`<div data-mh-vignette="delete|reset|replace|restore"></div>\` with no header \`✕\` button and scroll inside \`.mh-scroll-body\`.
-  5. Responsive Mobile (\`360px–375px\`) to Desktop (\`1366px+\`): stack multi-column grids/panes \`< 768px\`, release \`100dvh\` locks at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), wrap wide data in \`.mh-table-wrap\` / \`.mh-chip-row-scroll\`, cap sticky mobile headers at \`<= 240px\`, keep touch targets \`>= 44px\` + \`16px\` coarse-pointer inputs, clamp popovers/menus, ensure \`0px\` outer/inner horizontal overflow, and verify \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
+  5. Responsive Mobile (\`360px–375px\`) to Desktop (\`1366px+\`): stack multi-column grids/panes \`< 768px\`, release \`100dvh\` locks at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), wrap wide data in \`.mh-table-wrap\` / \`.mh-chip-row-scroll\`, cap sticky mobile headers at \`<= 240px\`, keep touch targets \`>= 44px\` on coarse-pointer/touch screens with \`16px\` inputs (already automatic via \`@media (pointer: coarse)\` in \`mehan-theme.css\`—do NOT inflate desktop control heights unless requested under **Special requests / overrides**), clamp popovers/menus, ensure \`0px\` outer/inner horizontal overflow, and verify \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
 
-### Build This Application:
-[DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:
+${BUILD_THIS_APPLICATION_SLOT}
 `;
 }
 
@@ -2089,7 +2120,7 @@ function buildChatAiZipPromptMarkdown(
 
 > **Cara Pakai (ChatGPT / Gemini / Claude Web):**
 > 1. Lampirkan file **\`mehan-portable-kit.zip\`** langsung ke chat (tidak perlu diekstrak).
-> 2. Klik **2. Salin Prompt Chat AI** di Live Studio — atau salin seluruh teks di bawah garis \`---\` — lalu ganti **\`[DESKRIPSI APLIKASI]\`** di baris paling bawah sesuai aplikasi yang ingin kamu buat.
+> 2. Klik **2. Salin Prompt Chat AI** di Live Studio — atau salin seluruh teks di bawah garis \`---\` — lalu isi **\`App idea\`** di bagian **\`### Build This Application\`** paling bawah (baris opsional boleh dibiarkan kosong).
 
 ---
 

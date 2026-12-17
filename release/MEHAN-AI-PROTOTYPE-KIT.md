@@ -1,16 +1,17 @@
 # Mehan Design System — Standalone Browser React Single-HTML Prototype Kit (Porcelain · Blueberry)
 
-> **100% Standalone Prompt (Replaces ZIP + Companion Prompt):** Paste this single prompt **alone** — do **not** attach `mehan-portable-kit.zip` or combine it with another Mehan prompt. Write your app idea at the bottom under **`### Build This Application:`**.
+> **100% Standalone Prompt (Replaces ZIP + Companion Prompt):** Paste this single prompt **alone** — do **not** attach `mehan-portable-kit.zip` or combine it with another Mehan prompt. Write your app idea at the bottom under **`### Build This Application`**.
 
 Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile, clear, accessible single-file HTML app powered by **100% real Mehan Design System & Meta Astryx React 19 components** (zero npm install, zero bundler, zero third-party CDN risk).
 
 > **Sandbox Note:** If your chat preview iframe blocks external `<script src>` tags via strict CSP (ChatGPT Canvas, Gemini Canvas, Claude Artifacts), use the **1. Download ZIP + 2. Copy Chat AI Prompt** flow or **Copy self-contained prompt (no ZIP)** (`MEHAN-PORTABLE-AI-KIT.md`), which embed 100% inline CSS + inline JS with zero external script tags.
 
 ## 1. Single-File HTML & Product Identity Contract
-1. **Return ONE complete, runnable `.html` file** starting with `<!doctype html>` using the head + runtime tags in **Section 6**.
-2. **Write clean React 19 + TypeScript/JSX inside `<script type="text/tsx">`:** `mehan-runtime.js` compiles TypeScript + JSX + `import` statements directly in the browser. Always mount `<Theme theme={appTheme} mode={mode}><LayerProvider><WorkspaceApp ... /></LayerProvider></Theme>` and call `useToast()` **inside** `<WorkspaceApp />`.
-3. **Product Identity Lock (Never Clone Studio Chrome):** Give the product its **own domain name** and a sculpted `<IconTile size="sm" motion="hover">` emblem (static at rest in the topbar). **Never** render a 12-theme switcher, a theme-preset badge, or a single-letter `"M"` monogram inside a consumer product; provide only a clean icon-only Moon/Sun `<IconButton>` for Light/Dark mode.
-4. **Choose the Matching Spatial Archetype (Not Always a CRUD Table!):**
+1. **Return ONE complete, runnable `.html` file** starting with `<!doctype html>` using the head + runtime tags in **Section 6**. Match the UI language and `<html lang="...">` to the user's **App idea** language by default unless explicitly specified under **Language & currency**.
+2. **User Override Precedence:** Any non-blank line under **`### Build This Application`** overrides kit defaults—adjust `<html lang>`, initial `mode` (`'light' | 'dark'`), or `createMehanTheme({ density: 'compact' | 'standard' | 'comfortable' })` cleanly while keeping WCAG 2.2 AA contrast, zero native HTML leakage, and `0px` horizontal overflow.
+3. **Write clean React 19 + TypeScript/JSX inside `<script type="text/tsx">`:** `mehan-runtime.js` compiles TypeScript + JSX + `import` statements directly in the browser. Always mount `<Theme theme={appTheme} mode={mode}><LayerProvider><WorkspaceApp ... /></LayerProvider></Theme>` and call `useToast()` **inside** `<WorkspaceApp />`.
+4. **Product Identity Lock (Never Clone Studio Chrome):** Give the product its **own domain name** and a sculpted `<IconTile size="sm" motion="hover">` emblem (static at rest in the topbar). **Never** render a 12-theme switcher, a theme-preset badge, or a single-letter `"M"` monogram inside a consumer product; provide only a clean icon-only Moon/Sun `<IconButton>` for Light/Dark mode.
+5. **Choose the Matching Spatial Archetype (Not Always a CRUD Table!):**
    - **Full-Viewport Creative / IDE / Canvas Studio:** `<StudioShell>` (`100dvh` zero-outer-scroll flex chain, neutral `<PanelToggleButton>`, `<CanvasStage>` + `<CanvasZoomBar>`, `<PropertyRow>` / `<PrecisionSlider layout="stacked" defaultValue={...}>` inspector).
    - **2-Pane Form + Live Result Workbench:** `<WorkspaceLayout startPane={{ mobileMode: 'stack' }}>` + `<ChoiceTiles>` (`<VisualTile>` / `<MaterialGem>`) + live reactive preview.
    - **3-Pane Master-Detail Explorer:** `<WorkspaceLayout startPane={{ isCollapsible: true, mobileMode: 'drawer' }} endPane={...}>` + `<ColumnView>` or `<Table>`.
@@ -42,7 +43,7 @@ Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile
 - **Raw HTML Fallback Buttons (Only inside custom canvas/SVG widgets):** Always declare `type="button"` (e.g. `<button type="button" className="...">`).
 
 ## 4. Complete `@mehan/astryx` Component Roster & Seeds (Auto-Synced)
-- **`createMehanTheme` Seeds:** `atmosphere`: `confectionery | porcelain | stone | butter | matcha | cacao | periwinkle | obsidian` · `accent`: `strawberry | blueberry | mint | tangerine | grape | teal | cobalt | matcha | cacao | crimson` (or any `#rrggbb` hex) · `density`: `"standard" | "compact"` · `lipStyle`: `"candy" | "subtle" | "flat"` · `wellStyle`: `"recessed" | "bordered"`.
+- **`createMehanTheme` Seeds:** `atmosphere`: `confectionery | porcelain | stone | butter | matcha | cacao | periwinkle | obsidian` · `accent`: `strawberry | blueberry | mint | tangerine | grape | teal | cobalt | matcha | cacao | crimson` (or any `#rrggbb` hex) · `density`: `"compact" | "standard" | "comfortable"` · `lipStyle`: `"candy" | "subtle" | "flat"` · `wellStyle`: `"recessed" | "bordered"`.
 - **`ActivityRing`** ({ rings: readonly ActivityRingItem[], label: string, size?: number, hasLegend?: boolean }): Concentric 360-degree rounded goal rings comparing 1 to 3 normalized completion metrics simultaneously with an aligned tabular percentage legend.
 - **`AnchorMatrix`** ({ value: AnchorPosition, onChange: (position: AnchorPosition) => void, label?: string, hasReadout?: boolean, isDisabled?: boolean }): Tactile 3×3 9-point spatial origin picker inside a recessed well with 2D `ArrowUp`/`ArrowDown`/`ArrowLeft`/`ArrowRight` radiogroup navigation for watermarks, badges, toast corners, and transform origins.
 - **`AngleDial`** ({ value: number, onChange: (degrees: number) => void, label?: string, snapAngles?: readonly number[], snapThreshold?: number, size?: 'sm' | 'md', isDisabled?: boolean }): Tactile 3D ceramic rotary knob with 45° magnetic detents, Shift fine-grain bypass, keyboard slider semantics (`Arrow`, `PageUp`/`PageDown`, `Home`/`End`), and click-to-type tabular degree readout.
@@ -94,7 +95,7 @@ Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile
 - [ ] Zero `1px dashed` borders on non-dropzone empty states and zero `calc(100dvh - ...)` height math.
 - [ ] Zero raw unstyled HTML controls (`<select>`, `<details>`, `<dialog>`, `<progress>`, `<meter>`, bare `<table>`, or `<TextInput type="date|color|range|number">`); custom widgets carry `data-mehan-custom="..."`.
 - [ ] Every free-text `<TextInput>` / `<TextArea>` has a visible label + realistic example `placeholder`, buttons use specific `Verb + Noun` Sentence case (zero `Submit` / `OK` / `Yes` / `No` / bare `Save` on create modals), and form errors follow *Reward early, punish late*.
-- [ ] Responsive Mobile (`360px–375px`) to Desktop (`1366px+`): multi-column grids/panes stack cleanly `< 768px`, outer `100dvh` locks release at `<= 768px` & `<= 560px` (`200%` zoom), tables wrap in `.mehan-table-scroll`, sticky headers stay `<= 240px`, `SegmentedControl` stays single-row (or switches to `Selector placement="below"`), touch targets are `>= 44px` with `16px` inputs, and outer/inner horizontal overflow is `0px`.
+- [ ] Responsive Mobile (`360px–375px`) to Desktop (`1366px+`): multi-column grids/panes stack cleanly `< 768px`, outer `100dvh` locks release at `<= 768px` & `<= 560px` (`200%` zoom), tables wrap in `.mehan-table-scroll`, sticky headers stay `<= 240px`, `SegmentedControl` stays single-row (or switches to `Selector placement="below"`), touch targets stay `>= 44px` on coarse-pointer/touch screens with `16px` inputs (preserving desktop control heights unless requested under **Special requests / overrides**), and outer/inner horizontal overflow is `0px`.
 - [ ] Every `<Selector>` has `placement="below"` and every custom HTML `<button type="button">` declares `type="button"`.
 
 ## 6. Starter Single-File HTML Template (Build Inside `<script type="text/tsx">`)
@@ -248,5 +249,12 @@ Use the **Mehan × Meta Astryx Self-Contained Runtime** below to build a tactile
 </html>
 ```
 
-### Build This Application:
-[DESKRIPSI APLIKASI / DESCRIBE YOUR APP HERE]:
+### Build This Application
+> Write your app idea after `:` on the first line. Leave any optional line blank after `:` (or delete it) to keep the Mehan kit defaults.
+> **AI rule:** Text inside `(...)` is only a hint for the user—NEVER apply anything inside `(...)` unless the user explicitly writes it after `:`.
+
+- **App idea** *(e.g., Team HRIS for 200 employees, or Cafe POS)*: 
+- **Main pages / features** *(optional — e.g., Dashboard, Employees, Attendance, Payroll)*: 
+- **Language & currency** *(optional — e.g., Bahasa Indonesia · IDR · WIB, or English · USD)*: 
+- **Layout style** *(optional — e.g., Sidebar dashboard, 3-column workspace, or compact single page)*: 
+- **Special requests / overrides** *(optional — e.g., Start in Dark mode, no emojis, slightly bigger buttons & inputs)*: 

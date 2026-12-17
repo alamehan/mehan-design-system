@@ -1143,7 +1143,8 @@ describe('Mehan Design System v1.3 — Mathematical DNA, 2.5D Scenes, Portable P
         {stdio: 'pipe', encoding: 'utf8'},
       );
       expect(zipPromptCliOut).toContain('Stone · Mint');
-      expect(zipPromptCliOut).toContain('### Build This Application:');
+      expect(zipPromptCliOut).toContain('### Build This Application');
+      expect(zipPromptCliOut).toContain('- **App idea**');
 
       // Write a compliant HTML page and verify `doctor` exits 0
       const cleanHtmlPath = path.join(embedSiteDir, 'index.html');

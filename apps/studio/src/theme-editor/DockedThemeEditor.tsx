@@ -64,6 +64,7 @@ import {
   downloadLivePortableKitZip,
   downloadTextFile,
   getBuiltInPresets,
+  resolveSeedDensity,
   type NamedStudioPreset,
   type StudioLang,
 } from '../studioState';
@@ -852,7 +853,7 @@ export function DockedThemeEditor({
                   ? 'Salin Prompt Chat AI (pendamping .zip)'
                   : 'Copy Chat AI Prompt (for .zip)',
                 onClick: async () => {
-                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+                  const density = resolveSeedDensity(seed);
                   const prompt = generateChatAiZipPrompt({
                     ...seed,
                     radiusBase: seed.radiusBase ?? undefined,
@@ -877,7 +878,7 @@ export function DockedThemeEditor({
                   ? 'Salin Prompt Mandiri (tanpa ZIP)'
                   : 'Copy Self-Contained Prompt (no ZIP)',
                 onClick: async () => {
-                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+                  const density = resolveSeedDensity(seed);
                   const md = generateOfflineAiPrototypeKit({
                     ...seed,
                     radiusBase: seed.radiusBase ?? undefined,
@@ -900,7 +901,7 @@ export function DockedThemeEditor({
               {
                 label: isId ? 'Salin Portable CSS' : 'Copy Portable CSS (.css)',
                 onClick: async () => {
-                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+                  const density = resolveSeedDensity(seed);
                   const css = generatePortableCss({
                     name: `mehan-${seed.atmosphere}`,
                     ...seed,
@@ -926,7 +927,7 @@ export function DockedThemeEditor({
                   : 'Copy Browser React Kit (no ZIP)',
                 onClick: async () => {
                   const {tokens, components} = extractThemeExportOverrides(themeState);
-                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+                  const density = resolveSeedDensity(seed);
                   const md = generateAiPrototypeKit({
                     ...seed,
                     density,
@@ -956,7 +957,7 @@ export function DockedThemeEditor({
                   : 'Download Browser React Starter HTML',
                 onClick: () => {
                   const {tokens, components} = extractThemeExportOverrides(themeState);
-                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+                  const density = resolveSeedDensity(seed);
                   const html = generateStarterCdnHtml({
                     ...seed,
                     density,
@@ -979,7 +980,7 @@ export function DockedThemeEditor({
               {
                 label: isId ? 'Token Figma W3C (.w3c.json)' : 'W3C Figma tokens (.w3c.json)',
                 onClick: () => {
-                  const density = seed.sizeBase <= 32 ? 'compact' : 'standard';
+                  const density = resolveSeedDensity(seed);
                   const w3c = exportW3cDesignTokens({
                     name: `mehan-${seed.atmosphere}`,
                     ...seed,
