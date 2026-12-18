@@ -586,12 +586,16 @@
 /*
  * Every demo is laid out on a fixed 440 x 300 canvas and then scaled, so a
  * rule keyed to the viewport width misfires here: on a phone ChoiceTiles
- * would drop to two columns inside a canvas that still has room for three.
+ * would drop to two columns inside a canvas that still has room for three or four.
  * Keep the columns the demo asked for.
  */
 @media (max-width: 640px) {
   .mh-demo .mehan-choice-tiles[data-columns='3'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mh-demo .mehan-choice-tiles[data-columns='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -1299,6 +1303,246 @@
 .mh-demo-wallet-amount {
   font: 700 22px/1.2 var(--font-family-heading);
   letter-spacing: -0.03em;
+}
+
+/* log-a-daily-habit */
+.mh-demo-habit {
+  gap: 12px;
+}
+
+.mh-demo-heat {
+  display: grid;
+  grid-template-columns: repeat(22, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mh-demo-heat > i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--mehan-socket, var(--color-background-muted));
+}
+
+.mh-demo-heat > i[data-level='1'] {
+  background: color-mix(in oklab, var(--color-accent) 28%, var(--color-background-card));
+}
+
+.mh-demo-heat > i[data-level='2'] {
+  background: color-mix(in oklab, var(--color-accent) 52%, var(--color-background-card));
+}
+
+.mh-demo-heat > i[data-level='3'] {
+  background: color-mix(in oklab, var(--color-accent) 76%, var(--color-background-card));
+}
+
+.mh-demo-heat > i[data-level='4'] {
+  background: var(--color-accent);
+}
+
+.mh-demo-heat > .mh-demo-heat-today {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.mh-demo-habit-streak {
+  gap: 4px;
+}
+
+.mh-demo-habit-streak > svg {
+  color: var(--color-warning);
+}
+
+/* vote-in-a-poll */
+.mh-demo-poll {
+  gap: 12px;
+}
+
+.mh-demo-poll-count {
+  gap: 8px;
+}
+
+.mh-demo-poll-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+.mh-demo-poll-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mh-demo-poll-result {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* play-a-mini-synth — dark Theme; the keys are an instrument drawing. */
+.mh-demo-synth {
+  gap: 12px;
+}
+
+.mh-demo-synth-icon {
+  display: inline-flex;
+  margin-right: 8px;
+  color: var(--color-accent);
+}
+
+.mh-demo-keyboard {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: 118px;
+  touch-action: manipulation;
+  user-select: none;
+  border-radius: 6px;
+}
+
+.mh-demo-keyboard:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.mh-demo-key {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding-bottom: 10px;
+  border-radius: 4px 4px 7px 7px;
+  background: linear-gradient(#e1e5ec, #ffffff 24%, #f5f8ff);
+  box-shadow: inset 0 -6px 0 #bcc6d6;
+  cursor: pointer;
+}
+
+.mh-demo-key-sharp {
+  position: absolute;
+  top: 0;
+  width: 8%;
+  height: 60%;
+  border-radius: 3px 3px 6px 6px;
+  background: linear-gradient(#101726, #263042);
+  box-shadow: inset 0 -6px 0 #030a16, 0 4px 6px #0d172f40;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.mh-demo-key[data-pressed='true'],
+.mh-demo-key-sharp[data-pressed='true'] {
+  background: linear-gradient(#b6d4ff, #78a5ff);
+  box-shadow: inset 0 -3px 0 #4263bd;
+}
+
+.mh-demo-synth-volume {
+  gap: 8px;
+}
+
+.mh-demo-synth-volume > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* schedule-an-appointment */
+.mh-demo-week {
+  gap: 12px;
+}
+
+.mh-demo-week-icon,
+.mh-demo-palette-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  border-radius: 10px;
+  color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 14%, transparent);
+}
+
+.mh-demo-week-date {
+  display: inline-block;
+  font: 700 20px/1.1 var(--font-family-heading);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.mh-demo-week-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mh-demo-week-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0 4px;
+  text-align: center;
+}
+
+.mh-demo-week-done-icon {
+  display: inline-flex;
+  color: var(--color-success);
+}
+
+/* shuffle-a-palette — the colours are the content; the interface uses tokens. */
+.mh-demo-palette {
+  gap: 12px;
+}
+
+.mh-demo-palette-strip {
+  display: flex;
+  gap: 6px;
+  height: 92px;
+}
+
+.mh-demo-palette-strip > span {
+  flex: 1;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #141a2314, inset 0 -3px 1px #0f172a14;
+  transition: flex 0.25s ease;
+}
+
+.mh-demo-palette-strip > span[data-selected='true'] {
+  flex: 1.4;
+}
+
+.mh-demo-palette-swatches {
+  gap: 6px;
+}
+
+.mh-demo-palette-swatches > span {
+  display: inline-flex;
+}
+
+.mh-demo-palette-copy {
+  gap: 4px;
+}
+
+.mh-demo-palette-hex {
+  font-family: var(--font-family-code, ui-monospace, monospace);
+}
+
+/* weave-a-tile-pattern */
+.mh-demo-loom {
+  gap: 12px;
+}
+
+.mh-demo-quilt {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.mh-demo-quilt-tile {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 /* water-a-houseplant */

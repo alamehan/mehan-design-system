@@ -13,6 +13,12 @@ import {
 import {GALLERY_CONCEPTS} from './concepts';
 import {arrangeDemos} from './conceptRules';
 import {ambientMixer} from './demos/ambientMixer';
+import {logADailyHabit} from './demos/logADailyHabit';
+import {voteInAPoll} from './demos/voteInAPoll';
+import {playAMiniSynth} from './demos/playAMiniSynth';
+import {scheduleAnAppointment} from './demos/scheduleAnAppointment';
+import {shuffleAPalette} from './demos/shuffleAPalette';
+import {weaveATilePattern} from './demos/weaveATilePattern';
 import {assignMeetingActions} from './demos/assignMeetingActions';
 import {checkAWallet} from './demos/checkAWallet';
 import {completeAChecklist} from './demos/completeAChecklist';
@@ -66,19 +72,25 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   inspectSpending,
   inviteATeammate,
   leaveApprovals,
+  logADailyHabit,
   orderACoffee,
   pendantLight,
   pickAnAppAccent,
+  playAMiniSynth,
   positionACover,
   projectSetup,
   reviewCloudStorage,
   runAFocusTimer,
   salesAnalytics,
+  scheduleAnAppointment,
   setNotificationChannels,
+  shuffleAPalette,
   starTrail,
   trackWeeklyRuns,
+  voteInAPoll,
   wallpaperStudio,
   waterAHouseplant,
+  weaveATilePattern,
 ];
 
 /** Resolves a demo against its concept card (backdrop, tone, lead, hue). */
