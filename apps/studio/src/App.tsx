@@ -1,4 +1,4 @@
-import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
   Badge,
   Button,
@@ -19,7 +19,7 @@ import {
   TextInput,
   useToast,
 } from '@astryxdesign/core';
-import {Theme} from '@astryxdesign/core/theme';
+import {Theme, type DefinedTheme} from '@astryxdesign/core/theme';
 import {
   ChoiceTiles,
   ConfirmDialog,
@@ -57,6 +57,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import {ComponentsCatalogView} from './catalog/ComponentsCatalogView';
+import {GalleryBand} from './gallery/GalleryBand';
 import {STUDIO_COPY} from './i18n';
 import {MaintainView} from './views/MaintainView';
 import {MehanLogoMark, buildMehanFaviconDataUri} from './components/MehanLogoMark';
@@ -114,6 +115,8 @@ interface StudioInnerProps {
   baseComponents: Record<string, unknown>;
   presets: NamedStudioPreset[];
   setPresets: React.Dispatch<React.SetStateAction<NamedStudioPreset[]>>;
+  /** The composed live theme, for demos that render their own forced-mode Theme. */
+  liveTheme: DefinedTheme;
 }
 
 function StudioInner({
@@ -133,12 +136,15 @@ function StudioInner({
   baseComponents,
   presets,
   setPresets,
+  liveTheme,
 }: StudioInnerProps) {
   const showToast = useToast();
   const copy = STUDIO_COPY[lang];
   const isId = lang === 'id';
 
   const [activeTab, setActiveTab] = useState<string>('overview');
+  const [pendingSpecimen, setPendingSpecimen] = useState<string | null>(null);
+  const clearPendingSpecimen = useCallback(() => setPendingSpecimen(null), []);
   const [quickstartTab, setQuickstartTab] = useState<string>('ai');
   const [qsFeedback, setQsFeedback] = useState<
     'zip-ai' | 'zip-html' | 'prompt' | 'npx' | 'react-agent' | 'react-cli' | null
@@ -355,18 +361,27 @@ function StudioInner({
     [aiKitOptions],
   );
 
-  const chatAiZipPrompt = useMemo(
-    () =>
-      generateChatAiZipPrompt({
-        ...seed,
-        density: activeDensity,
-        defaultMode: mode,
-        radiusBase: seed.radiusBase ?? undefined,
-        runtimePrefix: STUDIO_RUNTIME_PREFIX,
-        cdnBaseUrl: STUDIO_CDN_BASE_URL,
-        portableTarballUrl: GITHUB_PORTABLE_TGZ,
-      }),
+  const chatAiPromptOptions = useMemo(
+    () => ({
+      ...seed,
+      density: activeDensity,
+      defaultMode: mode,
+      radiusBase: seed.radiusBase ?? undefined,
+      runtimePrefix: STUDIO_RUNTIME_PREFIX,
+      cdnBaseUrl: STUDIO_CDN_BASE_URL,
+      portableTarballUrl: GITHUB_PORTABLE_TGZ,
+    }),
     [seed, activeDensity, mode],
+  );
+
+  const chatAiZipPrompt = useMemo(
+    () => generateChatAiZipPrompt(chatAiPromptOptions),
+    [chatAiPromptOptions],
+  );
+
+  const buildGalleryPrompt = useCallback(
+    (appIdea: string) => generateChatAiZipPrompt({...chatAiPromptOptions, appIdea}),
+    [chatAiPromptOptions],
   );
 
   const offlineAiKitMarkdown = useMemo(
@@ -403,9 +418,13 @@ function StudioInner({
   );
 
   const handleDownloadPortableKitZip = async (
-    source: 'hero' | 'ai' | 'html' = 'ai',
+    source: 'hero' | 'ai' | 'html' | 'gallery' = 'ai',
   ) => {
     await downloadLivePortableKitZip(themeState, mode);
+    if (source === 'gallery') {
+      showToast({type: 'info', body: copy.gallery.kitReadyToast});
+      return;
+    }
     if (source === 'ai') {
       flashQsFeedback('zip-ai');
       showToast({
@@ -433,6 +452,23 @@ function StudioInner({
         : `Downloaded ${PORTABLE_KIT_ZIP_FILENAME} (${atmosphereName} · ${accentName}) — copy its companion prompt from Quickstart (or PROMPT-CHAT-AI.md inside).`,
     });
   };
+
+  // Stable callbacks for the memoised gallery band.
+  const downloadKitRef = useRef(handleDownloadPortableKitZip);
+  downloadKitRef.current = handleDownloadPortableKitZip;
+  const handleGalleryDownload = useCallback(() => {
+    void downloadKitRef.current('gallery');
+  }, []);
+
+  const applyGalleryPreset = useCallback(
+    (preset: NamedStudioPreset) => setThemeState(preset.state),
+    [setThemeState],
+  );
+
+  const openGallerySpecimen = useCallback((specimenId: string) => {
+    setPendingSpecimen(specimenId);
+    setActiveTab('components');
+  }, []);
 
   const aiSplitItems = useMemo(
     () => [
@@ -755,6 +791,20 @@ function StudioInner({
       {/* Split-Pane Workspace: Main Content + Non-Modal Docked Theme Editor */}
       <div className={`studio-workspace ${editorOpen ? 'has-docked-editor' : ''}`}>
         <main className="studio-main">
+          {activeTab === 'overview' && (
+            <GalleryBand
+              lang={lang}
+              mode={mode}
+              copy={copy.gallery}
+              theme={liveTheme}
+              presets={builtInPresets}
+              activePresetId={activePreset?.id}
+              onApplyPreset={applyGalleryPreset}
+              onDownloadKit={handleGalleryDownload}
+              buildPrompt={buildGalleryPrompt}
+              onOpenSpecimen={openGallerySpecimen}
+            />
+          )}
           {activeTab === 'overview' && (
             <div className="mh-overview-column">
               <Stack gap={6}>
@@ -1548,6 +1598,8 @@ function StudioInner({
               lang={lang}
               copy={copy}
               searchInputRef={catalogSearchRef}
+              focusSpecimenId={pendingSpecimen}
+              onFocusSpecimenHandled={clearPendingSpecimen}
             />
           )}
 
@@ -1700,6 +1752,7 @@ export function App() {
           baseComponents={baseComponents}
           presets={presets}
           setPresets={setPresets}
+          liveTheme={liveTheme}
         />
       </LayerProvider>
     </Theme>
