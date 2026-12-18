@@ -122,7 +122,7 @@ flowchart LR
 | [`packages/dna`](./packages/dna) | `@mehan/dna` — Perceptual OKLCH color engine, atmospheres, accents, WCAG 2.2 AA contrast auditor, undo/redo store, `Intl` formatters, and W3C token exporter. |
 | [`packages/astryx`](./packages/astryx) | `@mehan/astryx` — Official Meta Astryx theme provider (`createMehanTheme`), prebuilt themes, workspace & creative extensions, runtime hooks, offline WOFF2 fonts, and AI agent docs. |
 | [`packages/portable`](./packages/portable) | `@mehan/portable` — Framework-free `.mh-*` CSS generator, progressive JS runtime, AI Prototype Kit generator, and single-HTML starter builder. |
-| [`apps/studio`](./apps/studio) | `@mehan/studio` — Interactive bilingual (`EN`/`ID`) Studio organized into `components/`, `views/`, `catalog/`, `templates/`, and `theme-editor/`. |
+| [`apps/studio`](./apps/studio) | `@mehan/studio` — Interactive bilingual (`EN`/`ID`) Studio organized into `components/`, `views/`, `catalog/`, `templates/`, `theme-editor/`, and `gallery/` (the Overview Showcase of live example screens). |
 | [`bin/mehan.mjs`](./bin/mehan.mjs) | Cross-platform project scaffolding, compliance doctor & token CLI (`init`, `doctor`, `tokens`, `ai-kit`, `set-scope`). |
 | [`scripts/`](./scripts) | [`pack-release.mjs`](./scripts/pack-release.mjs) release bundler plus one-click Windows (`.cmd`) and macOS/Linux (`.command`) launchers. |
 | [`release/`](./release) | Evergreen tarballs (`mehan-dna.tgz`, `mehan-astryx.tgz`, `mehan-portable.tgz`), 1-click `mehan-portable-kit.zip`, Portable CSS/Fonts/JS, AI Kits, CDN HTML, and W3C tokens. |

@@ -122,7 +122,7 @@ flowchart LR
 | [`packages/dna`](./packages/dna) | `@mehan/dna` — Mesin warna perseptual OKLCH, atmosfer, aksen, penguji kontras WCAG 2.2 AA, riwayat undo/redo, pemformat `Intl`, dan pengekspor token W3C. |
 | [`packages/astryx`](./packages/astryx) | `@mehan/astryx` — Penyedia tema resmi Meta Astryx (`createMehanTheme`), tema siap pakai, komponen ruang kerja & kreatif, runtime hooks, font offline WOFF2, dan dokumentasi AI agent. |
 | [`packages/portable`](./packages/portable) | `@mehan/portable` — Generator CSS mandiri `.mh-*`, runtime JS ringan, pembuat AI Prototype Kit, dan starter HTML tanpa bundler. |
-| [`apps/studio`](./apps/studio) | `@mehan/studio` — Aplikasi Studio interaktif (`ID`/`EN`) yang tertata dalam `components/`, `views/`, `catalog/`, `templates/`, dan `theme-editor/`. |
+| [`apps/studio`](./apps/studio) | `@mehan/studio` — Aplikasi Studio interaktif (`ID`/`EN`) yang tertata dalam `components/`, `views/`, `catalog/`, `templates/`, `theme-editor/`, dan `gallery/` (Showcase berisi contoh layar hidup di halaman Ringkasan). |
 | [`bin/mehan.mjs`](./bin/mehan.mjs) | CLI lintas sistem operasi untuk inisialisasi proyek, pemeriksaan kepatuhan & ekspor token (`init`, `doctor`, `tokens`, `ai-kit`, `set-scope`). |
 | [`scripts/`](./scripts) | Orkestrator rilis [`pack-release.mjs`](./scripts/pack-release.mjs) serta skrip jalan pintas satu klik untuk Windows (`.cmd`) dan macOS/Linux (`.command`). |
 | [`release/`](./release) | Paket siap pasang evergreen (`mehan-dna.tgz`, `mehan-astryx.tgz`, `mehan-portable.tgz`), bundel 1-klik `mehan-portable-kit.zip`, CSS/Font/JS Portable, AI Kits, HTML CDN, dan token W3C. |
