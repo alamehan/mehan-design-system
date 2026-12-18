@@ -31,9 +31,11 @@ Every demo sits in its tile one of two ways, chosen by what the screen is:
 | `plate` | One component that would sit inside a page in a real app: a form, a choice, a settings card, one action card. It floats on the backdrop with an even margin on every side. | Invite a teammate, Build your coffee, Garage, Living room |
 | `full` | A whole screen, or one with its own background: a dashboard, a dense chart or table, an editor, a photo, a scene, a player. It fills the tile edge to edge. | Revenue, Crewline, Easing curve, Rain in Jakarta, Lembang Cabin |
 
-Never in between. A `plate` card keeps at least 24 of the canvas's 440 × 300 units to every tile edge; if the content does not fit, trim it (one row less, a smaller picture) rather than shrink it, or the screen is really `full`. A `full` screen built on `DemoCard` needs nothing extra: the card stretches to the tile on its own. The tile itself is a flat plate at the page radius, with no outline; only the card on it is raised.
+Never in between. A `plate` card keeps at least 24 of the canvas's 440 × 300 units to every tile edge; if the content does not fit, trim it (one row less, a smaller picture) rather than shrink it, or the screen is really `full`. A `full` screen built on `DemoCard` stretches to the tile on its own and pads its content by `--mh-full-inset-y` and `--mh-full-inset-x` (28 and 32 units); a full screen with its own layout uses the same two values for its padding. An unpadded full card (edge-to-edge sections, like a banner) lets its first section grow to the top edge, so no empty strip shows. The tile itself is a flat plate at the page radius, with no outline; only the card on it is raised.
 
-`tests/e2e/gallery.spec.ts` walks every demo through the band at 1366 and 1024 px and fails on a plate margin below 24 units, a full screen short of an edge, or a hover label that covers a plate card's content.
+Nothing crowds the edge: in both frames, no text or control sits closer than 24 units to a tile edge. Only pictures, photos and scenery reach it.
+
+`tests/e2e/gallery.spec.ts` walks every demo through the band at 1366 and 1024 px and fails on a plate margin below 24 units, text or a control within 24 units of a tile edge, a full screen short of an edge or with an empty strip above it, or a hover label that covers a plate card's content.
 
 ## Illustrations
 

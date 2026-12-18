@@ -25,10 +25,11 @@ const HANDLES: ReadonlyArray<{id: Handle; label: string}> = [
 
 /** Plot geometry in SVG units: the curve runs from (LEFT, BOTTOM) to (RIGHT, TOP). */
 const LEFT = 15;
-const RIGHT = 295;
+const RIGHT = 345;
 const TOP = 12;
 const BOTTOM = 104;
 const VIEW_HEIGHT = 116;
+const VIEW_WIDTH = 360;
 const toX = (v: number) => LEFT + (v / 100) * (RIGHT - LEFT);
 const toY = (v: number) => BOTTOM - (v / 100) * (BOTTOM - TOP);
 
@@ -58,7 +59,7 @@ function ShapeAnEasingCurveDemo({mode, lang}: GalleryDemoProps) {
     event.currentTarget.setPointerCapture(event.pointerId);
     const move = (e: PointerEvent) => {
       const box = svg.getBoundingClientRect();
-      const x = (((e.clientX - box.left) / box.width) * 310 - LEFT) / (RIGHT - LEFT);
+      const x = (((e.clientX - box.left) / box.width) * VIEW_WIDTH - LEFT) / (RIGHT - LEFT);
       const y = (BOTTOM - ((e.clientY - box.top) / box.height) * VIEW_HEIGHT) / (BOTTOM - TOP);
       setState(s => ({preset: 'custom', curve: {...s.curve, [`x${point}`]: clamp(x * 100), [`y${point}`]: clamp(y * 100)}}));
     };
@@ -99,7 +100,7 @@ function ShapeAnEasingCurveDemo({mode, lang}: GalleryDemoProps) {
             <IconButton size="sm" variant="primary" label={isId ? 'Putar kurva' : 'Play curve'} icon={<Play size={16} />} onClick={play} />
           </div>
           <div className="mh-demo-curve-plot">
-            <svg ref={plotRef} viewBox={`0 0 310 ${VIEW_HEIGHT}`} role="img" aria-label={bezier(curve)}>
+            <svg ref={plotRef} viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} role="img" aria-label={bezier(curve)}>
               <path d={`M${LEFT} ${BOTTOM}L${a.x} ${a.y}M${RIGHT} ${TOP}L${b.x} ${b.y}`} className="mh-demo-curve-arm" />
               <path d={`M${LEFT} ${BOTTOM}C${a.x} ${a.y} ${b.x} ${b.y} ${RIGHT} ${TOP}`} className="mh-demo-curve-line" />
               <circle cx={LEFT} cy={BOTTOM} r="4" className="mh-demo-curve-end" />

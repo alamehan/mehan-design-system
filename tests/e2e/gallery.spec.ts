@@ -94,7 +94,9 @@ const PLATE_MARGIN = 24;
 /**
  * Checks each visible preview against its frame. A `plate` card keeps at least
  * PLATE_MARGIN canvas units to every tile edge, and its hover label stays below
- * the card's content; a `full` screen reaches every edge. Never in between.
+ * the card's content; a `full` screen reaches every edge, and an unpadded one
+ * starts at the top with no empty strip. In both, no text or control sits
+ * closer than PLATE_MARGIN units to a tile edge; only pictures reach it.
  */
 function frameReport(page: Page, margin: number) {
   return page.evaluate(minimum => {
@@ -107,7 +109,27 @@ function frameReport(page: Page, margin: number) {
       const frame = card.dataset.frame;
       const sheet = card.querySelector<HTMLElement>('.mh-demo-sheet');
       let problem: string | null = null;
-      if (frame === 'plate') {
+      const isHidden = (el: Element) => {
+        for (let a: Element | null = el; a && a !== card; a = a.parentElement) {
+          const cs = getComputedStyle(a);
+          if (cs.opacity === '0' || cs.visibility === 'hidden' || cs.clipPath === 'inset(50%)' || cs.clip === 'rect(0px, 0px, 0px, 0px)' || a.matches('[class*="sr-only"]')) return true;
+        }
+        return false;
+      };
+      for (const el of card.querySelectorAll('.mh-gallery-canvas *')) {
+        const ownText = [...el.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== '');
+        if (!ownText && !el.matches('button, input, [role="slider"], [role="switch"], [role="radio"], [role="checkbox"]')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0 || isHidden(el)) continue;
+        const inset = Math.min(r.top - canvas.top, canvas.right - r.right, canvas.bottom - r.bottom, r.left - canvas.left) / k;
+        if (inset < minimum - 0.5) {
+          problem = `"${(el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 24)}" ${Math.round(inset)} units from the edge`;
+          break;
+        }
+      }
+      if (problem) {
+        // Reported below.
+      } else if (frame === 'plate') {
         if (!sheet) {
           problem = 'plate without a card';
         } else {
@@ -130,7 +152,11 @@ function frameReport(page: Page, margin: number) {
         if (sheet) {
           const s = sheet.getBoundingClientRect();
           const gaps = [s.top - canvas.top, canvas.right - s.right, canvas.bottom - s.bottom, s.left - canvas.left].map(g => g / k);
+          const first = sheet.firstElementChild?.getBoundingClientRect();
           if (Math.max(...gaps.map(Math.abs)) > 0.5) problem = `full screen short of the edge ${gaps.map(g => Math.round(g)).join('/')}`;
+          else if (parseFloat(getComputedStyle(sheet).paddingTop) === 0 && first && (first.top - s.top) / k > 0.5) {
+            problem = `empty strip of ${Math.round((first.top - s.top) / k)} units above an unpadded full screen`;
+          }
         }
       } else {
         problem = `unknown frame "${frame}"`;

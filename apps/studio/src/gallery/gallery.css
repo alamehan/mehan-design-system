@@ -577,6 +577,27 @@
  * bright block on a dark card: a night sky, a pale moon, faint clouds and
  * towers at evening light.
  */
+/* As a full screen, the banner grows to the top edge and its text keeps the inset. */
+[data-frame='full'] .mh-demo-sheet.mh-demo-hr {
+  padding: 0;
+  justify-content: flex-start;
+}
+
+[data-frame='full'] .mh-demo-hr-banner {
+  flex: 1 0 auto;
+  justify-content: flex-end;
+  padding: var(--mh-full-inset-y) var(--mh-full-inset-x) 18px;
+}
+
+[data-frame='full'] .mh-demo-hr-summary {
+  margin-inline: var(--mh-full-inset-x);
+}
+
+[data-frame='full'] .mh-demo-hr-review {
+  padding-inline: var(--mh-full-inset-x);
+  padding-bottom: var(--mh-full-inset-y);
+}
+
 [data-theme='dark'] .mh-demo-hr-banner {
   background: linear-gradient(116deg, #0f1b33 4%, #15284a 52%, #1d3a66);
   --color-text-primary: #eef4ff;
@@ -823,11 +844,22 @@
  * A full-tile screen: its card becomes the whole tile, edge to edge, instead of
  * floating on the backdrop. The tile's own corner and clip shape it.
  */
+/*
+ * No text or control sits closer than the content inset to a tile edge, in a
+ * plate or a full screen; only pictures and scenery reach the edge. Full
+ * screens pad their content by these two values.
+ */
+[data-frame] {
+  --mh-full-inset-y: 28px;
+  --mh-full-inset-x: 32px;
+}
+
 [data-frame='full'] .mh-demo-sheet {
   position: absolute;
   inset: 0;
   width: auto;
   justify-content: center;
+  padding: var(--mh-full-inset-y) var(--mh-full-inset-x);
   border: 0;
   border-radius: 0;
   /* A hairline keeps a white or dark screen distinct from the page around it. */
@@ -958,7 +990,7 @@
   flex: none;
   height: 136px;
   overflow: hidden;
-  padding: 16px 22px;
+  padding: var(--mh-full-inset-y) var(--mh-full-inset-x);
   background: linear-gradient(#061327, #0c1a30 42%);
 }
 
@@ -999,7 +1031,7 @@
   flex-direction: column;
   gap: 2px;
   margin-top: -34px;
-  padding: 0 23px 14px;
+  padding: 0 var(--mh-full-inset-x) 14px;
 }
 
 .mh-demo-drizzle-mixer > .mh-demo-row {
@@ -1216,7 +1248,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
+  padding: var(--mh-full-inset-y) var(--mh-full-inset-x);
 }
 
 .mh-demo-timer-ring {
@@ -1777,7 +1810,7 @@
 
 /* shape-an-easing-curve — dark Theme; the plot is a drawing with draggable handles. */
 .mh-demo-curve {
-  gap: 10px;
+  gap: 8px;
 }
 
 .mh-demo-curve-plot {
@@ -2083,7 +2116,7 @@
 
 .mh-demo-energy-load {
   gap: 8px;
-  min-height: 34px;
+  min-height: 32px;
 }
 
 .mh-demo-energy-load + .mh-demo-energy-load {
@@ -2396,7 +2429,7 @@
   justify-content: space-between;
   height: 172px;
   overflow: hidden;
-  padding: 14px 17px;
+  padding: var(--mh-full-inset-y) var(--mh-full-inset-x);
   background-position: 40% 55%;
   background-size: cover;
   color: #fff;
@@ -2436,7 +2469,7 @@
   flex-direction: column;
   gap: 14px;
   margin-top: -11px;
-  padding: 16px 21px 18px;
+  padding: 16px var(--mh-full-inset-x) var(--mh-full-inset-y);
   border-radius: var(--radius-container, 16px) var(--radius-container, 16px) 0 0;
   background: var(--color-background-card);
 }
@@ -2482,7 +2515,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 22px 24px;
+  padding: var(--mh-full-inset-y) var(--mh-full-inset-x);
 }
 
 .mh-demo-lampstage::before {
