@@ -1084,6 +1084,223 @@
   color: var(--color-text-secondary);
 }
 
+/* complete-a-checklist */
+.mh-demo-task {
+  gap: 10px;
+}
+
+.mh-demo-task-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mh-demo-task-next {
+  display: inline-flex;
+  color: var(--color-accent);
+}
+
+/* assign-meeting-actions */
+.mh-demo-recap {
+  gap: 10px;
+}
+
+.mh-demo-wave {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 36px;
+}
+
+.mh-demo-wave > i {
+  flex: 1;
+  border-radius: 3px;
+  background: var(--color-border);
+}
+
+.mh-demo-wave > i.mh-demo-wave-played {
+  background: var(--color-accent);
+}
+
+.mh-demo-wave-head {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-text-primary);
+}
+
+.mh-demo-recap-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 62px;
+}
+
+.mh-demo-recap-owner {
+  gap: 6px;
+}
+
+/* set-notification-channels */
+.mh-demo-alerts {
+  gap: 6px;
+}
+
+.mh-demo-alerts-bell {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 8px;
+  border-radius: 10px;
+  color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 14%, transparent);
+}
+
+.mh-demo-alerts-bell > span {
+  display: inline-flex;
+  transform-origin: 50% 10%;
+}
+
+/* track-weekly-runs */
+.mh-demo-run {
+  gap: 8px;
+}
+
+.mh-demo-run-icon {
+  display: inline-flex;
+  color: var(--color-accent);
+}
+
+.mh-demo-run-total {
+  gap: 8px;
+  min-width: 0;
+}
+
+.mh-demo-run-value {
+  font: 700 24px/1.1 var(--font-family-heading);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.mh-demo-run-chart-id .mehan-dc-readout-bar:has(> .mehan-dc-readout-hint) {
+  visibility: hidden;
+}
+
+/* inspect-spending */
+.mh-demo-budget {
+  gap: 12px;
+}
+
+.mh-demo-budget-body {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.mh-demo-budget-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.mh-demo-budget-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mh-demo-budget-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mh-demo-budget-sum > b {
+  font: 700 22px/1.15 var(--font-family-heading);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.mh-demo-budget-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* check-a-wallet: the payment card is an illustration; the balance beside it is real UI. */
+.mh-demo-wallet {
+  gap: 10px;
+}
+
+.mh-demo-wallet-top {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.mh-demo-wallet-card {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.586;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 62% 130% at 100% 106%, #94bcff55 34%, transparent 34.8% 49%, #91bcff33 50% 71%, transparent 72%),
+    linear-gradient(115deg, #18389a, #2c6af4 82%);
+  box-shadow: 0 8px 16px -8px #18389a80;
+}
+
+.mh-demo-wallet-chip {
+  position: absolute;
+  top: 18%;
+  left: 11%;
+  width: 22%;
+  height: 20%;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #ffe7a8, #d9a94a);
+}
+
+.mh-demo-wallet-glint {
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, #ffffff66, transparent);
+}
+
+.mh-demo-wallet-number {
+  position: absolute;
+  bottom: 13%;
+  left: 11%;
+  font: 500 12px/1 ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  color: #e6efff;
+}
+
+.mh-demo-wallet-balance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.mh-demo-wallet-balance > .mh-demo-row {
+  align-self: stretch;
+}
+
+.mh-demo-wallet-amount {
+  font: 700 22px/1.2 var(--font-family-heading);
+  letter-spacing: -0.03em;
+}
+
 /* water-a-houseplant */
 .mh-demo-sprout {
   gap: 10px;

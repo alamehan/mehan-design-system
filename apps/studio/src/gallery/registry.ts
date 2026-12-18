@@ -13,6 +13,12 @@ import {
 import {GALLERY_CONCEPTS} from './concepts';
 import {arrangeDemos} from './conceptRules';
 import {ambientMixer} from './demos/ambientMixer';
+import {assignMeetingActions} from './demos/assignMeetingActions';
+import {checkAWallet} from './demos/checkAWallet';
+import {completeAChecklist} from './demos/completeAChecklist';
+import {inspectSpending} from './demos/inspectSpending';
+import {setNotificationChannels} from './demos/setNotificationChannels';
+import {trackWeeklyRuns} from './demos/trackWeeklyRuns';
 import {bookACabin} from './demos/bookACabin';
 import {changeABoardingSeat} from './demos/changeABoardingSeat';
 import {chooseADelivery} from './demos/chooseADelivery';
@@ -51,9 +57,13 @@ export const COLLECTION_QUOTA = 10;
 /** Every built demo module, in any order: the band arranges them. */
 export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   ambientMixer,
+  assignMeetingActions,
   bookACabin,
   changeABoardingSeat,
+  checkAWallet,
   chooseADelivery,
+  completeAChecklist,
+  inspectSpending,
   inviteATeammate,
   leaveApprovals,
   orderACoffee,
@@ -64,7 +74,9 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   reviewCloudStorage,
   runAFocusTimer,
   salesAnalytics,
+  setNotificationChannels,
   starTrail,
+  trackWeeklyRuns,
   wallpaperStudio,
   waterAHouseplant,
 ];
