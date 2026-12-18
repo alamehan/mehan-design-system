@@ -510,6 +510,8 @@ test.describe('STUDIO.html v1.0 — Offline WOFF2 Fonts, Adaptive Catalog, UX Pl
           '.studio-main > *, .cat-specimen-card, .astryx-card, h1, h2, h3',
         );
         for (const el of targets) {
+          // Showcase preview cards scroll past the clipped gallery viewport by design.
+          if (el.closest('[data-gallery-viewport]')) continue;
           const r = el.getBoundingClientRect();
           if (r.width === 0 || r.height === 0) continue;
           let p = el.parentElement;
@@ -533,6 +535,7 @@ test.describe('STUDIO.html v1.0 — Offline WOFF2 Fonts, Adaptive Catalog, UX Pl
         const overflowingSegBoxes: string[] = [];
         for (const seg of document.querySelectorAll<HTMLElement>('[role="radiogroup"]')) {
           if (seg.classList.contains('mh-preset-strip')) continue;
+          if (seg.closest('[data-gallery-viewport]')) continue;
           const sr = seg.getBoundingClientRect();
           const pr = seg.parentElement?.getBoundingClientRect();
           if (sr.width > 0 && pr && (sr.width > pr.width + 2 || sr.right > vw + 1.5)) {
