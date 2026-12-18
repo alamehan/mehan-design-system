@@ -983,6 +983,12 @@ body,
   grid-column: 1 / -1;
 }
 
+/* Deep link from the example gallery: a calm, temporary selection ring. */
+.cat-specimen-card.is-spotlit {
+  box-shadow: var(--mehan-selected-ring, 0 0 0 2px var(--color-accent)), var(--shadow-low);
+  transition: box-shadow var(--duration-medium, 220ms) var(--ease-standard, ease);
+}
+
 .cat-specimen-header {
   display: flex;
   align-items: center;

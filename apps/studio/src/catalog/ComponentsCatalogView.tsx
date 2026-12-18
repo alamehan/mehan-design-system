@@ -1,4 +1,4 @@
-import React, {useLayoutEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
   Badge,
   Button,
@@ -23,6 +23,7 @@ import {useCatalogMehanFormsFeedback} from './CatalogMehanFormsFeedback';
 import {useCatalogMehanDataOverlays} from './CatalogMehanDataOverlays';
 import {useCatalogWorkspacesAndHooks} from './CatalogWorkspacesAndHooks';
 import {
+  CANONICAL_CATEGORY_SPECIMEN_IDS,
   CATALOG_PILLARS,
   CATEGORY_DESC,
   CATEGORY_LABELS_ID,
@@ -38,23 +39,48 @@ interface ComponentsCatalogViewProps {
   lang: StudioLang;
   copy: StudioCopy;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
+  /** Specimen id to reveal, focus and briefly spotlight (deep link from the example gallery). */
+  focusSpecimenId?: string | null;
+  /** Called once the requested specimen has been revealed. */
+  onFocusSpecimenHandled?: () => void;
+}
+
+const SPOTLIGHT_MS = 1600;
+
+function categoryOfSpecimen(id: string): OfficialAstryxCategory | null {
+  for (const [category, ids] of Object.entries(CANONICAL_CATEGORY_SPECIMEN_IDS)) {
+    if (ids.includes(id)) return category as OfficialAstryxCategory;
+  }
+  return null;
 }
 
 export function ComponentsCatalogView({
   lang,
   copy,
   searchInputRef,
+  focusSpecimenId,
+  onFocusSpecimenHandled,
 }: ComponentsCatalogViewProps) {
   const isId = lang === 'id';
   const {isMobile} = useMehanViewport();
-  // Start focused on 'Layout' (Pillar I · Structure & Wayfinding)
+  // Start focused on 'Layout' (Pillar I · Structure & Wayfinding), or on the
+  // category of a deep-linked specimen so it is rendered on the first commit.
   const [selectedCategory, setSelectedCategory] = useState<
     OfficialAstryxCategory | 'all'
-  >('Layout');
+  >(() => (focusSpecimenId && categoryOfSpecimen(focusSpecimenId)) || 'Layout');
   const [pkgFilter, setPkgFilter] = useState<'all' | 'core' | 'mehan'>('all');
   const [query, setQuery] = useState('');
   const layoutRef = useRef<HTMLDivElement | null>(null);
   const didMountRef = useRef(false);
+
+  // A deep link that arrives while the catalog is already mounted.
+  useEffect(() => {
+    if (!focusSpecimenId) return;
+    const category = categoryOfSpecimen(focusSpecimenId);
+    if (category) setSelectedCategory(category);
+    setPkgFilter('all');
+    setQuery('');
+  }, [focusSpecimenId]);
 
   useLayoutEffect(() => {
     if (!didMountRef.current) {
@@ -144,6 +170,28 @@ export function ComponentsCatalogView({
       }),
     [allSpecimens, isGlobalSearchActive, selectedCategory, pkgFilter, qLower],
   );
+
+  // Reveal the deep-linked specimen after it has been committed to the DOM.
+  // Passive effects run after the App's tab-change scroll reset (a layout effect).
+  useEffect(() => {
+    if (!focusSpecimenId) return;
+    const root = layoutRef.current?.ownerDocument ?? document;
+    const card = root.querySelector<HTMLElement>(
+      `.cat-specimen-card[data-component="${CSS.escape(focusSpecimenId)}"]`,
+    );
+    if (!card) return;
+    const frame = requestAnimationFrame(() => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card.scrollIntoView({block: 'center', behavior: reduce ? 'auto' : 'smooth'});
+      card.tabIndex = -1;
+      card.focus({preventScroll: true});
+      card.classList.add('is-spotlit');
+      // Not cancelled on cleanup: clearing the request below must not leave the ring on.
+      window.setTimeout(() => card.classList.remove('is-spotlit'), SPOTLIGHT_MS);
+      onFocusSpecimenHandled?.();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusSpecimenId, filteredSpecimens, onFocusSpecimenHandled]);
 
   const visibleCategories = useMemo(
     () =>
