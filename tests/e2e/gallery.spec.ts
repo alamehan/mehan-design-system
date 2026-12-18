@@ -212,8 +212,13 @@ test.describe('Showcase gallery on the Overview page', () => {
     const before = (await mood.innerText()).trim();
 
     await mood.click();
-    const options = page.getByRole('option');
+    const listbox = page.getByRole('listbox');
+    await expect(listbox).toBeVisible();
+    // Let the listbox settle into its final (possibly flipped) position before choosing.
+    await page.waitForTimeout(150);
+    const options = listbox.getByRole('option');
     const count = await options.count();
+    expect(count).toBeGreaterThan(1);
     let target = '';
     for (let i = 0; i < count; i++) {
       const label = (await options.nth(i).innerText()).trim();
@@ -223,6 +228,7 @@ test.describe('Showcase gallery on the Overview page', () => {
         break;
       }
     }
+    expect(target).not.toBe('');
     await expect(mood).toContainText(target);
 
     await page.locator('body').click({position: {x: 5, y: 880}});
@@ -271,9 +277,12 @@ test.describe('Showcase gallery on the Overview page', () => {
     for (const name of names.filter(n => n !== current)) {
       await mood.click();
       await expect(listbox).toBeVisible();
-      // Let the listbox settle into its final (possibly flipped) position before choosing.
+      const option = listbox.getByRole('option', {name, exact: true});
+      // Scroll the option into the listbox's own view first, so the click never scrolls the page
+      // under a moving band; then let the listbox settle into its final (possibly flipped) position.
+      await option.evaluate(el => el.scrollIntoView({block: 'nearest'}));
       await page.waitForTimeout(150);
-      await listbox.getByRole('option', {name, exact: true}).click();
+      await option.click();
       await expect(mood).toContainText(name);
       await page.waitForTimeout(150);
       expect(await canvasOverflow(), name).toEqual([]);

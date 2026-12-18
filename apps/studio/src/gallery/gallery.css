@@ -17,7 +17,8 @@
 
 .mh-gallery-viewport {
   position: relative;
-  height: clamp(520px, 78svh, 820px);
+  /* Rows fill the first screen above the dock: the cards read at a comfortable size. */
+  height: clamp(520px, calc(100svh - 148px), 860px);
   overflow: clip;
   touch-action: pan-y;
   user-select: none;
@@ -187,36 +188,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 188px;
+  width: 136px;
   height: 28px;
-  padding: 0 2px;
+  padding: 0 4px;
   cursor: ew-resize;
   touch-action: none;
 }
 
 .mh-gallery-tick {
   display: block;
-  width: 1px;
-  height: 6px;
-  border-radius: 1px;
-  background: var(--color-border-emphasized);
+  flex: none;
+  width: 2.5px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--color-icon-disabled, var(--color-border-emphasized));
+  opacity: 0.55;
+  transition: height 100ms linear;
 }
 
-.mh-gallery-tick:nth-child(4n + 1) {
-  height: 12px;
-}
-
-.mh-gallery-ruler-thumb {
-  position: absolute;
-  top: 50%;
-  left: 2px;
-  width: 3px;
-  height: 20px;
-  margin-top: -10px;
-  border-radius: 2px;
-  background: var(--color-accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 22%, transparent);
-  transform: translateX(calc(var(--gallery-progress, 0) * 181px));
+.mh-gallery-tick.is-current {
+  background: var(--color-text-accent, var(--color-accent));
+  opacity: 1;
 }
 
 /* ── Dialog ───────────────────────────────────────────────────────────── */
@@ -348,7 +340,7 @@
   }
 
   .mh-gallery-ruler {
-    width: 100px;
+    width: 104px;
   }
 
   .mh-gallery-dock {
@@ -361,15 +353,11 @@
 
   /* Width-limited cards: size the rows to the cards instead of leaving empty space. */
   .mh-gallery-viewport {
-    height: min(clamp(520px, 78svh, 820px), calc((100vw - 24px) * 1.3637 + 12px));
+    height: min(clamp(520px, calc(100svh - 148px), 860px), calc((100vw - 24px) * 1.3637 + 12px));
   }
 
-  .mh-gallery-ruler-thumb {
-    transform: translateX(calc(var(--gallery-progress, 0) * 93px));
-  }
-
-  .mh-gallery-ruler .mh-gallery-tick:nth-child(2n) {
-    display: none;
+  .mh-gallery-tick {
+    width: 2px;
   }
 
   .mh-gallery-dialog-foot {
@@ -395,7 +383,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mh-gallery-card,
-  .mh-gallery-caption {
+  .mh-gallery-caption,
+  .mh-gallery-tick {
     transition: none;
   }
 }
@@ -418,14 +407,6 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-}
-
-.mh-demo-avatars {
-  display: flex;
-}
-
-.mh-demo-avatars > * + * {
-  margin-left: -6px;
 }
 
 .mh-demo-icon-chip {
@@ -546,158 +527,6 @@
   opacity: 0;
 }
 
-/* pancake-recipe */
-.mh-demo-pancake {
-  inset: 20px 24px;
-  display: grid;
-  grid-template-columns: 168px 1fr;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-}
-
-.mh-demo-pancake-art {
-  position: relative;
-  width: 168px;
-  height: 200px;
-  border-radius: var(--radius-element, 12px);
-  background: color-mix(in oklab, var(--color-accent) 8%, var(--color-background-surface));
-}
-
-.mh-demo-pancake-art > svg,
-.mh-demo-sneaker-art > svg,
-.mh-demo-bakery-art > svg,
-.mh-demo-carry-art > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.mh-demo-pancake-bead {
-  position: absolute;
-  left: 113px;
-  width: 7px;
-  height: 9px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: oklch(0.5 0.12 48);
-}
-
-.mh-demo-pancake-side,
-.mh-demo-sneaker-side,
-.mh-demo-bakery-side,
-.mh-demo-carry-side {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.mh-demo-ingredients,
-.mh-demo-carry-list {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mh-demo-ingredient {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 26px;
-  border-bottom: 1px dashed var(--color-border);
-}
-
-/* sunset-viewpoints */
-.mh-demo-sunset-cloud {
-  position: absolute;
-  left: 30px;
-  top: 52px;
-  width: 84px;
-  height: 16px;
-  border-radius: 999px;
-  background: oklch(0.97 0.03 60 / 0.7);
-  box-shadow: 26px -9px 0 1px oklch(0.97 0.03 60 / 0.6);
-}
-
-.mh-demo-sunset-panel {
-  right: 16px;
-  top: 16px;
-  bottom: 16px;
-  width: 184px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 12px 14px;
-}
-
-/* sneaker-designer */
-.mh-demo-sneaker,
-.mh-demo-bakery,
-.mh-demo-carry {
-  inset: 16px;
-  display: grid;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-}
-
-.mh-demo-sneaker {
-  grid-template-columns: 200px 1fr;
-}
-
-.mh-demo-sneaker-art {
-  position: relative;
-  width: 200px;
-  height: 136px;
-}
-
-.mh-demo-sneaker-lace {
-  position: absolute;
-  left: 126px;
-  top: 64px;
-  width: 3px;
-  height: 14px;
-  border-radius: 2px;
-  transform-origin: 50% 0;
-}
-
-.mh-demo-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-/* bakery-rewards */
-.mh-demo-bakery {
-  grid-template-columns: 200px 1fr;
-}
-
-.mh-demo-bakery-art {
-  position: relative;
-  width: 200px;
-  height: 140px;
-}
-
-.mh-demo-bakery-stamp {
-  position: absolute;
-  width: 14px;
-  height: 18px;
-  border-radius: 7px 7px 3px 3px;
-  background: oklch(0.42 0.08 40);
-  box-shadow: 0 6px 6px -4px oklch(0.3 0.03 260 / 0.4);
-}
-
-.mh-demo-rewards {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-}
-
 /* star-trail */
 .mh-demo-star-sky {
   position: absolute;
@@ -738,62 +567,6 @@
   gap: 4px;
 }
 
-/* carry-on-packer */
-.mh-demo-carry {
-  grid-template-columns: 220px 1fr;
-}
-
-.mh-demo-carry-art {
-  position: relative;
-  width: 220px;
-  height: 168px;
-  overflow: hidden;
-}
-
-.mh-demo-carry-strap {
-  position: absolute;
-  left: 96px;
-  top: 26px;
-  width: 34px;
-  height: 5px;
-  border-radius: 3px;
-  background: oklch(0.38 0.04 262);
-  transform-origin: 0 50%;
-}
-
-.mh-demo-carry-grid {
-  position: absolute;
-  left: 20px;
-  top: 32px;
-  width: 180px;
-  height: 120px;
-}
-
-.mh-demo-carry-item {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  margin: 2px;
-  border-radius: 6px;
-  color: oklch(0.32 0.03 262);
-  box-shadow: inset 0 -2px 0 oklch(0.3 0.03 260 / 0.12);
-}
-
-.mh-demo-carry-item.is-clashing {
-  box-shadow:
-    0 0 0 2px var(--color-error),
-    inset 0 -2px 0 oklch(0.3 0.03 260 / 0.12);
-}
-
-.mh-demo-carry-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 30px;
-  border-bottom: 1px solid var(--color-border);
-}
-
 /* ambient-mixer */
 .mh-demo-night {
   background: oklch(0.2 0.03 260);
@@ -817,55 +590,443 @@
   display: block;
 }
 
-.mh-demo-mixer {
-  right: 18px;
-  top: 18px;
-  bottom: 18px;
-  width: 210px;
+/* Centred sheet: the shared composition of most demos (from the gallery draft). */
+.mh-demo-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mh-demo-sheet {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 14px;
+  gap: 14px;
+  width: 86%;
+  padding: 18px 21px;
+  border-radius: var(--radius-container, 16px);
+  background: var(--color-background-card);
+  box-shadow: var(--mehan-shadow-raised, var(--shadow-med));
+}
+
+/* order-a-coffee — glass cups are illustration, so their colours are literal. */
+.mh-demo-cup-slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 58px;
+}
+
+.mh-demo-cup {
+  position: relative;
+  display: inline-block;
+  width: 47px;
+  height: 57px;
+  overflow: hidden;
+  border: 2px solid #74421f44;
+  border-radius: 5px 5px 12px 12px;
+  background: #f7d7ae59;
+  box-shadow:
+    0 6px 6px -5px #71331149,
+    inset 0 -2px 2px #cba6844a;
+}
+
+.mh-demo-cup > span {
+  position: absolute;
+  inset: 3px 2px 4px;
+  border-radius: 2px 2px 8px 8px;
+  background:
+    linear-gradient(to right, #fff4, transparent 20% 80%, #55220922),
+    linear-gradient(#ffebc7 0% 16%, #e3ae78 16% 33%, #c68953 33% 60%, #7a3e1c 60% 72%, #56290d 72%);
+}
+
+.mh-demo-cup::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 6px;
+  top: 6px;
+  width: 4px;
+  height: 56%;
+  border-radius: 3px;
+  background: #fffb;
+}
+
+.mh-demo-cup-flat {
+  width: 56px;
+  height: 43px;
+  border-radius: 5px 5px 15px 15px;
+}
+
+.mh-demo-cup-flat > span {
+  background: linear-gradient(#fdf2da 0 22%, #d79c67 22% 48%, #874827 48% 69%, #55230d 69%);
+}
+
+.mh-demo-cup-mocha {
+  width: 51px;
+  height: 51px;
+}
+
+.mh-demo-cup-mocha > span {
+  background: linear-gradient(#fff1d3 0 22%, #d6a777 22% 35%, #a05731 35% 65%, #5f2814 65% 80%, #341608 80%);
+}
+
+.mh-demo-coffee {
+  gap: 12px;
+}
+
+/* Cups sit on one baseline, like glasses on a counter. */
+.mh-demo-coffee-tiles .mh-demo-cup-slot {
+  width: 100%;
+}
+
+.mh-demo-coffee-bag {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  text-align: center;
+}
+
+.mh-demo-coffee-bag > svg {
+  color: var(--color-text-accent, var(--color-accent));
 }
 
 /* wallpaper-studio */
-.mh-demo-wallpaper {
-  inset: 18px;
-  display: grid;
-  grid-template-columns: 1fr 196px;
-  gap: 14px;
-  padding: 12px;
+.mh-demo-vista {
+  gap: 12px;
 }
 
-.mh-demo-wallpaper-art {
+.mh-demo-vista-art {
+  position: relative;
   overflow: hidden;
-  border-radius: var(--radius-element, 12px);
-  color: var(--color-accent);
-  background: color-mix(in oklab, var(--color-accent) 12%, var(--color-background-card));
+  aspect-ratio: 820 / 280;
+  border-radius: var(--radius-element, 10px);
 }
 
-.mh-demo-wallpaper-art svg {
+.mh-demo-vista-art > svg,
+.mh-demo-vista-birds svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.mh-demo-wallpaper-controls {
+/* The birds layer matches the landscape's viewBox crop (268 24 96 40 of 820 × 280). */
+.mh-demo-vista-birds {
+  position: absolute;
+  left: 32.68%;
+  top: 8.57%;
+  width: 11.71%;
+  aspect-ratio: 96 / 40;
+}
+
+/* ambient-mixer — the night photo and its fades are illustration colours. */
+.mh-demo-drizzle {
   display: flex;
   flex-direction: column;
+  background: #0c1a30;
+  color: var(--color-text-primary);
+}
+
+.mh-demo-drizzle-sky {
+  position: relative;
+  flex: none;
+  height: 136px;
+  overflow: hidden;
+  padding: 16px 22px;
+  background: linear-gradient(#061327, #0c1a30 42%);
+}
+
+.mh-demo-drizzle-photo {
+  position: absolute;
+  inset: 0;
+  background-position: center 40%;
+  background-size: cover;
+  -webkit-mask-image: linear-gradient(transparent 9%, #000 30%);
+  mask-image: linear-gradient(transparent 9%, #000 30%);
+}
+
+.mh-demo-drizzle-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 44%, #0c1a30 94%);
+}
+
+.mh-demo-drizzle-rain {
+  position: absolute;
+  inset: 0;
+}
+
+.mh-demo-drizzle-brand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  font: 700 20px/1 var(--font-family-heading);
+  text-shadow: 0 2px 7px #061531;
+}
+
+.mh-demo-drizzle-mixer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: -34px;
+  padding: 0 23px 14px;
+}
+
+.mh-demo-drizzle-mixer > .mh-demo-row {
+  margin-bottom: 8px;
+}
+
+.mh-demo-drizzle-channel {
+  display: grid;
+  grid-template-columns: 17px 52px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 11px;
+  height: 34px;
+}
+
+.mh-demo-drizzle-channel > :last-child {
+  text-align: right;
+}
+
+/* water-a-houseplant */
+.mh-demo-sprout {
+  gap: 10px;
+}
+
+.mh-demo-sprout-garden {
+  display: grid;
+  grid-template-columns: 43% minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.mh-demo-sprout-art {
+  position: relative;
+  height: 165px;
+}
+
+.mh-demo-sprout-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mh-demo-sprout-foliage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 66%;
+}
+
+.mh-demo-sprout-reading {
+  margin: 12px 0 4px;
+}
+
+.mh-demo-sprout-action {
+  margin-top: 14px;
+}
+
+/* change-a-boarding-seat */
+.mh-demo-pass {
+  gap: 0;
+  width: 82%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.mh-demo-pass-carrier {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  padding: 12px 21px;
+  background: var(--mehan-primary-grad, var(--color-accent));
+  color: var(--color-on-accent);
+  font-size: 13px;
+}
+
+.mh-demo-pass-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 19px/1 var(--font-family-heading);
+}
+
+.mh-demo-pass-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 22px;
+  border-bottom: 1.5px dashed var(--color-border);
+}
+
+.mh-demo-pass-flight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mh-demo-pass-to {
+  text-align: right;
+}
+
+.mh-demo-pass-route {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-inline: 14px;
+  color: var(--color-text-accent, var(--color-accent));
+}
+
+.mh-demo-pass-route::before,
+.mh-demo-pass-route::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px dashed var(--color-border-emphasized);
+}
+
+.mh-demo-pass-plane {
+  display: inline-flex;
+}
+
+.mh-demo-pass-plane svg {
+  transform: rotate(45deg);
+}
+
+.mh-demo-pass-seat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 22px;
+}
+
+.mh-demo-pass-barcode {
+  width: 42%;
+  height: 30px;
+  color: var(--color-text-primary);
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 5px,
+    transparent 5px 7px,
+    currentColor 7px 11px,
+    transparent 11px 14px,
+    currentColor 14px 15px,
+    transparent 15px 17px,
+    currentColor 17px 20px,
+    transparent 20px 24px
+  );
+}
+
+.mh-demo-pass-seats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  padding: 12px 22px;
+}
+
+.mh-demo-pass-seats > * {
   min-width: 0;
 }
 
-.mh-demo-sparkle {
-  position: absolute;
-  left: 30px;
-  top: 30px;
-  width: 14px;
-  height: 14px;
+/* book-a-cabin — the photo and its shade are illustration. */
+.mh-demo-stay {
+  display: flex;
+  flex-direction: column;
   background: var(--color-background-card);
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.mh-demo-stay-cover {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 172px;
+  overflow: hidden;
+  padding: 14px 17px;
+  background-position: 40% 55%;
+  background-size: cover;
+  color: #fff;
+}
+
+.mh-demo-stay-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#12201560, transparent 50%);
+}
+
+.mh-demo-stay-cover > :not(.mh-demo-stay-light) {
+  position: relative;
+}
+
+/* Morning light from the top-right corner, kept inside the cover. */
+.mh-demo-stay-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 94% 0, #fff3c4b0, transparent 34%);
+  pointer-events: none;
+}
+
+.mh-demo-stay-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 19px/1 var(--font-family-heading);
+  text-shadow: 0 1px 6px #152f30a6;
+}
+
+.mh-demo-stay-sheet {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: -11px;
+  padding: 16px 21px 18px;
+  border-radius: var(--radius-container, 16px) var(--radius-container, 16px) 0 0;
+  background: var(--color-background-card);
+}
+
+.mh-demo-stay-place {
+  gap: 4px;
+  color: var(--color-text-secondary);
+}
+
+.mh-demo-stay-book {
+  gap: 10px;
+}
+
+.mh-demo-stay-book > * {
+  flex: 1;
+}
+
+.mh-demo-stay-counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px;
+  border-radius: var(--radius-element, 10px);
+  background: var(--mehan-well, var(--color-background-surface));
+  box-shadow: var(--mehan-shadow-well, none);
+  white-space: nowrap;
+}
+
+.mh-demo-stay.is-choosing .mh-demo-stay-cover {
+  height: 132px;
+}
+
+.mh-demo-stay-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* pendant-light */

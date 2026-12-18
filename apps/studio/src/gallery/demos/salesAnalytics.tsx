@@ -1,5 +1,5 @@
 import React from 'react';
-import {Badge, SegmentedControl, SegmentedControlItem, Text} from '@astryxdesign/core';
+import {Badge, Heading, SegmentedControl, SegmentedControlItem, Text} from '@astryxdesign/core';
 import {Sparkline} from '@mehan/astryx';
 import {ChartNoAxesCombined, TrendingUp} from 'lucide-react';
 import {useDemoState} from '../runtime';
@@ -73,9 +73,7 @@ function SalesAnalyticsDemo({lang}: GalleryDemoProps) {
             <span className="mh-demo-icon-chip" aria-hidden="true">
               <ChartNoAxesCombined size={16} />
             </span>
-            <Text size="lg" weight="semibold">
-              {isId ? 'Pendapatan' : 'Revenue'}
-            </Text>
+            <Heading level={3}>{isId ? 'Pendapatan' : 'Revenue'}</Heading>
           </div>
           <SegmentedControl
             label={isId ? 'Rentang waktu' : 'Time range'}

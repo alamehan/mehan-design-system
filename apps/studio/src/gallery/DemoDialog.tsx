@@ -232,6 +232,9 @@ export function DemoDialog({
                             />
                           </li>
                         </ol>
+                        <Text size="xsm" color="secondary">
+                          {copy.aiArtNote}
+                        </Text>
                       </div>
                     }
                   >

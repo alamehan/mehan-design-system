@@ -1,28 +1,30 @@
 import React, {useEffect, useRef} from 'react';
-import {IconButton, Slider, Text} from '@astryxdesign/core';
+import {Heading, IconButton, Slider, Text} from '@astryxdesign/core';
 import {Theme} from '@astryxdesign/core/theme';
-import {Pause, Play} from 'lucide-react';
-import {CitySkyline, RainLayer} from '../art';
+import {AudioLines, CloudRain, Pause, Play, Waves, Wind, type LucideIcon} from 'lucide-react';
+import {RainLayer} from '../art';
+import jakartaNight from '../assets/jakarta-night.webp';
 import {useDemoState, useGalleryEnvironment} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
-type Channel = 'rain' | 'wind' | 'cafe';
+type Channel = 'rain' | 'wind' | 'waves';
 
 interface MixerState {
   playing: boolean;
   levels: Record<Channel, number>;
 }
 
-/** Each channel is filtered noise; no audio files ship with the Studio. */
+/** Each channel is filtered noise made on the device; no audio files ship with the Studio. */
 const CHANNELS: ReadonlyArray<{
   id: Channel;
+  icon: LucideIcon;
   label: {id: string; en: string};
   filter: BiquadFilterType;
   frequency: number;
 }> = [
-  {id: 'rain', label: {id: 'Hujan', en: 'Rain'}, filter: 'highpass', frequency: 1200},
-  {id: 'wind', label: {id: 'Angin', en: 'Wind'}, filter: 'lowpass', frequency: 420},
-  {id: 'cafe', label: {id: 'Kafe', en: 'Café'}, filter: 'bandpass', frequency: 700},
+  {id: 'rain', icon: CloudRain, label: {id: 'Hujan', en: 'Rain'}, filter: 'highpass', frequency: 1200},
+  {id: 'wind', icon: Wind, label: {id: 'Angin', en: 'Wind'}, filter: 'lowpass', frequency: 420},
+  {id: 'waves', icon: Waves, label: {id: 'Ombak', en: 'Waves'}, filter: 'bandpass', frequency: 320},
 ];
 
 interface MixerGraph {
@@ -60,7 +62,7 @@ function AmbientMixerDemo({mode, lang}: GalleryDemoProps) {
   const isId = lang === 'id';
   const {theme} = useGalleryEnvironment();
   const [state, setState] = useDemoState<MixerState>(
-    () => ({playing: false, levels: {rain: 70, wind: 35, cafe: 20}}),
+    () => ({playing: false, levels: {rain: 70, wind: 28, waves: 45}}),
     remembered => ({...remembered, playing: false}),
   );
   const graphRef = useRef<MixerGraph | null>(null);
@@ -96,41 +98,61 @@ function AmbientMixerDemo({mode, lang}: GalleryDemoProps) {
 
   return (
     <Theme theme={theme} mode="dark">
-      <div className="mh-demo mh-demo-night">
-        <div className="mh-demo-layer">
-          <CitySkyline className="mh-demo-art" />
+      <div className="mh-demo mh-demo-drizzle">
+        <div className="mh-demo-drizzle-sky">
+          <span
+            className="mh-demo-drizzle-photo"
+            style={{backgroundImage: `url(${jakartaNight})`}}
+            aria-hidden="true"
+          />
+          <div className="mh-demo-drizzle-rain" style={{opacity: 0.4 + (state.levels.rain / 100) * 0.6}}>
+            <RainLayer />
+          </div>
+          <span className="mh-demo-drizzle-brand">
+            <AudioLines size={20} aria-hidden="true" />
+            {isId ? 'Rintik' : 'Drizzle'}
+          </span>
         </div>
-        <div className="mh-demo-layer" style={{opacity: state.levels.rain / 100}}>
-          <RainLayer />
-        </div>
-        <div className="mh-demo-panel mh-demo-mixer">
+        <div className="mh-demo-drizzle-mixer">
           <div className="mh-demo-row mh-demo-between">
             <div className="mh-demo-stack-tight">
-              <Text weight="semibold">{isId ? 'Gerimis malam' : 'Night drizzle'}</Text>
-              <Text size="xsm" color="secondary">
-                {isId ? 'Suara latar untuk fokus' : 'Background sound for focus'}
+              <Heading level={2} accessibilityLevel={3} weight="bold">
+                {isId ? 'Hujan di Jakarta' : 'Rain in Jakarta'}
+              </Heading>
+              <Text size="sm" color="secondary">
+                {playing ? (isId ? 'Sedang diputar' : 'Now playing') : isId ? 'Suara latar' : 'Ambient sounds'}
               </Text>
             </div>
             <IconButton
               variant="primary"
-              label={state.playing ? (isId ? 'Jeda' : 'Pause') : isId ? 'Putar' : 'Play'}
-              icon={state.playing ? <Pause size={16} /> : <Play size={16} />}
+              label={state.playing ? (isId ? 'Jeda suara' : 'Pause audio') : isId ? 'Putar suara' : 'Play audio'}
+              icon={state.playing ? <Pause size={18} /> : <Play size={18} />}
               onClick={() => setState(s => ({...s, playing: !s.playing}))}
             />
           </div>
-          {CHANNELS.map(channel => (
-            <Slider
-              key={channel.id}
-              label={channel.label[lang]}
-              min={0}
-              max={100}
-              valueDisplay="none"
-              value={state.levels[channel.id]}
-              onChange={(value: number) =>
-                setState(s => ({...s, levels: {...s.levels, [channel.id]: value}}))
-              }
-            />
-          ))}
+          {CHANNELS.map(channel => {
+            const Icon = channel.icon;
+            return (
+              <div key={channel.id} className="mh-demo-drizzle-channel">
+                <Icon size={17} aria-hidden="true" />
+                <Text size="sm">{channel.label[lang]}</Text>
+                <Slider
+                  label={isId ? `Volume ${channel.label.id.toLowerCase()}` : `${channel.label.en} volume`}
+                  isLabelHidden
+                  min={0}
+                  max={100}
+                  valueDisplay="none"
+                  value={state.levels[channel.id]}
+                  onChange={(value: number) =>
+                    setState(s => ({...s, levels: {...s.levels, [channel.id]: value}}))
+                  }
+                />
+                <Text size="sm" color="secondary" hasTabularNumbers>
+                  {`${state.levels[channel.id]}%`}
+                </Text>
+              </div>
+            );
+          })}
         </div>
       </div>
     </Theme>
@@ -141,10 +163,10 @@ export const ambientMixer: GalleryDemoDefinition = {
   id: 'ambient-mixer',
   collection: 'lifestyle',
   title: {id: 'Mixer suasana', en: 'Ambient mixer'},
-  subtitle: {id: 'Suara latar untuk fokus', en: 'Focus soundscape'},
+  subtitle: {id: 'Suara hujan untuk fokus', en: 'Rain sounds for focus'},
   idea: {
-    id: 'Aplikasi suara latar untuk fokus dengan pengatur volume hujan, angin, dan suasana kafe',
-    en: 'A focus soundscape app with volume mixers for rain, wind and café ambience',
+    id: 'Aplikasi suara latar untuk fokus dengan pengatur volume hujan, angin, dan ombak',
+    en: 'A focus soundscape app with volume mixers for rain, wind and waves',
   },
   components: ['icon-button', 'slider', 'card'],
   loops: [

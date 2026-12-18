@@ -13,17 +13,16 @@ import {
 import {GALLERY_CONCEPTS} from './concepts';
 import {arrangeDemos} from './conceptRules';
 import {ambientMixer} from './demos/ambientMixer';
-import {bakeryRewards} from './demos/bakeryRewards';
-import {carryOnPacker} from './demos/carryOnPacker';
-import {pancakeRecipe} from './demos/pancakeRecipe';
-import {sneakerDesigner} from './demos/sneakerDesigner';
+import {bookACabin} from './demos/bookACabin';
+import {changeABoardingSeat} from './demos/changeABoardingSeat';
 import {starTrail} from './demos/starTrail';
-import {sunsetViewpoints} from './demos/sunsetViewpoints';
 import {leaveApprovals} from './demos/leaveApprovals';
+import {orderACoffee} from './demos/orderACoffee';
 import {pendantLight} from './demos/pendantLight';
 import {projectSetup} from './demos/projectSetup';
 import {salesAnalytics} from './demos/salesAnalytics';
 import {wallpaperStudio} from './demos/wallpaperStudio';
+import {waterAHouseplant} from './demos/waterAHouseplant';
 import {nightScenery, pastelScenery} from './scenery';
 import type {GalleryCollection, GalleryDemo, GalleryDemoDefinition} from './types';
 
@@ -46,17 +45,16 @@ export const COLLECTION_QUOTA = 10;
 /** Every built demo module, in any order: the band arranges them. */
 export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   ambientMixer,
-  bakeryRewards,
-  carryOnPacker,
+  bookACabin,
+  changeABoardingSeat,
   leaveApprovals,
-  pancakeRecipe,
+  orderACoffee,
   pendantLight,
   projectSetup,
   salesAnalytics,
-  sneakerDesigner,
   starTrail,
-  sunsetViewpoints,
   wallpaperStudio,
+  waterAHouseplant,
 ];
 
 /** Resolves a demo against its concept card (backdrop, tone, lead, hue). */

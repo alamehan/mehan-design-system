@@ -123,6 +123,8 @@ export const STUDIO_COPY = {
       aiTitle: 'Bikin versimu di chat AI',
       aiStep1: 'Unduh kit, lalu lampirkan ZIP-nya ke chat AI.',
       aiStep2: 'Salin prompt — ide aplikasi ini sudah terisi.',
+      aiArtNote:
+        'Komponen, warna, dan tata letak berasal dari Mehan DS. Ilustrasi di contoh ini tidak termasuk dalam kit: pakai gambarmu sendiri atau minta AI menggambarnya.',
       copyPrompt: 'Salin prompt',
       promptCopied: 'Prompt tersalin',
       kitReadyToast: 'Kit diunduh — lanjut salin prompt di langkah 2, lalu tempel bersama ZIP di chat AI.',
@@ -295,6 +297,8 @@ export const STUDIO_COPY = {
       aiTitle: 'Make your own in an AI chat',
       aiStep1: 'Download the kit and attach the ZIP to your AI chat.',
       aiStep2: 'Copy the prompt — this app idea is already filled in.',
+      aiArtNote:
+        'Components, colors and layout come from Mehan DS. The illustrations in this example are not part of the kit: use your own pictures or ask the AI to draw them.',
       copyPrompt: 'Copy prompt',
       promptCopied: 'Prompt copied',
       kitReadyToast: 'Kit downloaded — next copy the prompt in step 2 and paste it with the ZIP into your AI chat.',

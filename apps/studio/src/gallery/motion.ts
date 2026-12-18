@@ -72,6 +72,29 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
  * window only when a column boundary is crossed, and runs preview loops only
  * on cards that are intersecting. It never re-renders React per frame.
  */
+/** Tallest and shortest ruler tick, in pixels, and how many ticks the swell spans. */
+const TICK_MAX = 23;
+const TICK_MIN = 9;
+const TICK_REACH = 3;
+
+/**
+ * Swells the ticks around the current position like a magnifier: the nearest
+ * tick is tallest and takes the accent; the rest settle to a short rest height.
+ */
+function drawRulerTicks(ruler: HTMLElement, progress: number) {
+  const ticks = ruler.children;
+  const last = ticks.length - 1;
+  if (last < 1) return;
+  const at = progress * last;
+  for (let i = 0; i <= last; i++) {
+    const tick = ticks[i] as HTMLElement;
+    const distance = Math.abs(at - i);
+    const swell = Math.max(0, 1 - distance / TICK_REACH);
+    tick.style.height = `${Math.round(TICK_MIN + (TICK_MAX - TICK_MIN) * swell)}px`;
+    tick.classList.toggle('is-current', distance < 0.72);
+  }
+}
+
 export class GalleryMotionEngine {
   private pos = 0;
   private speed = 0;
@@ -87,6 +110,8 @@ export class GalleryMotionEngine {
   private requestedStart = Number.NaN;
   private rows: Array<HTMLElement | null> = [];
   private ruler: HTMLElement | null = null;
+  /** Last ruler position drawn, in hundredths; the ticks only change when it does. */
+  private rulerStep = -1;
   private raf = 0;
   private lastT = 0;
   private cycleColumns = 1;
@@ -116,6 +141,7 @@ export class GalleryMotionEngine {
 
   attachRuler(el: HTMLElement | null) {
     this.ruler = el;
+    this.rulerStep = -1;
     if (el) this.apply();
   }
 
@@ -385,7 +411,11 @@ export class GalleryMotionEngine {
     }
     if (this.ruler) {
       const progress = mod(this.pos / pitch, this.cycleColumns) / this.cycleColumns;
-      this.ruler.style.setProperty('--gallery-progress', progress.toFixed(4));
+      const step = Math.round(progress * 100);
+      if (step !== this.rulerStep) {
+        this.rulerStep = step;
+        drawRulerTicks(this.ruler, progress);
+      }
     }
     const want = this.desiredStart();
     if (want !== this.requestedStart) {

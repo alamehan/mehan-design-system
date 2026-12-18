@@ -1,5 +1,5 @@
 import React from 'react';
-import {Avatar, Badge, Button, IconButton, Text} from '@astryxdesign/core';
+import {Avatar, Badge, Button, Heading, IconButton, Text} from '@astryxdesign/core';
 import {MehanEmptyState} from '@mehan/astryx';
 import {CalendarCheck, Check, X} from 'lucide-react';
 import {useDemoState} from '../runtime';
@@ -60,9 +60,7 @@ function LeaveApprovalsDemo({lang}: GalleryDemoProps) {
             </span>
             <div className="mh-demo-stack-tight">
               <Text size="xsm" color="secondary">Crewline</Text>
-              <Text size="lg" weight="bold">
-                {isId ? 'Permintaan cuti' : 'Leave requests'}
-              </Text>
+              <Heading level={2} accessibilityLevel={3}>{isId ? 'Permintaan cuti' : 'Leave requests'}</Heading>
             </div>
           </div>
           {pending.length > 0 ? (

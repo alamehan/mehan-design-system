@@ -1,5 +1,5 @@
 import React from 'react';
-import {Badge, Button, ProgressBar, Text} from '@astryxdesign/core';
+import {Badge, Button, Heading, ProgressBar, Text} from '@astryxdesign/core';
 import {Theme} from '@astryxdesign/core/theme';
 import {Lightbulb, Sparkles} from 'lucide-react';
 import {useDemoState, useGalleryEnvironment} from '../runtime';
@@ -103,7 +103,7 @@ function StarTrailDemo({lang}: GalleryDemoProps) {
         </div>
         <div className="mh-demo-panel mh-demo-star-panel">
           <div className="mh-demo-stack-tight">
-            <Text weight="bold">{isId ? 'Rasi Rubah' : 'The Fox'}</Text>
+            <Heading level={3}>{isId ? 'Rasi Rubah' : 'The Fox'}</Heading>
             <Text size="xsm" color="secondary">
               {isComplete
                 ? isId

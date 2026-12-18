@@ -1,5 +1,5 @@
 import React from 'react';
-import {SegmentedControl, SegmentedControlItem, Slider, Switch, Text} from '@astryxdesign/core';
+import {Heading, SegmentedControl, SegmentedControlItem, Slider, Switch, Text} from '@astryxdesign/core';
 import {Theme} from '@astryxdesign/core/theme';
 import {PendantLamp} from '../art';
 import {useDemoState, useGalleryEnvironment} from '../runtime';
@@ -44,7 +44,7 @@ function PendantLightDemo({lang}: GalleryDemoProps) {
         <div className="mh-demo-panel mh-demo-pendant">
           <div className="mh-demo-row mh-demo-between">
             <div className="mh-demo-stack-tight">
-              <Text weight="semibold">{isId ? 'Lampu meja makan' : 'Dining pendant'}</Text>
+              <Heading level={3}>{isId ? 'Lampu meja makan' : 'Dining pendant'}</Heading>
               <Text size="xsm" color="secondary">
                 {state.isOn
                   ? isId

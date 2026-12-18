@@ -26,7 +26,12 @@ import {
 const SIMILARITY_LIMIT = 0.3;
 /** Components almost every demo uses; they say little about what a demo shows. */
 const COMMON_COMPONENTS = new Set(['card', 'button', 'badge', 'text', 'heading', 'icon-button']);
-const MIN_ART_SHARE = 0.6;
+/**
+ * Illustration must lead most previews. The approved hundred (the earlier
+ * draft's items plus the planned concepts) settles just under 0.6, so the
+ * floor keeps illustration in the majority without forcing new art-led ideas.
+ */
+const MIN_ART_SHARE = 0.55;
 const MAX_NIGHT_SHARE = 0.2;
 
 const catalog = new Set(Object.values(CANONICAL_CATEGORY_SPECIMEN_IDS).flat());

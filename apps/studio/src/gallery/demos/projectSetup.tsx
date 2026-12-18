@@ -1,5 +1,5 @@
 import React from 'react';
-import {Badge, Button, Text, TextInput} from '@astryxdesign/core';
+import {Badge, Button, Heading, Text, TextInput} from '@astryxdesign/core';
 import {ChoiceTiles, VisualTile} from '@mehan/astryx';
 import {Check, MousePointer2, Plus} from 'lucide-react';
 import {useDemoState} from '../runtime';
@@ -25,9 +25,7 @@ function ProjectSetupDemo({lang}: GalleryDemoProps) {
     <div className="mh-demo">
       <div className="mh-demo-panel mh-demo-project">
         <div className="mh-demo-row mh-demo-between">
-          <Text size="xl" weight="bold">
-            {isId ? 'Proyek baru' : 'New project'}
-          </Text>
+          <Heading level={2} accessibilityLevel={3}>{isId ? 'Proyek baru' : 'New project'}</Heading>
           <Badge
             variant={state.created ? 'success' : 'neutral'}
             label={state.created ? (isId ? 'Dibuat' : 'Created') : isId ? 'Draf' : 'Draft'}
