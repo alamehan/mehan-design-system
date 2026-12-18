@@ -30,6 +30,7 @@ import {
   generatePortableReferenceHtml,
   listZipEntryPaths,
   readZipArchive,
+  sanitizeAppIdea,
 } from '@mehan/portable';
 import {
   DEFAULT_SEED_CONFIG,
@@ -494,6 +495,23 @@ describe('@mehan/dna optical depth, silky button physics & WCAG AA contrast laws
 
     const splitMeta = MEHAN_ASTRYX_CATALOG.find(c => c.name === 'SplitButton');
     expect(splitMeta?.props.some(p => p.name === 'icon')).toBe(true);
+  });
+
+  it('pre-fills the App idea line from a sanitized appIdea and stays byte-identical without one', () => {
+    const base = {atmosphere: 'porcelain', accent: 'blueberry'} as const;
+    const plain = generateChatAiZipPrompt(base);
+    expect(generateChatAiZipPrompt({...base, appIdea: undefined})).toBe(plain);
+    expect(generateChatAiZipPrompt({...base, appIdea: '   '})).toBe(plain);
+
+    const filled = generateChatAiZipPrompt({...base, appIdea: 'Cabin booking app for weekend stays'});
+    expect(filled).toContain(
+      '- **App idea** *(e.g., Team HRIS for 200 employees, or Cafe POS)*: Cabin booking app for weekend stays\n',
+    );
+    expect(filled.replace(': Cabin booking app for weekend stays\n', ': \n')).toBe(plain);
+
+    expect(sanitizeAppIdea('Plant care\n(watering)  `tracker`')).toBe('Plant care watering tracker');
+    expect(sanitizeAppIdea('x'.repeat(400))).toHaveLength(240);
+    expect(sanitizeAppIdea(undefined)).toBe('');
   });
 
   it('locks standalone Chat AI prompt slots, UX & Interface Writing contract, broad mobile rules, and golden reference HTML', () => {

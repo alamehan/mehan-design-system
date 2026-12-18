@@ -65,21 +65,47 @@ export interface MehanPortableKitOptions extends MehanAiKitOptions {
   fontFiles?: Readonly<Record<string, Uint8Array | string>>;
   /** Optional evergreen `mehan-portable.tgz` raw URL for zero-clone `npx ... mehan doctor .` docs. */
   portableTarballUrl?: string;
+  /**
+   * Optional one-line app idea pre-filled after the **App idea** line of the
+   * `### Build This Application` brief. Honoured by `generateChatAiZipPrompt` only.
+   * Line breaks, backticks and parentheses are removed (the brief treats `(...)` as a
+   * hint the AI must ignore), whitespace is collapsed, and the text is capped at
+   * {@link APP_IDEA_MAX_LENGTH} characters. Omitted or blank keeps the brief unchanged.
+   */
+  appIdea?: string;
+}
+
+/** Maximum length of a pre-filled `appIdea` line. */
+export const APP_IDEA_MAX_LENGTH = 240;
+
+/** Normalises a pre-filled app idea into one safe brief line (see `appIdea`). */
+export function sanitizeAppIdea(appIdea: string | undefined): string {
+  if (!appIdea) return '';
+  return appIdea
+    .replace(/[\r\n`()]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, APP_IDEA_MAX_LENGTH)
+    .trim();
 }
 
 const DEFAULT_CDN_BASE_URL = 'https://alamehan.github.io/mehan-design-system/cdn';
 const DEFAULT_PORTABLE_TGZ_URL =
   'https://github.com/alamehan/mehan-design-system/raw/main/release/mehan-portable.tgz';
 
-const BUILD_THIS_APPLICATION_SLOT = `### Build This Application
+function buildThisApplicationSlot(appIdea?: string): string {
+  return `### Build This Application
 > Write your app idea after \`:\` on the first line. Leave any optional line blank after \`:\` (or delete it) to keep the Mehan kit defaults.
 > **AI rule:** Text inside \`(...)\` is only a hint for the user—NEVER apply anything inside \`(...)\` unless the user explicitly writes it after \`:\`.
 
-- **App idea** *(e.g., Team HRIS for 200 employees, or Cafe POS)*: 
+- **App idea** *(e.g., Team HRIS for 200 employees, or Cafe POS)*: ${sanitizeAppIdea(appIdea)}
 - **Main pages / features** *(optional — e.g., Dashboard, Employees, Attendance, Payroll)*: 
 - **Language & currency** *(optional — e.g., Bahasa Indonesia · IDR · WIB, or English · USD)*: 
 - **Layout style** *(optional — e.g., Sidebar dashboard, 3-column workspace, or compact single page)*: 
 - **Special requests / overrides** *(optional — e.g., Start in Dark mode, no emojis, slightly bigger buttons & inputs)*: `;
+}
+
+const BUILD_THIS_APPLICATION_SLOT = buildThisApplicationSlot();
 
 // Worst-case luminance anchors across all 8 atmospheres so standalone
 // `:root[data-accent="<id>"]` clears WCAG 2.2 AA (>= 4.5:1) on EVERY atmosphere!
@@ -2054,6 +2080,7 @@ function buildChatAiZipPromptBody(
   dna: ResolvedMehanDna,
   defaultMode: 'light' | 'dark',
   googleFontsUrl: string | null,
+  appIdea?: string,
 ): string {
   const fontsSnippet = googleFontsUrl
     ? `  <link rel="preconnect" href="https://fonts.googleapis.com" />\n  <link rel="stylesheet" href="${googleFontsUrl}" />`
@@ -2081,7 +2108,7 @@ ${fontsSnippet}
   4. Flow-Safe UX, Empty States & Consequence Dialogs: Preserve 100% of user tasks without hiding frequent controls behind extra menus; keep \`<= 1\` \`.mh-btn-primary\` per decision group; use \`.mh-empty\` + \`<div class="mh-empty-scene" data-mh-empty-scene="workbench|canvas|document|atlas|media|vault"></div>\` with zero \`dashed\` borders and \`<= 2\` top-level buttons (group extra samples in \`.mh-split\`); irreversible/state-replacing confirmations use \`<dialog class="mh-modal" role="alertdialog">\` + \`<div data-mh-vignette="delete|reset|replace|restore"></div>\` with no header \`✕\` button and scroll inside \`.mh-scroll-body\`.
   5. Responsive Mobile (\`360px–375px\`) to Desktop (\`1366px+\`): stack multi-column grids/panes \`< 768px\`, release \`100dvh\` locks at \`<= 768px\` & \`<= 560px\` (\`200%\` zoom), wrap wide data in \`.mh-table-wrap\` / \`.mh-chip-row-scroll\`, cap sticky mobile headers at \`<= 240px\`, keep touch targets \`>= 44px\` on coarse-pointer/touch screens with \`16px\` inputs (already automatic via \`@media (pointer: coarse)\` in \`mehan-theme.css\`—do NOT inflate desktop control heights unless requested under **Special requests / overrides**), clamp popovers/menus, ensure \`0px\` outer/inner horizontal overflow, and verify \`window.MehanPortable.audit()\` returns \`{ ok: true, issues: [] }\`.
 
-${BUILD_THIS_APPLICATION_SLOT}
+${buildThisApplicationSlot(appIdea)}
 `;
 }
 
@@ -2108,7 +2135,7 @@ export function generateChatAiZipPrompt(
           dna.typography.bodyFamily,
           dna.typography.monoFamily,
         ]);
-  return buildChatAiZipPromptBody(dna, defaultMode, googleFontsUrl);
+  return buildChatAiZipPromptBody(dna, defaultMode, googleFontsUrl, options?.appIdea);
 }
 
 function buildChatAiZipPromptMarkdown(

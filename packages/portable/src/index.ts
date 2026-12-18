@@ -13,6 +13,7 @@ export {
   type GeneratePortableFontsCssOptions,
 } from './fonts';
 export {
+  APP_IDEA_MAX_LENGTH,
   KNOWN_PORTABLE_CLASSES,
   MEHAN_PORTABLE_RUNTIME_JS,
   MEHAN_PORTABLE_RUNTIME_MIN_JS,
@@ -26,6 +27,7 @@ export {
   generatePortableKitZip,
   generatePortableReferenceHtml,
   generateStarterCdnHtml,
+  sanitizeAppIdea,
   type MehanAiKitOptions,
   type MehanConsumerRulesOptions,
   type MehanPortableCssOptions,
