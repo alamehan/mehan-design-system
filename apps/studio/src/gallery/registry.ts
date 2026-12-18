@@ -13,6 +13,12 @@ import {
 import {GALLERY_CONCEPTS} from './concepts';
 import {arrangeDemos} from './conceptRules';
 import {ambientMixer} from './demos/ambientMixer';
+import {shapeAnEasingCurve} from './demos/shapeAnEasingCurve';
+import {testATypeface} from './demos/testATypeface';
+import {mixAGradient} from './demos/mixAGradient';
+import {programADrumLoop} from './demos/programADrumLoop';
+import {setARoomTemperature} from './demos/setARoomTemperature';
+import {balanceHomeEnergy} from './demos/balanceHomeEnergy';
 import {logADailyHabit} from './demos/logADailyHabit';
 import {voteInAPoll} from './demos/voteInAPoll';
 import {playAMiniSynth} from './demos/playAMiniSynth';
@@ -64,6 +70,7 @@ export const COLLECTION_QUOTA = 10;
 export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   ambientMixer,
   assignMeetingActions,
+  balanceHomeEnergy,
   bookACabin,
   changeABoardingSeat,
   checkAWallet,
@@ -73,19 +80,24 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   inviteATeammate,
   leaveApprovals,
   logADailyHabit,
+  mixAGradient,
   orderACoffee,
   pendantLight,
   pickAnAppAccent,
   playAMiniSynth,
   positionACover,
+  programADrumLoop,
   projectSetup,
   reviewCloudStorage,
   runAFocusTimer,
   salesAnalytics,
   scheduleAnAppointment,
+  setARoomTemperature,
   setNotificationChannels,
+  shapeAnEasingCurve,
   shuffleAPalette,
   starTrail,
+  testATypeface,
   trackWeeklyRuns,
   voteInAPoll,
   wallpaperStudio,

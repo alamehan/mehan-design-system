@@ -1545,6 +1545,326 @@
   transform-origin: center;
 }
 
+/* shape-an-easing-curve — dark Theme; the plot is a drawing with draggable handles. */
+.mh-demo-curve {
+  gap: 10px;
+}
+
+.mh-demo-curve-plot {
+  position: relative;
+  border-radius: 10px;
+  background:
+    radial-gradient(color-mix(in oklab, var(--color-text-secondary) 40%, transparent) 1px, transparent 1.1px) center / 13px 13px,
+    var(--mehan-socket, var(--color-background-muted));
+}
+
+.mh-demo-curve-plot > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.mh-demo-curve-arm {
+  fill: none;
+  stroke: var(--color-text-secondary);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.6;
+}
+
+.mh-demo-curve-line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.mh-demo-curve-end {
+  fill: var(--color-text-primary);
+}
+
+.mh-demo-curve-handle {
+  fill: var(--color-background-card);
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mh-demo-curve-out {
+  gap: 14px;
+}
+
+.mh-demo-curve-out > :first-child {
+  flex: none;
+}
+
+.mh-demo-curve-runway {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  margin: 0 7px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--color-accent) 25%, transparent);
+}
+
+.mh-demo-curve-runway > span {
+  position: absolute;
+  inset: 0 14px 0 0;
+}
+
+.mh-demo-curve-runway i {
+  position: absolute;
+  top: -4px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.mh-demo-curve-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 18px;
+}
+
+.mh-demo-curve-slider,
+.mh-demo-type-slider,
+.mh-demo-gradient-angle,
+.mh-demo-beat-tempo {
+  gap: 8px;
+}
+
+.mh-demo-curve-slider > :nth-child(2),
+.mh-demo-type-slider > :nth-child(2),
+.mh-demo-gradient-angle > :nth-child(2),
+.mh-demo-beat-tempo > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* test-a-typeface */
+.mh-demo-type {
+  gap: 10px;
+}
+
+.mh-demo-type-specimen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 12px;
+  color: var(--color-text-primary);
+  background: color-mix(in oklab, var(--color-accent) 12%, var(--color-background-card));
+}
+
+.mh-demo-type-specimen > span {
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.mh-demo-type-caret {
+  width: 2px;
+  height: 46px;
+  margin-left: 4px;
+  background: var(--color-accent);
+}
+
+.mh-demo-type-row {
+  gap: 8px;
+}
+
+.mh-demo-type-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.mh-demo-type-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* mix-a-gradient — the wash is the content being made. */
+.mh-demo-gradient {
+  gap: 10px;
+}
+
+.mh-demo-wash {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 104px;
+  padding: 10px;
+  overflow: hidden;
+  border-radius: 11px;
+}
+
+.mh-demo-wash-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.mh-demo-wash-stops {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 40px;
+  background: color-mix(in oklab, var(--color-background-card) 80%, transparent);
+}
+
+.mh-demo-wash-stops > i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.mh-demo-gradient-code {
+  gap: 8px;
+}
+
+.mh-demo-gradient-code > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* program-a-drum-loop — dark Theme. */
+.mh-demo-beat {
+  gap: 12px;
+}
+
+.mh-demo-seq {
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+
+.mh-demo-seq-row {
+  display: grid;
+  grid-template-columns: 46px repeat(8, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+}
+
+.mh-demo-seq-step {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.mh-demo-seq-step[data-now='true'] {
+  background: color-mix(in oklab, var(--color-accent) 28%, transparent);
+}
+
+.mh-demo-seq-cursor {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50px;
+  width: calc((100% - 50px) / 8);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  pointer-events: none;
+}
+
+/* set-a-room-temperature */
+.mh-demo-thermo {
+  gap: 8px;
+}
+
+.mh-demo-thermo-dial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+
+.mh-demo-thermo-gauge {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.mh-demo-thermo-glow {
+  position: absolute;
+  top: -6px;
+  width: 144px;
+  height: 144px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-accent) 24%, transparent) 40%, transparent 70%);
+  pointer-events: none;
+}
+
+.mh-demo-thermo-dial[data-tone='warning'] .mh-demo-thermo-glow {
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-warning) 26%, transparent) 40%, transparent 70%);
+}
+
+.mh-demo-thermo-dial[data-tone='success'] .mh-demo-thermo-glow {
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-success) 22%, transparent) 40%, transparent 70%);
+}
+
+.mh-demo-thermo-status {
+  justify-content: center;
+  gap: 4px;
+  color: var(--color-text-secondary);
+}
+
+/* balance-home-energy */
+.mh-demo-energy {
+  gap: 10px;
+}
+
+.mh-demo-energy-sun {
+  display: inline-flex;
+}
+
+.mh-demo-energy-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mh-demo-energy-total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mh-demo-energy-value {
+  font: 700 26px/1.1 var(--font-family-heading);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.mh-demo-energy-loads {
+  display: flex;
+  flex-direction: column;
+}
+
+.mh-demo-energy-load {
+  gap: 8px;
+  min-height: 34px;
+}
+
+.mh-demo-energy-load + .mh-demo-energy-load {
+  border-top: 1px solid var(--color-border);
+}
+
+.mh-demo-energy-load > svg {
+  color: var(--color-text-secondary);
+}
+
+.mh-demo-energy-load > :nth-child(3) {
+  margin-left: auto;
+}
+
 /* water-a-houseplant */
 .mh-demo-sprout {
   gap: 10px;
