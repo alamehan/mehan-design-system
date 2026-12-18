@@ -65,7 +65,7 @@ function previewOverflow(page: Page) {
     for (const canvas of document.querySelectorAll<HTMLElement>('.mh-gallery-canvas')) {
       const box = canvas.getBoundingClientRect();
       for (const el of canvas.querySelectorAll<HTMLElement>('*')) {
-        if (el.closest('.mh-demo-layer, .mh-demo-lamp') || isHidden(el)) continue;
+        if (el.closest('.mh-demo-layer') || isHidden(el)) continue;
         const r = el.getBoundingClientRect();
         let [left, top, right, bottom] = [r.left, r.top, r.right, r.bottom];
         // Clipping inside the interface counts (a slider track hides its own fill); the demo's own
@@ -215,7 +215,7 @@ test.describe('Showcase gallery on the Overview page', () => {
         JSON.stringify({speed: 'fast', hover, direction: 'left', cardMotion: true}),
       );
       await openStudio(page, 'id');
-      // Moving cards never settle, so point at the centre of one fully in view instead of waiting.
+      // Moving cards never settle, so point at the center of one fully in view instead of waiting.
       const point = await page.evaluate(() => {
         const vp = document.querySelector('[data-gallery-viewport]')!.getBoundingClientRect();
         const r = [...document.querySelectorAll('.mh-gallery-card')]

@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Heading, IconButton, Kbd, SegmentedControl, SegmentedControlItem, Slider, Text} from '@astryxdesign/core';
+import {Heading, IconButton, Kbd, SegmentedControl, SegmentedControlItem, Slider} from '@astryxdesign/core';
 import {Theme} from '@astryxdesign/core/theme';
 import {AudioWaveform, Volume2, VolumeX} from 'lucide-react';
 import {DemoCard} from '../DemoCard';
@@ -153,13 +153,11 @@ function PlayAMiniSynthDemo({mode, lang}: GalleryDemoProps) {
               isLabelHidden
               min={0}
               max={100}
-              valueDisplay="none"
+              valueDisplay="text"
+              formatValue={(v: number) => (state.isMuted ? (isId ? 'Bisu' : 'Muted') : `${v}%`)}
               value={state.level}
               onChange={(level: number) => setState(s => ({...s, level, isMuted: false}))}
             />
-            <Text size="sm" hasTabularNumbers>
-              {state.isMuted ? (isId ? 'Bisu' : 'Muted') : `${state.level}%`}
-            </Text>
           </div>
         </DemoCard>
       </div>

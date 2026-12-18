@@ -46,17 +46,17 @@ export function conceptDescription(concept: ConceptLike): Set<string> {
   return conceptTokens(`${concept.title} ${concept.subject} ${concept.motif} ${concept.preview}`);
 }
 
-export interface Neighbour {
+export interface Neighbor {
   id: string;
   score: number;
 }
 
 /** The most similar other concepts, highest similarity first. */
-export function nearestNeighbours(
+export function nearestNeighbors(
   concept: ConceptLike,
   others: readonly ConceptLike[],
   count = 3,
-): Neighbour[] {
+): Neighbor[] {
   const own = conceptDescription(concept);
   return others
     .filter(other => other.id !== concept.id)
@@ -75,14 +75,14 @@ export interface ArrangeItem {
   hue: number;
 }
 
-/** Smallest distance between two hue offsets on the colour wheel. */
+/** Smallest distance between two hue offsets on the color wheel. */
 export function hueDistance(a: number, b: number): number {
   const d = Math.abs((((a - b) % 360) + 360) % 360);
   return Math.min(d, 360 - d);
 }
 
-/** Minimum hue distance between light neighbours in the same row. */
-export const MIN_NEIGHBOUR_HUE = 40;
+/** Minimum hue distance between light neighbors in the same row. */
+export const MIN_NEIGHBOR_HUE = 40;
 
 /**
  * Cells show item `(2c + row) mod n`, so `i` and `i + 2` sit side by side in a
@@ -94,7 +94,7 @@ function pairPenalty(a: ArrangeItem, b: ArrangeItem, sameRow: boolean): {hard: n
   if (a.tone === 'night' && b.tone === 'night') hard += 1;
   if (sameRow) {
     if (a.collection === b.collection) hard += 1;
-    if (a.tone === 'light' && b.tone === 'light' && hueDistance(a.hue, b.hue) < MIN_NEIGHBOUR_HUE) hard += 1;
+    if (a.tone === 'light' && b.tone === 'light' && hueDistance(a.hue, b.hue) < MIN_NEIGHBOR_HUE) hard += 1;
     if (a.lead === b.lead) soft += 1;
   }
   return {hard, soft};
@@ -116,7 +116,7 @@ export function arrangementViolations<T extends ArrangeItem>(order: readonly T[]
       if (a.tone === 'night' && b.tone === 'night') issues.push(`night beside night: ${a.id} / ${b.id}`);
       if (!sameRow) continue;
       if (a.collection === b.collection) issues.push(`same collection in a row: ${a.id} / ${b.id}`);
-      if (a.tone === 'light' && b.tone === 'light' && hueDistance(a.hue, b.hue) < MIN_NEIGHBOUR_HUE) {
+      if (a.tone === 'light' && b.tone === 'light' && hueDistance(a.hue, b.hue) < MIN_NEIGHBOR_HUE) {
         issues.push(`similar backdrops in a row: ${a.id} / ${b.id}`);
       }
     }

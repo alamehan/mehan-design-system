@@ -7,12 +7,17 @@ import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
 const CAPACITY = 100;
 
-/** Each category takes a data colour from the kit's categorical palette. */
+/** Each category takes a data color from the kit's categorical palette. */
+/** A file name; a name that reads differently in Indonesian carries both. */
+type FileName = string | {id: string; en: string};
+
+const fileName = (file: FileName, lang: GalleryDemoProps['lang']) => (typeof file === 'string' ? file : file[lang]);
+
 const BUCKETS: ReadonlyArray<{
   icon: LucideIcon;
   label: {id: string; en: string};
   color: string;
-  files: ReadonlyArray<readonly [string, number]>;
+  files: ReadonlyArray<readonly [FileName, number]>;
 }> = [
   {
     icon: Image,
@@ -24,17 +29,25 @@ const BUCKETS: ReadonlyArray<{
     icon: FileText,
     label: {id: 'Dokumen', en: 'Documents'},
     color: 'var(--color-data-categorical-purple)',
-    files: [['Research.pdf', 10], ['Proposal.pdf', 7], ['Guide.pdf', 4]],
+    files: [
+      [{id: 'Riset.pdf', en: 'Research.pdf'}, 10],
+      ['Proposal.pdf', 7],
+      [{id: 'Panduan.pdf', en: 'Guide.pdf'}, 4],
+    ],
   },
   {
     icon: Music2,
     label: {id: 'Audio', en: 'Audio'},
     color: 'var(--color-data-categorical-orange)',
-    files: [['Rain.wav', 4], ['Morning.wav', 3], ['Waves.wav', 2]],
+    files: [
+      [{id: 'Hujan.wav', en: 'Rain.wav'}, 4],
+      [{id: 'Pagi.wav', en: 'Morning.wav'}, 3],
+      [{id: 'Ombak.wav', en: 'Waves.wav'}, 2],
+    ],
   },
 ];
 
-const size = (files: ReadonlyArray<readonly [string, number]>) => files.reduce((sum, [, gb]) => sum + gb, 0);
+const size = (files: ReadonlyArray<readonly [FileName, number]>) => files.reduce((sum, [, gb]) => sum + gb, 0);
 const USED = BUCKETS.reduce((sum, b) => sum + size(b.files), 0);
 
 interface StorageState {
@@ -43,7 +56,7 @@ interface StorageState {
 
 /**
  * Stacked usage bar: one segment per category, or, inside a category, one
- * shade of its colour per file.
+ * shade of its color per file.
  */
 function UsageBar({
   parts,
@@ -119,10 +132,10 @@ function ReviewCloudStorageDemo({lang}: GalleryDemoProps) {
         </div>
         <List density="compact">
           {bucket
-            ? bucket.files.map(([name, gb]) => (
+            ? bucket.files.map(([file, gb]) => (
                 <ListItem
-                  key={name}
-                  label={name}
+                  key={fileName(file, 'en')}
+                  label={fileName(file, lang)}
                   startContent={<bucket.icon size={17} aria-hidden="true" />}
                   endContent={
                     <Text size="sm" color="secondary" hasTabularNumbers>

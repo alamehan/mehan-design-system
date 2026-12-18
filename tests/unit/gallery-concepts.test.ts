@@ -7,7 +7,7 @@ import {
   conceptDescription,
   conceptFingerprint,
   jaccard,
-  nearestNeighbours,
+  nearestNeighbors,
 } from '../../apps/studio/src/gallery/conceptRules';
 import {
   COLLECTION_QUOTA,
@@ -19,7 +19,7 @@ import {
 /**
  * The Showcase concept gate. Every idea, approved concept and built demo must
  * be unique, balanced and ready for its stage. `pnpm gallery:ideas` runs this
- * file and also prints each open concept's nearest neighbours.
+ * file and also prints each open concept's nearest neighbors.
  */
 
 /** Description similarity at or above this is a near-duplicate. */
@@ -127,10 +127,10 @@ describe('Showcase concept gate', () => {
     expect(arrangeDemos(GALLERY_DEMOS).map(d => d.id)).toEqual(GALLERY_DEMOS.map(d => d.id));
   });
 
-  it.runIf(isReport)('reports nearest neighbours and component coverage', () => {
+  it.runIf(isReport)('reports nearest neighbors and component coverage', () => {
     const open = GALLERY_CONCEPTS.filter(c => c.status !== 'built');
     const lines = open.map(c => {
-      const near = nearestNeighbours(c, GALLERY_CONCEPTS)
+      const near = nearestNeighbors(c, GALLERY_CONCEPTS)
         .map(n => `${n.id} ${n.score.toFixed(2)}`)
         .join(', ');
       return `  [${c.status}] ${c.id} (${c.collection}) → ${near}`;
@@ -145,7 +145,7 @@ describe('Showcase concept gate', () => {
       [
         `Showcase concepts: ${GALLERY_CONCEPTS.length} (built ${GALLERY_DEMO_MODULES.length})`,
         `By collection (built/planned, quota ${COLLECTION_QUOTA}): ${byCollection.join(' · ')}`,
-        `Nearest neighbours (limit ${SIMILARITY_LIMIT}):`,
+        `Nearest neighbors (limit ${SIMILARITY_LIMIT}):`,
         ...lines,
         `Catalog specimens not yet in any approved or built concept: ${unused.length}`,
       ].join('\n'),

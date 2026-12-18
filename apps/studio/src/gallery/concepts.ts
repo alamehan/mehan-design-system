@@ -23,7 +23,7 @@ export interface GalleryConcept {
   motif: string;
   /** `art`: led by an illustration. `ui`: led by interface (form, list, chart). */
   lead: 'art' | 'ui';
-  /** `night` scenes keep a dark backdrop in both colour modes. */
+  /** `night` scenes keep a dark backdrop in both color modes. */
   tone: 'light' | 'night';
   /** Backdrop hue offset from the active accent, in degrees. */
   hue: number;
@@ -122,7 +122,7 @@ export const GALLERY_CONCEPTS: readonly GalleryConcept[] = [
     tone: 'night',
     hue: 0,
     preview: 'A pendant lamp casts a warm cone across a dark room, with its controls laid over the scene.',
-    interaction: 'Switch the lamp, choose its colour and set the brightness; adjusting turns it back on.',
+    interaction: 'Switch the lamp, choose its color and set the brightness; adjusting turns it back on.',
     loop: 'The lamp sways gently.',
     status: 'built',
   },
@@ -1146,7 +1146,7 @@ export const GALLERY_CONCEPTS: readonly GalleryConcept[] = [
     lead: 'ui',
     tone: 'light',
     hue: -35,
-    preview: "A miniature app window shows its accent and surface beside a row of colour gems.",
+    preview: "A miniature app window shows its accent and surface beside a row of color gems.",
     interaction: "Pick an accent and a surface. The miniature app updates without changing the gallery theme.",
     loop: "A highlight sweeps across the chosen gem.",
     status: 'built',
@@ -1191,7 +1191,7 @@ export const GALLERY_CONCEPTS: readonly GalleryConcept[] = [
     lead: 'ui',
     tone: 'light',
     hue: -52,
-    preview: "A storage meter splits photos, documents and videos into coloured bars.",
+    preview: "A storage meter splits photos, documents and videos into colored bars.",
     interaction: "Open a category to see which collections take up the most space.",
     loop: "The used-space bar shimmers once.",
     status: 'built',
@@ -1386,8 +1386,8 @@ export const GALLERY_CONCEPTS: readonly GalleryConcept[] = [
     lead: 'art',
     tone: 'light',
     hue: -110,
-    preview: "A strip of five colours with swatches to pick one and copy its hex value.",
-    interaction: "Select a swatch to see its value, shuffle to try another palette and copy the colours.",
+    preview: "A strip of five colors with swatches to pick one and copy its hex value.",
+    interaction: "Select a swatch to see its value, shuffle to try another palette and copy the colors.",
     loop: "The swatches shimmer in turn.",
     status: 'built',
   },
@@ -1401,8 +1401,8 @@ export const GALLERY_CONCEPTS: readonly GalleryConcept[] = [
     lead: 'art',
     tone: 'light',
     hue: -70,
-    preview: "A quilt of geometric tiles in one colour family.",
-    interaction: "Shuffle the tiles, choose a colour family and save the pattern as a vector file.",
+    preview: "A quilt of geometric tiles in one color family.",
+    interaction: "Shuffle the tiles, choose a color family and save the pattern as a vector file.",
     loop: "One tile rotates a quarter turn.",
     status: 'built',
   },
@@ -1446,7 +1446,7 @@ export const GALLERY_CONCEPTS: readonly GalleryConcept[] = [
     lead: 'art',
     tone: 'light',
     hue: 50,
-    preview: "A wide gradient wash with its colour stops and the CSS line below.",
+    preview: "A wide gradient wash with its color stops and the CSS line below.",
     interaction: "Rotate the gradient, switch palettes and copy the CSS.",
     loop: "The gradient wash sways slightly.",
     status: 'built',

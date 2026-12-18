@@ -8,11 +8,11 @@ Run with the `final-polish` skill. This file holds the Showcase's decisions; the
 |---|---|---|
 | 1 Inventory | done | § Inventory |
 | 2 Rubric ⏸ | approved by the owner | § Words, § Rubric |
-| 3 Audit ⏸ | done, waiting for the owner | § Findings; `.showcase-audit/index.html`, `.showcase-audit/walk/` |
-| 4 Fix | todo | |
-| 5 Guard | todo | |
-| 6 Verify | todo | |
-| 7 Report ⏸ | todo | |
+| 3 Audit ⏸ | done, findings approved by the owner | § Findings; `.showcase-audit/index.html`, `.showcase-audit/walk/` |
+| 4 Fix | done | § Findings, column Status |
+| 5 Guard | done | `tests/unit/gallery-polish.test.ts`; each assertion seen failing once with its rule broken |
+| 6 Verify | done | `pnpm verify` passed; audit and walkthrough rerun clean, except F12 |
+| 7 Report ⏸ | waiting for the owner | |
 
 ## Done when (per area)
 
@@ -96,7 +96,7 @@ The owner's terms. Retired words must not appear in the product, the code commen
 | R3 | UI | Every demo title is `<Heading level={2} accessibilityLevel={3} weight="bold">` | The same thing looks the same; `GUIDE.md` already says so | unit test over `demos/*.tsx` | a display-size price or figure that is not the title (named in the test) |
 | R4 | UI | A slider that shows its value uses the Slider's own `valueDisplay="text"` with `formatValue`; a hand-made value next to it is not allowed | One value pattern; the kit's own display stays accessible | unit test: a `valueDisplay="none"` slider is listed as an exception | sliders whose value is drawn by the scene (named in the test) |
 | R5 | UI | Every control is a kit component in its own variant; interface colours, radii and shadows are tokens; literal colours only inside illustration | The Showcase must not pretend | Doctor + art gate + manual read of the contact sheet | illustrations (`GUIDE.md` › Illustrations) |
-| R6 | UI | A status means the same badge everywhere: success = done or connected, info = waiting or scheduled, warning = needs attention, neutral = a plain label | Colour must carry meaning | audit probe over every live state | — |
+| R6 | UI | A status means the same badge everywhere: success = done, connected, or a positive change or reading; info = waiting or scheduled; warning = needs attention; neutral = a plain label or a count | Colour must carry meaning | audit probe over every live state | — |
 | R7 | UI | Each demo fits the 440 × 300 canvas and the 375 px dialog; nothing cut, nothing overlapping a control | Broken previews are the first thing visitors see | e2e `previewOverflow` (existing) + contact sheet | — |
 | R8 | UI | Loops animate HTML elements only, with `transform` and `opacity`, seamless | Smooth, cheap motion | unit loop gate + e2e `nonHtmlTargets` (existing) | — |
 | R9 | Copy | Every visible string exists in Indonesian and English, in § Words | Both languages are first-class | audit probe: no English-only text in the Indonesian pass | brand-free proper nouns (people, places, `Crewline`) |
@@ -111,20 +111,21 @@ The owner's terms. Retired words must not appear in the product, the code commen
 
 ## Findings (latest audit)
 
-Audit of 2026-12-18: 8 combinations (Indonesian and English × light and dark × 1366 and 375 px) × 37 demos, before and after each main interaction: 0 console errors, 0 content cut off at the canvas edge. Walkthrough: 15 of 15 functions reached within their click limit; 37 of 37 demos change on their main interaction, come back on Reset demo and leave no sound playing.
+Audit of 2026-12-18, rerun after the fixes: 8 combinations (Indonesian and English × light and dark × 1366 and 375 px) × 37 demos, before and after each main interaction: 0 console errors, 0 content cut off at the canvas edge. Walkthrough: 15 of 15 functions reached within their click limit; 37 of 37 demos change on their main interaction, come back on Reset demo and leave no sound playing.
 
 | # | Rule | Surface | Evidence | Severity | Fix | Status |
 |---|---|---|---|---|---|---|
-| F1 | R12 | change-a-boarding-seat (ID) | departure time reads `08:15` | cosmetic | `08.15` in Indonesian, `08:15` in English | open |
-| F2 | R10 | 7 demos, `concepts.ts`, comments, `GUIDE.md` | visible: Light colour, Surface colour, Accent colour, Colour palette, Palette colours, Pattern colours, Save to favourites, Remove from favourites; also "colour" and "centre" in comments and names | cosmetic | US spelling everywhere under `gallery/` | open |
-| F3 | R3 | 8 demo titles | missing `weight="bold"`: adjust-smart-blinds, leave-approvals, plan-a-car-charge, project-setup (created state); `level={3}`: pendant-light, sales-analytics, star-trail | cosmetic | the one title pattern | open |
-| F4 | R4 | ambient-mixer, mix-a-gradient, play-a-mini-synth, program-a-drum-loop | value drawn by hand beside the slider (`70%`, `124°`, `60%` or Muted, `108 bpm`) | cosmetic | `valueDisplay="text"` with `formatValue` | open |
-| F5 | R6 | set-notification-channels | the count "2 aktif" is an `info` badge; info means waiting or scheduled | cosmetic | `neutral` | open |
-| F6 | R6 | rule wording | trend badges (`+10%`, `12,4%`) and the solar reading are `success`, which the rule does not name | — | widen the rule: success = done, connected, or a positive change or reading | owner to decide |
-| F7 | R9 | 17 demos | text identical in both languages: proper names (Skylane, Pine House, Crewline, Andi Saputra, Jakarta, Denpasar), product terms (Editor, Email, Auto, Linear, Zoom, Audio, Volume, Tempo, Serif, Sans, Mono, Kick, Snare, Hat, GMT+7), drink and palette names, "Gate" on the boarding pass, file names `Research.pdf`, `Proposal.pdf`, `Guide.pdf` | — | accept names and terms as probe exceptions; keep "Gate" (Indonesian boarding passes use it); translate the file names in Indonesian (`Riset.pdf`, `Proposal.pdf`, `Panduan.pdf`) | owner to decide |
-| F8 | R12 | run-a-focus-timer | the countdown reads `17:42` in both languages | — | accept: a duration in minutes and seconds uses a colon in Indonesian too; encode in the probe | owner to decide |
-| F9 | R2 | `tests/e2e/gallery.spec.ts` | `previewOverflow` still skips `.mh-demo-lamp`, a class removed in batch 6 | cosmetic | drop the stale exception | open |
-| F10 | R17 | `GUIDE.md` | does not state R4, R6, R10, R12 or the audit and walkthrough commands | confuses | add them | open |
-| F11 | R2–R4, R10–R11 | guards | R3, R4, R10, R11 and the unused-class check exist only in this audit, not in `pnpm test:unit` | — | add a unit test per rule (Step 5) | open |
+| F1 | R12 | change-a-boarding-seat (ID) | departure time reads `08:15` | cosmetic | `08.15` in Indonesian, `08:15` in English | fixed |
+| F2 | R10 | 7 demos, `concepts.ts`, comments, `GUIDE.md` | visible: Light colour, Surface colour, Accent colour, Colour palette, Palette colours, Pattern colours, Save to favourites, Remove from favourites; also "colour" and "centre" in comments and names | cosmetic | US spelling everywhere under `gallery/` | fixed; also neighbour, per cent and synthesised |
+| F3 | R3 | 8 demo titles | missing `weight="bold"`: adjust-smart-blinds, leave-approvals, plan-a-car-charge, project-setup (created state); `level={3}`: pendant-light, sales-analytics, star-trail | cosmetic | the one title pattern | fixed |
+| F4 | R4 | ambient-mixer, mix-a-gradient, play-a-mini-synth, program-a-drum-loop | value drawn by hand beside the slider (`70%`, `124°`, `60%` or Muted, `108 bpm`) | cosmetic | `valueDisplay="text"` with `formatValue` | fixed |
+| F5 | R6 | set-notification-channels | the count "2 aktif" is an `info` badge; info means waiting or scheduled | cosmetic | `neutral` | fixed |
+| F6 | R6 | rule wording | trend badges (`+10%`, `12,4%`) and the solar reading are `success`, which the rule does not name | — | widen the rule: success = done, connected, or a positive change or reading | accepted by the owner: R6 widened |
+| F7 | R9 | 17 demos | text identical in both languages: proper names (Skylane, Pine House, Crewline, Andi Saputra, Jakarta, Denpasar), product terms (Editor, Email, Auto, Linear, Zoom, Audio, Volume, Tempo, Serif, Sans, Mono, Kick, Snare, Hat, GMT+7), drink and palette names, "Gate" on the boarding pass, file names `Research.pdf`, `Proposal.pdf`, `Guide.pdf` | — | accept names and terms as probe exceptions; keep "Gate" (Indonesian boarding passes use it); translate the file names in Indonesian (`Riset.pdf`, `Proposal.pdf`, `Panduan.pdf`) | accepted by the owner: names and terms are probe exceptions; Indonesian file names translated |
+| F8 | R12 | run-a-focus-timer | the countdown reads `17:42` in both languages | — | accept: a duration in minutes and seconds uses a colon in Indonesian too; encode in the probe | accepted by the owner: probe exception |
+| F9 | R2 | `tests/e2e/gallery.spec.ts` | `previewOverflow` still skips `.mh-demo-lamp`, a class removed in batch 6 | cosmetic | drop the stale exception | fixed |
+| F10 | R17 | `GUIDE.md` | does not state R4, R6, R10, R12 or the audit and walkthrough commands | confuses | add them | fixed |
+| F11 | R2–R4, R10–R11 | guards | R3, R4, R10, R11 and the unused-class check exist only in this audit, not in `pnpm test:unit` | — | add a unit test per rule (Step 5) | fixed: R1, R2, R3, R4, R10, R11 |
+| F12 | R12 | book-a-cabin (ID) | the guest rating reads `4.9`; the kit's `Rating` prints its readout with `toFixed` in every language (`packages/astryx/src/components/Rating/Rating.tsx`) | cosmetic | a kit change, outside the Showcase: let `Rating` format its readout by language, as `Slider` does with `formatValue` | owner to decide |
 
 Probe exceptions already written into the probes: text inside `code` (CSS values, hex codes) is not checked for language or format; an English price (`$4.75`) is not read as a time.

@@ -8,7 +8,7 @@ import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
 type Surface = 'light' | 'dim' | 'dark';
 
-/** Accent paints for the miniature app (illustration colours, not kit tokens). */
+/** Accent paints for the miniature app (illustration colors, not kit tokens). */
 const ACCENTS: ReadonlyArray<{color: string; label: {id: string; en: string}}> = [
   {color: '#225fe7', label: {id: 'Biru', en: 'Blue'}},
   {color: '#7850d8', label: {id: 'Ungu', en: 'Purple'}},
@@ -60,7 +60,7 @@ function PickAnAppAccentDemo({lang}: GalleryDemoProps) {
           <Paintbrush size={18} aria-hidden="true" />
         </div>
         <ChoiceTiles
-          label={isId ? 'Warna permukaan' : 'Surface colour'}
+          label={isId ? 'Warna permukaan' : 'Surface color'}
           isLabelHidden
           columns={3}
           density="compact"
@@ -74,7 +74,7 @@ function PickAnAppAccentDemo({lang}: GalleryDemoProps) {
         />
         <div className="mh-demo-row mh-demo-between">
           <Text weight="bold">{isId ? 'Aksen' : 'Accent'}</Text>
-          <div className="mh-demo-row mh-demo-accent-swatches" role="radiogroup" aria-label={isId ? 'Warna aksen' : 'Accent colour'}>
+          <div className="mh-demo-row mh-demo-accent-swatches" role="radiogroup" aria-label={isId ? 'Warna aksen' : 'Accent color'}>
             {ACCENTS.map((accent, i) => (
               <ColorSwatch
                 key={accent.color}
@@ -96,10 +96,10 @@ export const pickAnAppAccent: GalleryDemoDefinition = {
   id: 'pick-an-app-accent',
   collection: 'forms',
   title: {id: 'Tampilan aplikasi', en: 'App appearance'},
-  subtitle: {id: 'Permukaan dan warna aksen', en: 'Surface and accent colour'},
+  subtitle: {id: 'Permukaan dan warna aksen', en: 'Surface and accent color'},
   idea: {
     id: 'Pengaturan tampilan aplikasi dengan pilihan permukaan terang, redup, atau gelap dan warna aksen',
-    en: 'An app appearance setting with a light, dim or dark surface and an accent colour',
+    en: 'An app appearance setting with a light, dim or dark surface and an accent color',
   },
   components: ['choice-tiles', 'color-swatch', 'heading', 'card'],
   loops: [

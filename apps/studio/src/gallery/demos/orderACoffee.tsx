@@ -54,7 +54,7 @@ function formatPrice(value: number, lang: StudioLang): string {
     : new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'}).format(value);
 }
 
-/** A glass cup whose stripes show the drink's layers (illustration colours). */
+/** A glass cup whose stripes show the drink's layers (illustration colors). */
 function Cup({drink}: {drink: Drink}) {
   return (
     <span className={`mh-demo-cup mh-demo-cup-${drink}`} aria-hidden="true">

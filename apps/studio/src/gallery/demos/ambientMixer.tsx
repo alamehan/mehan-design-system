@@ -141,15 +141,13 @@ function AmbientMixerDemo({mode, lang}: GalleryDemoProps) {
                   isLabelHidden
                   min={0}
                   max={100}
-                  valueDisplay="none"
+                  valueDisplay="text"
+                  formatValue={(v: number) => `${v}%`}
                   value={state.levels[channel.id]}
                   onChange={(value: number) =>
                     setState(s => ({...s, levels: {...s.levels, [channel.id]: value}}))
                   }
                 />
-                <Text size="sm" color="secondary" hasTabularNumbers>
-                  {`${state.levels[channel.id]}%`}
-                </Text>
               </div>
             );
           })}

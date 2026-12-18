@@ -12,7 +12,7 @@ interface PendantState {
   brightness: number;
 }
 
-/** Light colours of the bulb, not interface colours. */
+/** Light colors of the bulb, not interface colors. */
 const LIGHT: Record<Warmth, string> = {
   warm: '#ffb542',
   neutral: '#ffebc1',
@@ -49,7 +49,7 @@ function PendantLightDemo({lang}: GalleryDemoProps) {
         </div>
         <div className="mh-demo-row mh-demo-between mh-demo-lamp-head">
           <div className="mh-demo-stack-tight">
-            <Heading level={3}>{isId ? 'Lampu baca' : 'Reading light'}</Heading>
+            <Heading level={2} accessibilityLevel={3} weight="bold">{isId ? 'Lampu baca' : 'Reading light'}</Heading>
             <Text size="sm" color="secondary">
               {state.isOn ? LIGHT_NAME[state.warmth][lang] : isId ? 'Mati' : 'Switched off'}
             </Text>
@@ -63,7 +63,7 @@ function PendantLightDemo({lang}: GalleryDemoProps) {
         </div>
         <div className="mh-demo-lamp-settings">
           <SegmentedControl
-            label={isId ? 'Warna cahaya' : 'Light colour'}
+            label={isId ? 'Warna cahaya' : 'Light color'}
             size="sm"
             value={state.warmth}
             onChange={value => setState(s => ({...s, warmth: value as Warmth, isOn: true}))}
@@ -100,7 +100,7 @@ export const pendantLight: GalleryDemoDefinition = {
   subtitle: {id: 'Kendali lampu pintar', en: 'Smart lamp control'},
   idea: {
     id: 'Aplikasi rumah pintar untuk menyalakan lampu dan mengatur warna serta kecerahan cahaya',
-    en: 'A smart home app for switching lamps and setting light colour and brightness',
+    en: 'A smart home app for switching lamps and setting light color and brightness',
   },
   components: ['switch', 'segmented-control', 'slider'],
   loops: [

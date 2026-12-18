@@ -6,7 +6,7 @@ import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
-/** The palettes are content, the colours a user would pick; the interface around them uses tokens. */
+/** The palettes are content, the colors a user would pick; the interface around them uses tokens. */
 const PALETTES = [
   ['#5039A9', '#8863E6', '#C4A2FD', '#FFB8CE', '#FF875F'],
   ['#006058', '#00A896', '#7BE0C8', '#FFDA77', '#FE9658'],
@@ -34,7 +34,7 @@ function ShuffleAPaletteDemo({lang}: GalleryDemoProps) {
               <Palette size={18} />
             </span>
             <Heading level={2} accessibilityLevel={3} weight="bold">
-              {isId ? 'Palet warna' : 'Colour palette'}
+              {isId ? 'Palet warna' : 'Color palette'}
             </Heading>
           </div>
           <IconButton
@@ -51,7 +51,7 @@ function ShuffleAPaletteDemo({lang}: GalleryDemoProps) {
           ))}
         </div>
         <div className="mh-demo-row mh-demo-between">
-          <div className="mh-demo-row mh-demo-palette-swatches" role="group" aria-label={isId ? 'Warna palet' : 'Palette colours'}>
+          <div className="mh-demo-row mh-demo-palette-swatches" role="group" aria-label={isId ? 'Warna palet' : 'Palette colors'}>
             {colors.map((c, i) => (
               <span key={c} data-gallery-loop="swatch">
                 <ColorSwatch
@@ -83,7 +83,7 @@ export const shuffleAPalette: GalleryDemoDefinition = {
   subtitle: {id: 'Acak, pilih, salin', en: 'Shuffle, pick and copy'},
   idea: {
     id: 'Pembuat palet warna dengan lima warna yang bisa diacak, dipilih dan disalin kode hex-nya',
-    en: 'A colour palette maker with five colours to shuffle, pick and copy as hex codes',
+    en: 'A color palette maker with five colors to shuffle, pick and copy as hex codes',
   },
   components: ['color-swatch', 'copy-button', 'icon-button', 'card'],
   loops: [

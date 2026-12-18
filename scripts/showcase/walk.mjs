@@ -78,7 +78,7 @@ async function fresh(name) {
     await locator.click();
     await page.waitForTimeout(250);
   };
-  /** A card moves with the band, so click it as a person does: at its centre, wherever it is now. */
+  /** A card moves with the band, so click it as a person does: at its center, wherever it is now. */
   const clickCard = async () => {
     clicks += 1;
     await openCard(page);

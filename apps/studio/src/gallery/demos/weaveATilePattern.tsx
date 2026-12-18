@@ -92,7 +92,7 @@ function WeaveATilePatternDemo({mode, lang}: GalleryDemoProps) {
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 800 300"
             role="img"
-            aria-label={isId ? `Pola ubin geometris, warna ${scheme.label}` : `Geometric tile pattern, ${scheme.label} colours`}
+            aria-label={isId ? `Pola ubin geometris, warna ${scheme.label}` : `Geometric tile pattern, ${scheme.label} colors`}
           >
             {tiles.map((tile, i) => (
               <g key={i} transform={`translate(${(i % 8) * 100} ${Math.floor(i / 8) * 100})`}>
@@ -116,7 +116,7 @@ function WeaveATilePatternDemo({mode, lang}: GalleryDemoProps) {
         </div>
         <div className="mh-demo-row mh-demo-between">
           <SegmentedControl
-            label={isId ? 'Warna pola' : 'Pattern colours'}
+            label={isId ? 'Warna pola' : 'Pattern colors'}
             size="sm"
             value={state.scheme}
             onChange={value => setState(s => ({...s, scheme: value}))}
@@ -145,7 +145,7 @@ export const weaveATilePattern: GalleryDemoDefinition = {
   subtitle: {id: 'Acak ubin, simpan SVG', en: 'Shuffle tiles, save SVG'},
   idea: {
     id: 'Pembuat pola ubin geometris yang bisa diacak, diganti keluarga warnanya dan disimpan sebagai berkas vektor',
-    en: 'A geometric tile pattern maker that can be shuffled, recoloured and saved as a vector file',
+    en: 'A geometric tile pattern maker that can be shuffled, recolored and saved as a vector file',
   },
   components: ['segmented-control', 'icon-button', 'button', 'heading', 'card'],
   loops: [

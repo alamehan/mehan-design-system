@@ -11,7 +11,7 @@ type Range = 'week' | 'month' | 'quarter';
 interface RangeData {
   /** Revenue for the range in US dollars; the Indonesian copy converts at a flat demo rate. */
   total: number;
-  /** Change against the range before, in per cent. */
+  /** Change against the range before, in percent. */
   change: number;
   /** The shape of the range, thirteen samples as in the draft. */
   values: number[];
@@ -73,7 +73,7 @@ function SalesAnalyticsDemo({lang}: GalleryDemoProps) {
             <span className="mh-demo-icon-chip" aria-hidden="true">
               <ChartNoAxesCombined size={16} />
             </span>
-            <Heading level={3}>{isId ? 'Pendapatan' : 'Revenue'}</Heading>
+            <Heading level={2} accessibilityLevel={3} weight="bold">{isId ? 'Pendapatan' : 'Revenue'}</Heading>
           </div>
           <SegmentedControl
             label={isId ? 'Rentang waktu' : 'Time range'}

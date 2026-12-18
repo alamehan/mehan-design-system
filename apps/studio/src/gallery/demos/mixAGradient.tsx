@@ -5,7 +5,7 @@ import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
-/** The gradients are content, the colours a user mixes; the interface around them uses tokens. */
+/** The gradients are content, the colors a user mixes; the interface around them uses tokens. */
 const MIXES = {
   haze: ['#5a35f2', '#f78cb7', '#ffcb80'],
   tide: ['#3448a9', '#15b8c9', '#baf5c5'],
@@ -56,13 +56,11 @@ function MixAGradientDemo({lang}: GalleryDemoProps) {
             isLabelHidden
             min={0}
             max={360}
-            valueDisplay="none"
+            valueDisplay="text"
+            formatValue={(v: number) => `${v}°`}
             value={state.angle}
             onChange={(angle: number) => setState(s => ({...s, angle}))}
           />
-          <Text size="sm" weight="bold" hasTabularNumbers>
-            {`${state.angle}°`}
-          </Text>
         </div>
         <div className="mh-demo-row mh-demo-between mh-demo-gradient-code">
           <Code>{value}</Code>

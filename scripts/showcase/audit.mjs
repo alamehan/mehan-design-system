@@ -44,7 +44,7 @@ function probe(rootEl, lang) {
   const visible = el => {
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || cs.clipPath === 'inset(50%)') return false;
-    if (el.closest('[class*="sr-only"],[aria-hidden="true"]')) return false;
+    if (el.closest('[class*="sr-only"]')) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };
@@ -73,8 +73,9 @@ function probe(rootEl, lang) {
   const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const s = n.textContent.replace(/\s+/g, ' ').trim();
-    // Code (a CSS value, a hex colour) is the same in every language and has its own format.
-    if (s && n.parentElement && visible(n.parentElement) && !n.parentElement.closest('code, pre')) texts.push(s);
+    // Exceptions the owner approved (POLISH.md › Findings F7, F8): code (a CSS value, a hex color)
+    // is the same in every language; a countdown is a duration, minutes:seconds in both languages.
+    if (s && n.parentElement && visible(n.parentElement) && !n.parentElement.closest('code, pre, .mh-demo-timer-clock')) texts.push(s);
   }
   const formats = texts.filter(s =>
     lang === 'id'
@@ -194,7 +195,21 @@ await browser.close();
 // R9: text that reads the same in both languages, from the light 1366 passes.
 const textsOf = (lang, id) =>
   new Set(results.filter(r => r.combo === `${lang}-light-1366` && r.id === id).flatMap(r => [...(r.start?.texts ?? []), ...(r.end?.texts ?? [])]));
-const SAME_OK = /^[\d\s.,:%°+\-–·/×$#()]*$|^[A-Z0-9]{1,4}$|kW|km|bpm|°C|^Crewline$|^Mehan/;
+/**
+ * Text that may read the same in both languages (POLISH.md › Findings F7): proper names of
+ * fictional people, places, brands and files, and terms Indonesian uses as they are.
+ */
+const SAME_OK = new RegExp(
+  [
+    String.raw`^[\d\s.,:%°+\-–·/×$#()]*$`,
+    String.raw`^[A-Z0-9]{1,4}$`,
+    String.raw`kW|km|bpm|°C|GMT[+-]\d`,
+    String.raw`^(Crewline|Skylane|Pine House|Andi( Saputra)?|Jakarta|Denpasar|Forma|Mehan.*)$`,
+    String.raw`^(Editor|Email|Auto|Linear|Zoom|Audio|Volume|Tempo|Serif|Sans|Mono|Kick|Snare|Hat|Gate)$`,
+    String.raw`^(Flat white|Latte|Mocha|Pop|Grove|Plum|Haze|Tide|Glow)$`,
+    String.raw`^Proposal\.pdf$|\.jpg$`,
+  ].join('|'),
+);
 const sameText = {};
 for (const id of new Set(results.filter(r => r.id).map(r => r.id))) {
   const idTexts = textsOf('id', id);

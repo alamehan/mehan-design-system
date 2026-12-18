@@ -49,7 +49,7 @@ function BookACabinDemo({mode, lang}: GalleryDemoProps) {
         <ToggleButton
           size="sm"
           isIconOnly
-          label={state.isSaved ? (isId ? 'Hapus dari favorit' : 'Remove from favourites') : isId ? 'Simpan ke favorit' : 'Save to favourites'}
+          label={state.isSaved ? (isId ? 'Hapus dari favorit' : 'Remove from favorites') : isId ? 'Simpan ke favorit' : 'Save to favorites'}
           icon={<Heart size={16} />}
           pressedIcon={<Heart size={16} fill="currentColor" />}
           isPressed={state.isSaved}

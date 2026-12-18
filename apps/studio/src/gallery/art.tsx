@@ -36,7 +36,7 @@ const PORTRAIT_SHIRT = ['#305fb6', '#233457', '#9280c8', '#cf545c', '#317d81', '
 const PORTRAIT_HAIR = ['#3c2321', '#242239', '#8057a1', '#532f26', '#2a2532', '#241c24', '#31232a', '#25243a'];
 
 /**
- * A fictional person drawn in eight variations (illustration colours). Used
+ * A fictional person drawn in eight variations (illustration colors). Used
  * where a demo shows people; never a photo, so no real person is pictured.
  */
 export function Portrait({variant}: {variant: number}) {

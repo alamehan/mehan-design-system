@@ -322,7 +322,7 @@ export class GalleryMotionEngine {
     this.glideTo(target);
   }
 
-  /** Instantly centres `column`, used before restoring focus to a recycled card. */
+  /** Instantly centers `column`, used before restoring focus to a recycled card. */
   jumpToColumn(column: number) {
     const {pitch, viewportWidth} = this.geometry;
     this.glide = null;

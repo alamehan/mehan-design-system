@@ -65,7 +65,7 @@ export interface GalleryDemoDefinition {
 
 /** A demo resolved against its concept card, as the band and dialog use it. */
 export interface GalleryDemo extends GalleryDemoDefinition {
-  /** Card backdrop for each colour mode (any CSS `background` value). */
+  /** Card backdrop for each color mode (any CSS `background` value). */
   scenery: Readonly<{light: string; dark: string}>;
   tone: 'light' | 'night';
   lead: 'art' | 'ui';

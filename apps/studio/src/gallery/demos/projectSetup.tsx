@@ -18,7 +18,7 @@ interface ProjectSetupState {
 /** Tiles per board column, as in the draft's miniature. */
 const BOARD_TILES = [2, 1, 3] as const;
 
-/** A miniature of each starting view, drawn in `currentColor` so the tile owns its colour. */
+/** A miniature of each starting view, drawn in `currentColor` so the tile owns its color. */
 function ViewDiagram({layout}: {layout: Layout}) {
   if (layout === 'board') {
     return (
@@ -73,7 +73,7 @@ function ProjectSetupDemo({lang}: GalleryDemoProps) {
             <span className="mh-demo-inline-block">
               <Badge variant="success" icon={<Check size={12} />} label={isId ? 'Proyek dibuat' : 'Project created'} />
             </span>
-            <Heading level={2} accessibilityLevel={3}>
+            <Heading level={2} accessibilityLevel={3} weight="bold">
               {name.trim()}
             </Heading>
           </div>

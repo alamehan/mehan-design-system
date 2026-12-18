@@ -8,7 +8,7 @@ import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
 const STEPS = 8;
 
-/** Each voice is a short synthesised hit; no sample files ship with the Studio. */
+/** Each voice is a short synthesized hit; no sample files ship with the Studio. */
 const VOICES = [
   {id: 'kick', label: {id: 'Kick', en: 'Kick'}, wave: 'sine', from: 145, to: 44, length: 0.24, level: 0.36},
   {id: 'snare', label: {id: 'Snare', en: 'Snare'}, wave: 'triangle', from: 380, to: 160, length: 0.12, level: 0.12},
@@ -135,13 +135,11 @@ function ProgramADrumLoopDemo({mode, lang}: GalleryDemoProps) {
               isLabelHidden
               min={64}
               max={168}
-              valueDisplay="none"
+              valueDisplay="text"
+              formatValue={(v: number) => `${v} bpm`}
               value={state.bpm}
               onChange={(bpm: number) => setState(s => ({...s, bpm}))}
             />
-            <Text size="sm" weight="bold" hasTabularNumbers>
-              {`${state.bpm} bpm`}
-            </Text>
           </div>
         </DemoCard>
       </div>

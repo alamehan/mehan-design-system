@@ -4,15 +4,15 @@ import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
-/** Towers seen through the window, redrawn from the draft: x, top and colour per tower. */
-const TOWER_COLOURS = ['#56708e', '#8399b5', '#475474', '#929dae'] as const;
+/** Towers seen through the window, redrawn from the draft: x, top and color per tower. */
+const TOWER_COLORS = ['#56708e', '#8399b5', '#475474', '#929dae'] as const;
 const TOWERS = Array.from({length: 16}, (_, i) => ({
   x: i * 16 - 2,
   y: 37 + ((i * 23) % 45),
-  fill: TOWER_COLOURS[i % 4],
+  fill: TOWER_COLORS[i % 4],
 }));
 
-/** The city view behind the shade. Illustration colours are literal. */
+/** The city view behind the shade. Illustration colors are literal. */
 function WindowView() {
   return (
     <svg viewBox="0 0 248 132" preserveAspectRatio="xMidYMid slice" focusable="false">
@@ -51,7 +51,7 @@ function AdjustSmartBlindsDemo({lang}: GalleryDemoProps) {
     <div className="mh-demo mh-demo-center">
       <DemoCard className="mh-demo-sheet mh-demo-blinds">
         <div className="mh-demo-row mh-demo-between">
-          <Heading level={2} accessibilityLevel={3}>
+          <Heading level={2} accessibilityLevel={3} weight="bold">
             {isId ? 'Tirai jendela' : 'Window shades'}
           </Heading>
           <Badge variant="neutral" label={isId ? 'Kamar tidur' : 'Bedroom'} />

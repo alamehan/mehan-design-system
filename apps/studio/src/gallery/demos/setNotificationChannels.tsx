@@ -30,7 +30,7 @@ function SetNotificationChannelsDemo({lang}: GalleryDemoProps) {
               {isId ? 'Notifikasi' : 'Notifications'}
             </Heading>
           </div>
-          <Badge variant={count ? 'info' : 'neutral'} label={isId ? `${count} aktif` : `${count} enabled`} />
+          <Badge variant="neutral" label={isId ? `${count} aktif` : `${count} enabled`} />
         </div>
         <List hasDividers density="compact">
           {CHANNELS.map((channel, i) => {

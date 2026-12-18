@@ -56,7 +56,7 @@ function ChangeABoardingSeatDemo({mode, lang}: GalleryDemoProps) {
           </div>
           <MetadataList columns={4} label={{position: 'top'}}>
             <MetadataListItem label={isId ? 'Tanggal' : 'Date'}>{isId ? '21 Des' : '21 Dec'}</MetadataListItem>
-            <MetadataListItem label={isId ? 'Berangkat' : 'Departs'}>08:15</MetadataListItem>
+            <MetadataListItem label={isId ? 'Berangkat' : 'Departs'}>{isId ? '08.15' : '08:15'}</MetadataListItem>
             <MetadataListItem label="Gate">A7</MetadataListItem>
             <MetadataListItem label={isId ? 'Kursi' : 'Seat'}>{SEATS[state.seat]}</MetadataListItem>
           </MetadataList>

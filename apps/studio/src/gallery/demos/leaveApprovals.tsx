@@ -28,7 +28,7 @@ function LeaveApprovalsDemo({lang}: GalleryDemoProps) {
               Crewline
             </Text>
           </div>
-          <Heading level={2} accessibilityLevel={3}>
+          <Heading level={2} accessibilityLevel={3} weight="bold">
             {isId ? 'Halo, Nadia!' : 'Hello, Nadia!'}
           </Heading>
           <Text size="sm" color="secondary">

@@ -11,7 +11,7 @@ const PLANTS: ReadonlyArray<{
   name: {id: string; en: string};
   short: {id: string; en: string};
   moisture: number;
-  /** Leaf gradient (illustration colours), how many leaves and their shape. */
+  /** Leaf gradient (illustration colors), how many leaves and their shape. */
   leaf: readonly [string, string];
   count: number;
   scale: readonly [number, number];

@@ -364,16 +364,16 @@ export const GalleryBand = memo(function GalleryBand({
     return list;
   }, [geometry, demos.length, startColumn, itemAt]);
 
-  // The instance of each demo nearest the viewport centre is the reachable one;
+  // The instance of each demo nearest the viewport center is the reachable one;
   // other repeats in the window are visual copies.
   const primaryKeys = useMemo(() => {
     const keys = new Set<string>();
     if (!geometry) return keys;
-    const centre = engine.position + geometry.width / 2;
+    const center = engine.position + geometry.width / 2;
     const best = new Map<string, {key: string; distance: number}>();
     for (const cell of cells) {
       const mid = cell.column * geometry.pitch + geometry.inset + geometry.cardWidth / 2;
-      const distance = Math.abs(mid - centre) + cell.row * 0.5;
+      const distance = Math.abs(mid - center) + cell.row * 0.5;
       const current = best.get(cell.demo.id);
       if (!current || distance < current.distance) best.set(cell.demo.id, {key: cell.key, distance});
     }
@@ -463,10 +463,10 @@ export const GalleryBand = memo(function GalleryBand({
         requestAnimationFrame(() => focusCellButton(rendered.key));
         return;
       }
-      const centreColumn = Math.round(engine.position / geometry.pitch);
+      const centerColumn = Math.round(engine.position / geometry.pitch);
       const span = Math.max(1, demos.length) * 2;
       for (let d = 0; d <= span; d++) {
-        for (const column of d === 0 ? [centreColumn] : [centreColumn + d, centreColumn - d]) {
+        for (const column of d === 0 ? [centerColumn] : [centerColumn + d, centerColumn - d]) {
           for (let row = 0; row < geometry.rows; row++) {
             if (itemAt(column, row)?.id === target) {
               engine.jumpToColumn(column);

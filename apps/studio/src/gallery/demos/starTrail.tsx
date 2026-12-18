@@ -36,7 +36,7 @@ interface StarState {
   hint: boolean;
 }
 
-/** Sky colours of the illustration, not interface colours. */
+/** Sky colors of the illustration, not interface colors. */
 const STAR = 'oklch(0.96 0.03 95)';
 
 function SkyChart({linked, hint}: {linked: number; hint: boolean}) {
@@ -104,7 +104,7 @@ function StarTrailDemo({lang}: GalleryDemoProps) {
         </div>
         <DemoCard className="mh-demo-panel mh-demo-star-panel">
           <div className="mh-demo-stack-tight">
-            <Heading level={3}>{isId ? 'Rasi Rubah' : 'The Fox'}</Heading>
+            <Heading level={2} accessibilityLevel={3} weight="bold">{isId ? 'Rasi Rubah' : 'The Fox'}</Heading>
             <Text size="xsm" color="secondary">
               {isComplete
                 ? isId

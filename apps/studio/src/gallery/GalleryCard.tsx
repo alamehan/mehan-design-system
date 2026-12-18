@@ -7,7 +7,7 @@ import type {GalleryDemo} from './types';
 export interface GalleryCardProps {
   demo: GalleryDemo;
   lang: StudioLang;
-  /** Card backdrop for the current colour mode. */
+  /** Card backdrop for the current color mode. */
   scenery: string;
   collectionLabel: string;
   column: number;

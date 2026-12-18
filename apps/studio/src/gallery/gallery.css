@@ -421,7 +421,7 @@
   display: inline-block;
 }
 
-/* project-setup — the view miniatures are drawn in currentColor, so ChoiceTiles colours them. */
+/* project-setup — the view miniatures are drawn in currentColor, so ChoiceTiles colors them. */
 .mh-demo-project {
   gap: 14px;
 }
@@ -744,7 +744,7 @@
   }
 }
 
-/* Centred sheet: the shared composition of most demos (from the gallery draft). */
+/* Centerd sheet: the shared composition of most demos (from the gallery draft). */
 .mh-demo-center {
   display: flex;
   align-items: center;
@@ -758,7 +758,7 @@
   width: 86%;
 }
 
-/* order-a-coffee — glass cups are illustration, so their colours are literal. */
+/* order-a-coffee — glass cups are illustration, so their colors are literal. */
 .mh-demo-cup-slot {
   display: flex;
   align-items: flex-end;
@@ -869,7 +869,7 @@
   aspect-ratio: 96 / 40;
 }
 
-/* ambient-mixer — the night photo and its fades are illustration colours. */
+/* ambient-mixer — the night photo and its fades are illustration colors. */
 .mh-demo-drizzle {
   display: flex;
   flex-direction: column;
@@ -932,14 +932,10 @@
 
 .mh-demo-drizzle-channel {
   display: grid;
-  grid-template-columns: 17px 52px minmax(0, 1fr) 38px;
+  grid-template-columns: 17px 52px minmax(0, 1fr);
   align-items: center;
   gap: 11px;
   height: 34px;
-}
-
-.mh-demo-drizzle-channel > :last-child {
-  text-align: right;
 }
 
 /* Confirmation views shared by form demos (invite, delivery). */
@@ -1635,7 +1631,7 @@
   color: var(--color-success);
 }
 
-/* shuffle-a-palette — the colours are the content; the interface uses tokens. */
+/* shuffle-a-palette — the colors are the content; the interface uses tokens. */
 .mh-demo-palette {
   gap: 12px;
 }

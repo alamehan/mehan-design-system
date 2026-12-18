@@ -6,9 +6,9 @@ import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
 interface ChargeState {
-  /** Battery level in per cent. */
+  /** Battery level in percent. */
   level: number;
-  /** Where the session stops, in per cent. */
+  /** Where the session stops, in percent. */
   limit: number;
   isCharging: boolean;
   /** Wait for the cheaper night rate instead of charging now. */
@@ -17,10 +17,10 @@ interface ChargeState {
 }
 
 const START_LEVEL = 56;
-/** Simulated charge speed: minutes per per cent, and how often a per cent arrives in the live dialog. */
+/** Simulated charge speed: minutes per percent, and how often a percent arrives in the live dialog. */
 const MINUTES_PER_PERCENT = 2.5;
 const TICK_MS = 700;
-/** Kilometres per per cent of battery, for the range line. */
+/** Kilometres per percent of battery, for the range line. */
 const KM_PER_PERCENT = 4;
 /** The night rate starts at 22.00, in minutes after midnight. */
 const NIGHT_START = 22 * 60;
@@ -49,7 +49,7 @@ function PlanACarChargeDemo({mode, lang}: GalleryDemoProps) {
   const isFull = state.level >= state.limit;
   const minutes = Math.ceil(Math.max(0, state.limit - state.level) * MINUTES_PER_PERCENT);
 
-  // The simulated session adds one per cent per tick until it reaches the limit.
+  // The simulated session adds one percent per tick until it reaches the limit.
   useEffect(() => {
     if (!isCharging) return undefined;
     const timer = window.setInterval(() => {
@@ -81,7 +81,7 @@ function PlanACarChargeDemo({mode, lang}: GalleryDemoProps) {
     <div className="mh-demo mh-demo-center">
       <DemoCard className="mh-demo-sheet mh-demo-charge">
         <div className="mh-demo-row mh-demo-between">
-          <Heading level={2} accessibilityLevel={3}>
+          <Heading level={2} accessibilityLevel={3} weight="bold">
             {isId ? 'Garasi' : 'Garage'}
           </Heading>
           {state.isScheduled ? (

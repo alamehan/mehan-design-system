@@ -1,7 +1,7 @@
 /**
  * Card backdrops, derived from the active mood's accent. Each demo rotates the
- * accent hue by its own offset, so neighbouring cards read as distinct scenes
- * while every mood keeps them in harmony. Browsers without CSS relative colour
+ * accent hue by its own offset, so neighboring cards read as distinct scenes
+ * while every mood keeps them in harmony. Browsers without CSS relative color
  * fall back to a fixed hue (the accent of the default mood plus the offset).
  */
 const FALLBACK_ACCENT_HUE = 264;
@@ -25,7 +25,7 @@ export function pastelScenery(offset: number): {light: string; dark: string} {
   };
 }
 
-/** A night scene that keeps the same backdrop in both colour modes. */
+/** A night scene that keeps the same backdrop in both color modes. */
 export function nightScenery(offset: number): {light: string; dark: string} {
   const value = `linear-gradient(160deg, ${tone(0.25, 0.045, offset)}, ${tone(0.16, 0.03, offset)})`;
   return {light: value, dark: value};
