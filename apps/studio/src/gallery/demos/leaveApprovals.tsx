@@ -1,118 +1,99 @@
 import React from 'react';
-import {Avatar, Badge, Button, Heading, IconButton, Text} from '@astryxdesign/core';
-import {MehanEmptyState} from '@mehan/astryx';
-import {CalendarCheck, Check, X} from 'lucide-react';
+import {Avatar, Button, Heading, Text} from '@astryxdesign/core';
+import {Check, CircleCheck, Layers, Undo2} from 'lucide-react';
+import {CityScape} from '../art';
 import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
-interface LeaveRequest {
-  id: string;
-  name: string;
-  days: number;
-  kind: {id: string; en: string};
-  dates: {id: string; en: string};
-}
-
-/** Fictional people and dates. */
-const REQUESTS: readonly LeaveRequest[] = [
-  {
-    id: 'r1',
-    name: 'Dimas Pratama',
-    days: 3,
-    kind: {id: 'Cuti tahunan', en: 'Annual leave'},
-    dates: {id: '12–14 Mar', en: 'Mar 12–14'},
-  },
-  {
-    id: 'r2',
-    name: 'Maya Chen',
-    days: 1,
-    kind: {id: 'Izin sakit', en: 'Sick leave'},
-    dates: {id: '15 Mar', en: 'Mar 15'},
-  },
-  {
-    id: 'r3',
-    name: 'Leo Hartono',
-    days: 5,
-    kind: {id: 'Cuti tahunan', en: 'Annual leave'},
-    dates: {id: '18–22 Mar', en: 'Mar 18–22'},
-  },
-];
-
-interface LeaveState {
-  decided: Record<string, 'approved' | 'declined'>;
-}
+/** A fictional team: the company, the manager and the request are made up. */
+const TEAM = [
+  {id: 'Karyawan', en: 'Employees', value: 248},
+  {id: 'Hadir', en: 'Present', value: 226},
+  {id: 'Cuti', en: 'On leave', value: 10},
+] as const;
 
 function LeaveApprovalsDemo({lang}: GalleryDemoProps) {
   const isId = lang === 'id';
-  const [state, setState] = useDemoState<LeaveState>(() => ({decided: {}}));
-  const pending = REQUESTS.filter(r => !state.decided[r.id]);
-
-  const decide = (id: string, verdict: 'approved' | 'declined') =>
-    setState(s => ({decided: {...s.decided, [id]: verdict}}));
+  const [isApproved, setApproved] = useDemoState<boolean>(() => false);
 
   return (
-    <div className="mh-demo">
-      <DemoCard className="mh-demo-panel mh-demo-leave">
-        <div className="mh-demo-row mh-demo-between mh-demo-leave-head">
-          <div className="mh-demo-row">
-            <span className="mh-demo-icon-chip" aria-hidden="true">
-              <CalendarCheck size={16} />
-            </span>
-            <div className="mh-demo-stack-tight">
-              <Text size="xsm" color="secondary">Crewline</Text>
-              <Heading level={2} accessibilityLevel={3}>{isId ? 'Permintaan cuti' : 'Leave requests'}</Heading>
-            </div>
+    <div className="mh-demo mh-demo-center">
+      <DemoCard className="mh-demo-sheet mh-demo-hr" padding={0}>
+        <div className="mh-demo-hr-banner">
+          <CityScape />
+          <div className="mh-demo-row mh-demo-hr-brand">
+            <Layers size={15} aria-hidden="true" />
+            <Text size="sm" weight="bold">
+              Crewline
+            </Text>
           </div>
-          {pending.length > 0 ? (
-            <span data-gallery-loop="new" className="mh-demo-inline-block">
-              <Badge
-                variant="info"
-                label={isId ? `${pending.length} menunggu` : `${pending.length} waiting`}
-              />
-            </span>
-          ) : null}
+          <Heading level={2} accessibilityLevel={3}>
+            {isId ? 'Halo, Nadia!' : 'Hello, Nadia!'}
+          </Heading>
+          <Text size="sm" color="secondary">
+            {isId ? 'Tim kamu hari ini' : 'Your team today'}
+          </Text>
         </div>
-        {pending.length === 0 ? (
-          <div className="mh-demo-leave-empty">
-            <MehanEmptyState
-              tier="compact"
-              scene="vault"
-              title={isId ? 'Semua beres' : 'All caught up'}
-              description={isId ? 'Tidak ada permintaan yang menunggu.' : 'No requests are waiting.'}
-            />
-          </div>
-        ) : (
-          <ul className="mh-demo-leave-items">
-            {pending.map(r => (
-              <li key={r.id} className="mh-demo-leave-item">
-                <Avatar name={r.name} size={32} />
-                <div className="mh-demo-leave-meta">
-                  <Text size="sm" weight="semibold" maxLines={1}>
-                    {r.name}
-                  </Text>
-                  <Text size="xsm" color="secondary" maxLines={1}>
-                    {`${r.kind[lang]} · ${r.dates[lang]}`}
-                  </Text>
-                </div>
-                <IconButton
-                  variant="ghost"
-                  size="sm"
-                  label={isId ? `Tolak ${r.name}` : `Decline ${r.name}`}
-                  icon={<X size={14} />}
-                  onClick={() => decide(r.id, 'declined')}
-                />
-                <Button
-                  variant="primary"
-                  size="sm"
-                  label={isId ? 'Setujui' : 'Approve'}
-                  icon={<Check size={14} />}
-                  onClick={() => decide(r.id, 'approved')}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
+        <dl className="mh-demo-hr-summary">
+          {TEAM.map(stat => (
+            <div key={stat.en}>
+              <dt>
+                <Text size="xsm" color="secondary">
+                  {stat[lang]}
+                </Text>
+              </dt>
+              <dd>
+                <Text size="xl" weight="bold" hasTabularNumbers>
+                  {stat.value}
+                </Text>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mh-demo-row mh-demo-hr-review" aria-live="polite">
+          {isApproved ? (
+            <>
+              <span className="mh-demo-icon-chip mh-demo-hr-done" aria-hidden="true">
+                <CircleCheck size={18} />
+              </span>
+              <div className="mh-demo-hr-meta">
+                <Text size="sm" weight="semibold">
+                  {isId ? 'Semua beres' : 'All caught up'}
+                </Text>
+                <Text size="xsm" color="secondary">
+                  {isId ? 'Cuti Andi sudah disetujui.' : 'Andi’s leave is approved.'}
+                </Text>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                label={isId ? 'Urungkan' : 'Undo'}
+                icon={<Undo2 size={14} />}
+                onClick={() => setApproved(false)}
+              />
+            </>
+          ) : (
+            <>
+              <Avatar name="Andi Saputra" size={36} />
+              <div className="mh-demo-hr-meta">
+                <Text size="sm" weight="semibold">
+                  Andi Saputra
+                </Text>
+                <Text size="xsm" color="secondary">
+                  {isId ? 'Cuti tahunan · 2 hari' : 'Annual leave · 2 days'}
+                </Text>
+              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                label={isId ? 'Setujui' : 'Approve'}
+                icon={<Check size={14} />}
+                onClick={() => setApproved(true)}
+              />
+            </>
+          )}
+        </div>
       </DemoCard>
     </div>
   );
@@ -122,17 +103,21 @@ export const leaveApprovals: GalleryDemoDefinition = {
   id: 'leave-approvals',
   collection: 'work',
   title: {id: 'Persetujuan cuti', en: 'Leave approvals'},
-  subtitle: {id: 'Kotak masuk manajer HR', en: 'HR manager inbox'},
+  subtitle: {id: 'Beranda manajer HR', en: 'HR manager home'},
   idea: {
-    id: 'Aplikasi HR untuk menyetujui atau menolak permintaan cuti karyawan',
-    en: 'An HR app for approving or declining employee leave requests',
+    id: 'Aplikasi HR yang menyapa manajer, merangkum kehadiran tim, dan menyetujui permintaan cuti',
+    en: 'An HR app that greets the manager, sums up team attendance and approves leave requests',
   },
-  components: ['avatar', 'badge', 'button', 'icon-button', 'empty-scene', 'card'],
+  components: ['avatar', 'button', 'card'],
   loops: [
     {
-      target: 'new',
-      duration: 2600,
-      keyframes: [{opacity: 1}, {opacity: 0.55}, {opacity: 1}],
+      target: 'clouds',
+      duration: 13000,
+      keyframes: [
+        {transform: 'translate3d(0, 0, 0)'},
+        {transform: 'translate3d(18px, 0, 0)'},
+        {transform: 'translate3d(0, 0, 0)'},
+      ],
     },
   ],
   Demo: LeaveApprovalsDemo,

@@ -1,17 +1,60 @@
 import React from 'react';
-import {Badge, Button, Heading, Text, TextInput} from '@astryxdesign/core';
-import {ChoiceTiles, VisualTile} from '@mehan/astryx';
-import {Check, MousePointer2, Plus} from 'lucide-react';
+import {Avatar, Badge, Button, Heading, Text, TextInput} from '@astryxdesign/core';
+import {ChoiceTiles} from '@mehan/astryx';
+import {Check, PencilLine, Plus} from 'lucide-react';
 import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
+type Layout = 'board' | 'list' | 'calendar';
+
 interface ProjectSetupState {
   /** `null` until the visitor types, so the default follows the Studio language. */
   name: string | null;
-  layout: string;
+  layout: Layout;
   created: boolean;
 }
+
+/** Tiles per board column, as in the draft's miniature. */
+const BOARD_TILES = [2, 1, 3] as const;
+
+/** A miniature of each starting view, drawn in `currentColor` so the tile owns its colour. */
+function ViewDiagram({layout}: {layout: Layout}) {
+  if (layout === 'board') {
+    return (
+      <span className="mh-demo-diagram mh-demo-diagram-board" aria-hidden="true">
+        {BOARD_TILES.map((count, column) => (
+          <i key={column}>
+            {Array.from({length: count}, (_, tile) => (
+              <em key={tile} data-gallery-loop={tile === count - 1 ? 'squeeze' : undefined} />
+            ))}
+          </i>
+        ))}
+      </span>
+    );
+  }
+  const count = layout === 'list' ? 3 : 21;
+  return (
+    <span className={`mh-demo-diagram mh-demo-diagram-${layout}`} aria-hidden="true">
+      {Array.from({length: count}, (_, i) => (
+        <i key={i} />
+      ))}
+    </span>
+  );
+}
+
+const COLUMNS: Record<Layout, {id: string[]; en: string[]}> = {
+  board: {id: ['Akan', 'Berjalan', 'Selesai'], en: ['To do', 'In progress', 'Done']},
+  list: {id: ['01', '02', '03'], en: ['01', '02', '03']},
+  calendar: {id: ['21 Des', '22 Des', '23 Des'], en: ['Dec 21', 'Dec 22', 'Dec 23']},
+};
+
+/** Fictional teammates who own the first three tasks. */
+const TASKS = [
+  {id: 'Riset', en: 'Research', owner: 'Rina Kusuma'},
+  {id: 'Desain', en: 'Design', owner: 'Bayu Aditya'},
+  {id: 'Bangun', en: 'Build', owner: 'Sari Wulan'},
+] as const;
 
 function ProjectSetupDemo({lang}: GalleryDemoProps) {
   const isId = lang === 'id';
@@ -22,48 +65,76 @@ function ProjectSetupDemo({lang}: GalleryDemoProps) {
   }));
   const name = state.name ?? (isId ? 'Peluncuran musim hujan' : 'Rainy season launch');
 
-  return (
-    <div className="mh-demo">
-      <DemoCard className="mh-demo-panel mh-demo-project">
-        <div className="mh-demo-row mh-demo-between">
-          <Heading level={2} accessibilityLevel={3}>{isId ? 'Proyek baru' : 'New project'}</Heading>
-          <Badge
-            variant={state.created ? 'success' : 'neutral'}
-            label={state.created ? (isId ? 'Dibuat' : 'Created') : isId ? 'Draf' : 'Draft'}
+  if (state.created) {
+    return (
+      <div className="mh-demo mh-demo-center">
+        <DemoCard className="mh-demo-sheet mh-demo-project">
+          <div className="mh-demo-stack-tight">
+            <span className="mh-demo-inline-block">
+              <Badge variant="success" icon={<Check size={12} />} label={isId ? 'Proyek dibuat' : 'Project created'} />
+            </span>
+            <Heading level={2} accessibilityLevel={3}>
+              {name.trim()}
+            </Heading>
+          </div>
+          <ol className="mh-demo-board" data-layout={state.layout}>
+            {TASKS.map((task, i) => (
+              <li key={task.en}>
+                <Text size="xsm" color="secondary">
+                  {COLUMNS[state.layout][lang][i]}
+                </Text>
+                <Text size="sm" weight="semibold">
+                  {task[lang]}
+                </Text>
+                <Avatar name={task.owner} size={24} />
+              </li>
+            ))}
+          </ol>
+          <Button
+            variant="secondary"
+            size="sm"
+            width="100%"
+            label={isId ? 'Ubah proyek' : 'Edit project'}
+            icon={<PencilLine size={14} />}
+            onClick={() => setState(s => ({...s, created: false}))}
           />
-        </div>
+        </DemoCard>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mh-demo mh-demo-center">
+      <DemoCard className="mh-demo-sheet mh-demo-project">
         <TextInput
           label={isId ? 'Nama proyek' : 'Project name'}
-          isLabelHidden
           size="sm"
           value={name}
-          onChange={next => setState(s => ({...s, name: next, created: false}))}
+          placeholder={isId ? 'mis. Peluncuran produk' : 'e.g. Product launch'}
+          onChange={next => setState(s => ({...s, name: next}))}
         />
         <ChoiceTiles
           label={isId ? 'Tampilan awal' : 'Starting view'}
-          isLabelHidden
-          columns={2}
+          columns={3}
           density="compact"
           value={state.layout}
-          onChange={layout => setState(s => ({...s, layout, created: false}))}
+          onChange={layout => setState(s => ({...s, layout: layout as Layout}))}
           options={[
-            {value: 'board', label: isId ? 'Papan' : 'Board', visual: <VisualTile preset="split" />},
-            {value: 'cards', label: isId ? 'Kartu' : 'Cards', visual: <VisualTile preset="grid" />},
+            {value: 'board', label: isId ? 'Papan' : 'Board', visual: <ViewDiagram layout="board" />},
+            {value: 'list', label: isId ? 'Daftar' : 'List', visual: <ViewDiagram layout="list" />},
+            {value: 'calendar', label: isId ? 'Kalender' : 'Calendar', visual: <ViewDiagram layout="calendar" />},
           ]}
         />
         <Button
           variant="primary"
           size="sm"
           width="100%"
-          label={state.created ? (isId ? 'Proyek dibuat' : 'Project created') : isId ? 'Buat proyek' : 'Create project'}
-          icon={state.created ? <Check size={14} /> : <Plus size={14} />}
+          label={isId ? 'Buat proyek' : 'Create project'}
+          icon={<Plus size={14} />}
           isDisabled={name.trim() === ''}
           onClick={() => setState(s => ({...s, created: true}))}
         />
       </DemoCard>
-      <span className="mh-demo-cursor" data-gallery-loop="cursor" aria-hidden="true">
-        <MousePointer2 size={18} />
-      </span>
     </div>
   );
 }
@@ -77,15 +148,17 @@ export const projectSetup: GalleryDemoDefinition = {
     id: 'Aplikasi manajemen proyek tim kecil dengan form pembuatan proyek dan pilihan tampilan awal',
     en: 'A small-team project manager with a project creation form and a starting view picker',
   },
-  components: ['card', 'text-input', 'choice-tiles', 'badge', 'button'],
+  components: ['card', 'text-input', 'choice-tiles', 'button', 'badge', 'avatar'],
   loops: [
     {
-      target: 'cursor',
-      duration: 5200,
+      target: 'squeeze',
+      duration: 4500,
+      stagger: 360,
       keyframes: [
-        {transform: 'translate3d(0, 0, 0)'},
-        {transform: 'translate3d(-14px, -10px, 0)'},
-        {transform: 'translate3d(0, 0, 0)'},
+        {transform: 'scaleY(1)', opacity: 1},
+        {transform: 'scaleY(0.48)', opacity: 0.68, offset: 0.27},
+        {transform: 'scaleY(1)', opacity: 1, offset: 0.54},
+        {transform: 'scaleY(1)', opacity: 1},
       ],
     },
   ],

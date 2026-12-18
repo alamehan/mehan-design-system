@@ -9,44 +9,45 @@ import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 type Range = 'week' | 'month' | 'quarter';
 
 interface RangeData {
-  /** Revenue per point in US dollars; the Indonesian copy converts at a flat demo rate. */
+  /** Revenue for the range in US dollars; the Indonesian copy converts at a flat demo rate. */
+  total: number;
+  /** Change against the range before, in per cent. */
+  change: number;
+  /** The shape of the range, thirteen samples as in the draft. */
   values: number[];
-  previousTotal: number;
   ticks: {id: string[]; en: string[]};
 }
 
 const RANGES: Record<Range, RangeData> = {
   week: {
-    values: [5200, 6100, 5600, 7300, 6900, 8400, 9100],
-    previousTotal: 43100,
-    ticks: {id: ['Sen', 'Kam', 'Min'], en: ['Mon', 'Thu', 'Sun']},
+    total: 12680,
+    change: 8.2,
+    values: [12, 20, 31, 19, 24, 43, 46, 33, 44, 65, 54, 79, 69],
+    ticks: {id: ['11 Des', '13 Des', '15 Des', '17 Des'], en: ['Dec 11', 'Dec 13', 'Dec 15', 'Dec 17']},
   },
   month: {
-    values: [31200, 29800, 33400, 32100, 35900, 34700, 38200, 37400, 40100, 39300, 42800, 44600],
-    previousTotal: 398000,
-    ticks: {id: ['1 Mar', '15 Mar', '31 Mar'], en: ['Mar 1', 'Mar 15', 'Mar 31']},
+    total: 48250,
+    change: 12.4,
+    values: [13, 21, 40, 27, 49, 45, 60, 48, 50, 71, 58, 82, 89],
+    ticks: {id: ['18 Nov', '28 Nov', '8 Des', '17 Des'], en: ['Nov 18', 'Nov 28', 'Dec 8', 'Dec 17']},
   },
   quarter: {
-    values: [98000, 104000, 101000, 112000, 118000, 115000, 124000, 131000, 127000, 138000, 142000, 149000],
-    previousTotal: 1320000,
-    ticks: {id: ['Jan', 'Feb', 'Mar'], en: ['Jan', 'Feb', 'Mar']},
+    total: 134570,
+    change: 17.5,
+    values: [20, 38, 27, 46, 33, 62, 54, 73, 79, 67, 91, 81, 87],
+    ticks: {id: ['19 Sep', '19 Okt', '18 Nov', '17 Des'], en: ['Sep 19', 'Oct 19', 'Nov 18', 'Dec 17']},
   },
 };
 
 const IDR_PER_USD = 16000;
 /** Sparkline geometry (its own 5 px inner padding included). */
-const CHART = {width: 340, height: 92, pad: 5} as const;
+const CHART = {width: 340, height: 104, pad: 5} as const;
 
 function formatMoney(usd: number, lang: GalleryDemoProps['lang']) {
   if (lang === 'id') {
     return `Rp${new Intl.NumberFormat('id-ID', {notation: 'compact', maximumFractionDigits: 1}).format(usd * IDR_PER_USD)}`;
   }
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(usd);
+  return new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0}).format(usd);
 }
 
 /** Where the Sparkline draws its last point, so the live ping can sit on it. */
@@ -60,15 +61,13 @@ function endPoint(values: number[]) {
 
 function SalesAnalyticsDemo({lang}: GalleryDemoProps) {
   const isId = lang === 'id';
-  const [range, setRange] = useDemoState<Range>(() => 'week');
+  const [range, setRange] = useDemoState<Range>(() => 'month');
   const data = RANGES[range];
-  const total = data.values.reduce((a, b) => a + b, 0);
-  const change = ((total - data.previousTotal) / data.previousTotal) * 100;
   const end = endPoint(data.values);
 
   return (
-    <div className="mh-demo">
-      <DemoCard className="mh-demo-panel mh-demo-sales">
+    <div className="mh-demo mh-demo-center">
+      <DemoCard className="mh-demo-sheet mh-demo-sales">
         <div className="mh-demo-row mh-demo-between">
           <div className="mh-demo-row">
             <span className="mh-demo-icon-chip" aria-hidden="true">
@@ -89,15 +88,20 @@ function SalesAnalyticsDemo({lang}: GalleryDemoProps) {
         </div>
         <div className="mh-demo-row mh-demo-sales-figure">
           <Text size="3xl" weight="bold" hasTabularNumbers>
-            {formatMoney(total, lang)}
+            {formatMoney(data.total, lang)}
           </Text>
           <Badge
             variant="success"
             icon={<TrendingUp size={12} />}
-            label={`${change.toLocaleString(isId ? 'id-ID' : 'en-US', {maximumFractionDigits: 1})}%`}
+            label={`${data.change.toLocaleString(isId ? 'id-ID' : 'en-US', {maximumFractionDigits: 1})}%`}
           />
         </div>
         <div className="mh-demo-sales-chart">
+          <span className="mh-demo-sales-grid" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
           <Sparkline
             data={data.values}
             label={isId ? 'Grafik pendapatan' : 'Revenue chart'}

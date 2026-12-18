@@ -36,6 +36,16 @@ function weave(seed: number) {
   });
 }
 
+/** One tile: its base square and accent shape, turned by the tile's own rotation. */
+function QuiltTile({tile, colors}: {tile: ReturnType<typeof weave>[number]; colors: readonly string[]}) {
+  return (
+    <g transform={`rotate(${tile.turn} 50 50)`}>
+      <rect width="101" height="101" fill={colors[tile.base]} />
+      <path d={tile.shape} fill={colors[tile.accent]} />
+    </g>
+  );
+}
+
 interface LoomState {
   scheme: string;
   seed: number;
@@ -45,6 +55,7 @@ function WeaveATilePatternDemo({mode, lang}: GalleryDemoProps) {
   const isId = lang === 'id';
   const [state, setState] = useDemoState<LoomState>(() => ({scheme: 'pop', seed: 305}));
   const quiltRef = useRef<SVGSVGElement>(null);
+  const tiles = weave(state.seed);
   const scheme = SCHEMES.find(s => s.id === state.scheme) ?? SCHEMES[0];
 
   // Saving builds the file from the drawing on the device; nothing is uploaded.
@@ -74,26 +85,35 @@ function WeaveATilePatternDemo({mode, lang}: GalleryDemoProps) {
             onClick={() => setState(s => ({...s, seed: s.seed + 13}))}
           />
         </div>
-        <svg
-          ref={quiltRef}
-          className="mh-demo-quilt"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 800 300"
-          role="img"
-          aria-label={isId ? `Pola ubin geometris, warna ${scheme.label}` : `Geometric tile pattern, ${scheme.label} colours`}
-        >
-          {weave(state.seed).map((tile, i) => (
-            <g key={i} transform={`translate(${(i % 8) * 100} ${Math.floor(i / 8) * 100})`}>
-              {/* The loop turns the middle group; the inner one keeps the tile's own rotation. */}
-              <g className="mh-demo-quilt-tile" data-gallery-loop={i === TURNING_TILE ? 'tile' : undefined}>
-                <g transform={`rotate(${tile.turn} 50 50)`}>
-                  <rect width="101" height="101" fill={scheme.colors[tile.base]} />
-                  <path d={tile.shape} fill={scheme.colors[tile.accent]} />
-                </g>
+        <div className="mh-demo-quilt-frame">
+          <svg
+            ref={quiltRef}
+            className="mh-demo-quilt"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 800 300"
+            role="img"
+            aria-label={isId ? `Pola ubin geometris, warna ${scheme.label}` : `Geometric tile pattern, ${scheme.label} colours`}
+          >
+            {tiles.map((tile, i) => (
+              <g key={i} transform={`translate(${(i % 8) * 100} ${Math.floor(i / 8) * 100})`}>
+                <QuiltTile tile={tile} colors={scheme.colors} />
               </g>
-            </g>
-          ))}
-        </svg>
+            ))}
+          </svg>
+          {/* In previews one tile turns: an HTML-wrapped copy laid over its cell, so the loop never animates SVG children. */}
+          {mode === 'preview' && (
+            <span
+              className="mh-demo-quilt-turn"
+              style={{left: `${(TURNING_TILE % 8) * 12.5}%`, top: `${Math.floor(TURNING_TILE / 8) * (100 / 3)}%`}}
+              data-gallery-loop="tile"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 100 100" focusable="false">
+                <QuiltTile tile={tiles[TURNING_TILE]} colors={scheme.colors} />
+              </svg>
+            </span>
+          )}
+        </div>
         <div className="mh-demo-row mh-demo-between">
           <SegmentedControl
             label={isId ? 'Warna pola' : 'Pattern colours'}

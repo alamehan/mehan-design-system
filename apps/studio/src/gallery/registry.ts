@@ -19,6 +19,8 @@ import {mixAGradient} from './demos/mixAGradient';
 import {programADrumLoop} from './demos/programADrumLoop';
 import {setARoomTemperature} from './demos/setARoomTemperature';
 import {balanceHomeEnergy} from './demos/balanceHomeEnergy';
+import {planACarCharge} from './demos/planACarCharge';
+import {adjustSmartBlinds} from './demos/adjustSmartBlinds';
 import {logADailyHabit} from './demos/logADailyHabit';
 import {voteInAPoll} from './demos/voteInAPoll';
 import {playAMiniSynth} from './demos/playAMiniSynth';
@@ -68,6 +70,7 @@ export const COLLECTION_QUOTA = 10;
 
 /** Every built demo module, in any order: the band arranges them. */
 export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
+  adjustSmartBlinds,
   ambientMixer,
   assignMeetingActions,
   balanceHomeEnergy,
@@ -84,6 +87,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   orderACoffee,
   pendantLight,
   pickAnAppAccent,
+  planACarCharge,
   playAMiniSynth,
   positionACover,
   programADrumLoop,

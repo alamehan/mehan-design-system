@@ -421,72 +421,201 @@
   display: inline-block;
 }
 
-/* Pointer hint that drifts over the main control (decorative). */
-.mh-demo-cursor {
-  position: absolute;
-  right: 92px;
-  bottom: 34px;
-  color: var(--color-text-primary);
-  filter: drop-shadow(0 1px 1px color-mix(in oklab, var(--color-background-card) 80%, transparent));
-}
-
-/* project-setup */
+/* project-setup — the view miniatures are drawn in currentColor, so ChoiceTiles colours them. */
 .mh-demo-project {
-  inset: 22px 34px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 14px;
 }
 
-/* leave-approvals */
-.mh-demo-leave {
-  inset: 22px 34px;
-  display: flex;
-  flex-direction: column;
+.mh-demo-diagram {
+  display: grid;
+  gap: 3px;
+  width: 64px;
+  height: 40px;
 }
 
-.mh-demo-leave-head {
-  padding-bottom: 10px;
+.mh-demo-diagram i,
+.mh-demo-diagram em {
+  display: block;
+  border-radius: 3px;
+  background: currentColor;
 }
 
-.mh-demo-leave-items {
+.mh-demo-diagram-board {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.mh-demo-diagram-board i {
   display: flex;
   flex-direction: column;
+  gap: 3px;
+  background: none;
+}
+
+.mh-demo-diagram-board em {
+  height: 10px;
+  opacity: 0.55;
+  transform-origin: top;
+}
+
+.mh-demo-diagram-list {
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.mh-demo-diagram-list i {
+  opacity: 0.45;
+  border-radius: 999px;
+  box-shadow: inset 10px 0 0 currentColor;
+}
+
+.mh-demo-diagram-calendar {
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.mh-demo-diagram-calendar i {
+  opacity: 0.35;
+  border-radius: 2px;
+}
+
+.mh-demo-diagram-calendar i:nth-child(10),
+.mh-demo-diagram-calendar i:nth-child(11) {
+  opacity: 0.9;
+}
+
+.mh-demo-board {
+  display: flex;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.mh-demo-leave-item {
+.mh-demo-board li {
+  flex: 1;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  border-top: 1px solid var(--color-border);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: var(--radius-element, 10px);
+  background: var(--color-background-muted, color-mix(in oklab, var(--color-text-primary) 6%, transparent));
 }
 
-.mh-demo-leave-meta {
+.mh-demo-board[data-layout='list'] {
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mh-demo-board[data-layout='list'] li {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+}
+
+.mh-demo-board[data-layout='list'] li > :nth-child(2) {
+  flex: 1;
+}
+
+.mh-demo-board[data-layout='calendar'] li {
+  align-items: center;
+  background: color-mix(in oklab, var(--color-accent) 12%, var(--color-background-card));
+}
+
+/* leave-approvals — the banner art is illustration; text and stats use tokens. */
+.mh-demo-hr {
+  gap: 0;
+  width: 92%;
+  overflow: hidden;
+}
+
+.mh-demo-hr-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 116px;
+  padding: 16px 20px;
+  background: linear-gradient(116deg, #edf6ff 4%, #d7ecff 48%, #95d0ff);
+  --color-text-primary: #102d55;
+  --color-text-secondary: #375579;
+  color: #102d55;
+}
+
+.mh-demo-hr-brand {
+  gap: 6px;
+  margin-bottom: 6px;
+  color: #1d5bc1;
+}
+
+.mh-demo-hr-brand > * {
+  color: inherit;
+}
+
+.mh-demo-city {
+  position: absolute;
+  right: -8%;
+  bottom: 0;
+  z-index: -1;
+  width: 96%;
+  aspect-ratio: 720 / 184;
+  mask-image: linear-gradient(90deg, transparent 22%, #000 38%);
+}
+
+.mh-demo-city > svg,
+.mh-demo-city-clouds,
+.mh-demo-city-clouds svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mh-demo-hr-summary {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  margin: 0 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mh-demo-hr-summary > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--color-border);
+}
+
+.mh-demo-hr-summary dd {
+  margin: 0;
+}
+
+.mh-demo-hr-review {
+  gap: 10px;
+  padding: 12px 20px 14px;
+}
+
+.mh-demo-hr-meta {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-width: 0;
 }
 
-.mh-demo-leave-empty {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  overflow: hidden;
+.mh-demo-hr-done {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--color-success, var(--color-accent)) 16%, var(--color-background-card));
+  color: var(--color-success, var(--color-accent));
 }
 
 /* sales-analytics */
 .mh-demo-sales {
-  inset: 22px 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  width: 88%;
 }
 
 .mh-demo-sales-figure {
@@ -495,10 +624,26 @@
 
 .mh-demo-sales-chart {
   position: relative;
-  flex: 1;
-  min-height: 0;
   display: flex;
   align-items: flex-end;
+  margin-top: 4px;
+}
+
+.mh-demo-sales-chart > svg {
+  position: relative;
+  width: 100%;
+}
+
+.mh-demo-sales-grid {
+  position: absolute;
+  inset: 8px 0 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mh-demo-sales-grid i {
+  border-top: 1px dashed color-mix(in oklab, var(--color-text-primary) 14%, transparent);
 }
 
 .mh-demo-ticks {
@@ -1540,9 +1685,22 @@
   border-radius: 10px;
 }
 
-.mh-demo-quilt-tile {
-  transform-box: fill-box;
-  transform-origin: center;
+.mh-demo-quilt-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.mh-demo-quilt-turn {
+  position: absolute;
+  width: 12.5%;
+  height: calc(100% / 3);
+}
+
+.mh-demo-quilt-turn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* shape-an-easing-curve — dark Theme; the plot is a drawing with draggable handles. */
@@ -1865,6 +2023,148 @@
   margin-left: auto;
 }
 
+/* plan-a-car-charge — the battery is illustration; the level is also stated as text. */
+.mh-demo-charge {
+  gap: 12px;
+}
+
+.mh-demo-charge-pack {
+  gap: 16px;
+}
+
+.mh-demo-battery {
+  position: relative;
+  flex: none;
+  width: 52%;
+  aspect-ratio: 2.65;
+  margin-right: 8px;
+  padding: 6px;
+  border-radius: 13px;
+  background: color-mix(in oklab, var(--color-text-primary) 6%, var(--color-background-card));
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-text-primary) 38%, transparent);
+}
+
+.mh-demo-battery::before {
+  content: '';
+  position: absolute;
+  left: calc(100% + 3px);
+  top: 33%;
+  width: 5px;
+  height: 34%;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in oklab, var(--color-text-primary) 45%, transparent);
+}
+
+.mh-demo-battery-fill {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(115deg, #91eda9, #10b87b);
+  box-shadow: inset 0 -3px 0 #07875550, inset 0 2px 0 #e0ffe5;
+  transition: width 300ms ease;
+}
+
+.mh-demo-battery-fill i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, #ffffff8c, transparent);
+  transform: translateX(-100%);
+}
+
+.mh-demo-battery-limit {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transition: left 200ms ease;
+}
+
+.mh-demo-battery-limit::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.mh-demo-charge-limit,
+.mh-demo-blinds-open {
+  gap: 12px;
+}
+
+.mh-demo-charge-limit > :nth-child(2),
+.mh-demo-blinds-open > :nth-child(2),
+.mh-demo-lamp-level > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* adjust-smart-blinds — the window, its frame and the fabric shade are illustration. */
+.mh-demo-blinds {
+  gap: 12px;
+}
+
+.mh-demo-window {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-self: center;
+  width: 86%;
+  aspect-ratio: 2.5;
+  border-radius: 8px;
+  background: linear-gradient(#719cd4, #ffe4c1 65%);
+  box-shadow: 0 0 0 5px #b6885c, 0 0 0 6px #6f533c24;
+}
+
+.mh-demo-window svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mh-demo-window-frame,
+.mh-demo-window-sway {
+  position: absolute;
+  inset: 0;
+}
+
+.mh-demo-window-frame {
+  background:
+    linear-gradient(90deg, transparent 49%, #966941 49% 51%, transparent 51%),
+    linear-gradient(0deg, transparent 48%, #966941 48% 52%, transparent 52%);
+  background-color: rgb(26 22 41 / calc(var(--shade) * 0.5));
+  box-shadow: inset 0 3px 8px #0005;
+  transition: background-color 200ms ease;
+}
+
+.mh-demo-window-shade {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  height: calc(var(--shade) + 10px);
+  background: repeating-linear-gradient(#f7e1c5 0, #e5c097 7px, #92785e 9px, #fff2e3 10px);
+  box-shadow: 0 2px 4px #34291366;
+  transition: height 200ms ease;
+}
+
+.mh-demo-blinds [role='group'] {
+  display: flex;
+}
+
+.mh-demo-blinds [role='group'] > * {
+  flex: 1;
+}
+
 /* water-a-houseplant */
 .mh-demo-sprout {
   gap: 10px;
@@ -2101,48 +2401,103 @@
   gap: 8px;
 }
 
-/* pendant-light */
-.mh-demo-room {
-  background: oklch(0.19 0.02 260);
-  background: oklch(from var(--color-accent) 0.19 0.02 h);
-}
-
-.mh-demo-room-glow {
-  background: radial-gradient(70% 60% at 30% 70%, color-mix(in oklab, var(--lamp-light) 26%, transparent), transparent 70%);
-}
-
-.mh-demo-lamp {
-  position: absolute;
-  left: 56px;
-  top: 0;
-  width: 120px;
-  height: 150px;
-  transform-origin: 60px 0;
-}
-
-.mh-demo-lamp svg {
-  position: relative;
-  display: block;
-  width: 120px;
-  height: 150px;
-}
-
-.mh-demo-lamp-cone {
-  position: absolute;
-  left: -70px;
-  top: 124px;
-  width: 260px;
-  height: 180px;
-  background: radial-gradient(60% 100% at 50% 0%, color-mix(in oklab, var(--lamp-light) 55%, transparent), transparent 70%);
-  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
-}
-
-.mh-demo-pendant {
-  right: 18px;
-  top: 18px;
-  bottom: 18px;
-  width: 224px;
+/* pendant-light — the luminaire is CSS art from the draft; its glow follows --lamp-light. */
+.mh-demo-lampstage {
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  padding: 22px 24px;
 }
+
+.mh-demo-lampstage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 54% 64% at 67% 47%, var(--lamp-light), transparent 90%);
+  opacity: calc(var(--lamp-level) * 0.5);
+  transition: opacity 200ms ease;
+}
+
+.mh-demo-luminaire {
+  position: absolute;
+  top: 0;
+  left: calc(66% - 56px);
+  z-index: -1;
+  width: 112px;
+  height: 100%;
+  transform-origin: 50% 0;
+  --cable: 26%;
+}
+
+.mh-demo-luminaire::before,
+.mh-demo-luminaire i {
+  position: absolute;
+  left: 50%;
+  display: block;
+  translate: -50% 0;
+}
+
+.mh-demo-luminaire::before {
+  content: '';
+  top: 0;
+  bottom: calc(100% - var(--cable));
+  width: 3px;
+  background: #14131f;
+  box-shadow: 1px 0 #fff3;
+}
+
+.mh-demo-luminaire i:nth-child(1) {
+  top: calc(var(--cable) + 35px);
+  width: 220px;
+  height: 145px;
+  background: linear-gradient(var(--lamp-light), transparent 80%);
+  clip-path: polygon(26% 0, 74% 0, 100% 95%, 0 95%);
+  opacity: calc(var(--lamp-level) * 0.8);
+  filter: blur(6px);
+}
+
+.mh-demo-luminaire i:nth-child(2) {
+  top: calc(var(--cable) - 12px);
+  width: 28px;
+  height: 24px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #8a572a, #fed485 36%, #995227);
+}
+
+.mh-demo-luminaire i:nth-child(3) {
+  top: var(--cable);
+  width: 115px;
+  height: 52px;
+  border-radius: 70px 70px 6px 6px;
+  background: radial-gradient(ellipse at 27% 13%, #81716b, #342e36 47%, #131222 85%);
+  box-shadow: inset 0 1px 1px #fff6, inset 0 -4px 3px #191218;
+}
+
+.mh-demo-luminaire i:nth-child(4) {
+  top: calc(var(--cable) + 45px);
+  width: 109px;
+  height: 10px;
+  border-radius: 100%;
+  background: #fff9de;
+  box-shadow: 0 5px 16px var(--lamp-light), 0 10px 32px var(--lamp-light);
+  opacity: var(--lamp-level);
+}
+
+.mh-demo-lamp-head {
+  align-items: flex-start;
+}
+
+.mh-demo-lamp-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.mh-demo-lamp-level {
+  align-self: stretch;
+  gap: 12px;
+}
+
