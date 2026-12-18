@@ -1,6 +1,7 @@
 import React from 'react';
 import {Button, Heading, MetadataList, MetadataListItem, Text, ToggleButton} from '@astryxdesign/core';
 import {Armchair, Plane, PlaneTakeoff} from 'lucide-react';
+import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
@@ -21,7 +22,7 @@ function ChangeABoardingSeatDemo({mode, lang}: GalleryDemoProps) {
 
   return (
     <div className="mh-demo mh-demo-center">
-      <div className="mh-demo-sheet mh-demo-pass">
+      <DemoCard className="mh-demo-sheet mh-demo-pass" padding={0}>
         <div className="mh-demo-pass-carrier">
           <span className="mh-demo-pass-brand">
             <PlaneTakeoff size={20} aria-hidden="true" />
@@ -85,7 +86,7 @@ function ChangeABoardingSeatDemo({mode, lang}: GalleryDemoProps) {
             />
           </div>
         )}
-      </div>
+      </DemoCard>
     </div>
   );
 }

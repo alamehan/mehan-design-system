@@ -41,7 +41,9 @@ The art gate in `tests/unit/gallery-art.test.ts` keeps them offline and safe:
 - Fictional names and data only.
 - One or two quiet loops on HTML elements marked `data-gallery-loop`, using only `transform` and `opacity`, starting and ending on the same frame.
 - Every control is a real `@astryxdesign/core` or `@mehan/astryx` component in its own variant; never restyle a button or field to match the art. Interface colours, radii and shadows come from tokens.
-- Most demos share one composition: a centred `.mh-demo-sheet` inside `.mh-demo-center`, titled with `<Heading level={2} accessibilityLevel={3} weight="bold">`.
+- Most demos share one composition: a centred `<DemoCard className="mh-demo-sheet ...">` inside `.mh-demo-center`, titled with `<Heading level={2} accessibilityLevel={3} weight="bold">`. `DemoCard` is a real `Card` at a low elevation; never draw a card surface with your own background and shadow.
+- `components` lists only what the demo really renders. A full-bleed screen with no `DemoCard` does not list `card`.
+- The canvas is a fixed 440 × 300 at every screen width, so a component rule keyed to the viewport would change a demo's layout on a phone. `gallery.css` keeps `ChoiceTiles` at the columns a demo asks for; the 375 px e2e check fails if anything is cut off at any edge of the canvas.
 - One state object per demo with `useDemoState`, deriving language-dependent defaults at render time.
 - Screenshots checked in light and dark, in both languages, on desktop and at 375 px.
 

@@ -2,6 +2,7 @@ import React from 'react';
 import {Avatar, Badge, Button, Heading, IconButton, Text} from '@astryxdesign/core';
 import {MehanEmptyState} from '@mehan/astryx';
 import {CalendarCheck, Check, X} from 'lucide-react';
+import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
@@ -52,7 +53,7 @@ function LeaveApprovalsDemo({lang}: GalleryDemoProps) {
 
   return (
     <div className="mh-demo">
-      <div className="mh-demo-panel mh-demo-leave">
+      <DemoCard className="mh-demo-panel mh-demo-leave">
         <div className="mh-demo-row mh-demo-between mh-demo-leave-head">
           <div className="mh-demo-row">
             <span className="mh-demo-icon-chip" aria-hidden="true">
@@ -112,7 +113,7 @@ function LeaveApprovalsDemo({lang}: GalleryDemoProps) {
             ))}
           </ul>
         )}
-      </div>
+      </DemoCard>
     </div>
   );
 }
@@ -126,7 +127,7 @@ export const leaveApprovals: GalleryDemoDefinition = {
     id: 'Aplikasi HR untuk menyetujui atau menolak permintaan cuti karyawan',
     en: 'An HR app for approving or declining employee leave requests',
   },
-  components: ['avatar', 'badge', 'button', 'icon-button', 'empty-scene'],
+  components: ['avatar', 'badge', 'button', 'icon-button', 'empty-scene', 'card'],
   loops: [
     {
       target: 'new',

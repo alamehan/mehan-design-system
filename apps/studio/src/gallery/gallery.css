@@ -311,9 +311,6 @@
 .mh-demo-panel {
   position: absolute;
   overflow: hidden;
-  border-radius: var(--radius-container, 16px);
-  background: var(--color-background-card);
-  box-shadow: var(--mehan-shadow-raised, var(--shadow-med));
 }
 
 .mh-demo-art,
@@ -440,7 +437,6 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-  padding: 16px 18px;
 }
 
 /* leave-approvals */
@@ -448,7 +444,6 @@
   inset: 22px 34px;
   display: flex;
   flex-direction: column;
-  padding: 14px 16px 8px;
 }
 
 .mh-demo-leave-head {
@@ -492,7 +487,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 16px 18px 12px;
 }
 
 .mh-demo-sales-figure {
@@ -558,7 +552,6 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 8px;
-  padding: 12px 14px;
 }
 
 .mh-demo-star-actions {
@@ -590,6 +583,18 @@
   display: block;
 }
 
+/*
+ * Every demo is laid out on a fixed 440 x 300 canvas and then scaled, so a
+ * rule keyed to the viewport width misfires here: on a phone ChoiceTiles
+ * would drop to two columns inside a canvas that still has room for three.
+ * Keep the columns the demo asked for.
+ */
+@media (max-width: 640px) {
+  .mh-demo .mehan-choice-tiles[data-columns='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* Centred sheet: the shared composition of most demos (from the gallery draft). */
 .mh-demo-center {
   display: flex;
@@ -602,10 +607,6 @@
   flex-direction: column;
   gap: 14px;
   width: 86%;
-  padding: 18px 21px;
-  border-radius: var(--radius-container, 16px);
-  background: var(--color-background-card);
-  box-shadow: var(--mehan-shadow-raised, var(--shadow-med));
 }
 
 /* order-a-coffee — glass cups are illustration, so their colours are literal. */
@@ -792,6 +793,297 @@
   text-align: right;
 }
 
+/* Confirmation views shared by form demos (invite, delivery). */
+.mh-demo-done {
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.mh-demo-done > svg {
+  color: var(--color-text-accent, var(--color-accent));
+}
+
+/* position-a-cover — the photo is illustration. */
+.mh-demo-cover {
+  gap: 12px;
+}
+
+.mh-demo-cover-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mh-demo-cover-well {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 120px;
+  padding: 8px;
+  border-radius: var(--radius-element, 10px);
+  background: var(--mehan-well, var(--color-background-muted));
+  box-shadow: var(--mehan-shadow-well, none);
+}
+
+.mh-demo-cover-photo {
+  position: relative;
+  display: block;
+  height: 104px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-element, 9px);
+}
+
+.mh-demo-cover-image {
+  position: absolute;
+  inset: 0;
+  background-position: 40% 55%;
+  background-size: cover;
+  transition: transform 160ms ease, transform-origin 160ms ease;
+}
+
+.mh-demo-cover-grid {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, transparent calc(33.3% - 0.5px), #ffffff8c calc(33.3% - 0.5px) calc(33.3% + 0.5px), transparent calc(33.3% + 0.5px) calc(66.6% - 0.5px), #ffffff8c calc(66.6% - 0.5px) calc(66.6% + 0.5px), transparent calc(66.6% + 0.5px)),
+    linear-gradient(transparent calc(33.3% - 0.5px), #ffffff8c calc(33.3% - 0.5px) calc(33.3% + 0.5px), transparent calc(33.3% + 0.5px) calc(66.6% - 0.5px), #ffffff8c calc(66.6% - 0.5px) calc(66.6% + 0.5px), transparent calc(66.6% + 0.5px));
+}
+
+.mh-demo-cover-anchor {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.mh-demo-cover-bar {
+  gap: 12px;
+}
+
+.mh-demo-cover-bar > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.mh-demo-cover-applied {
+  display: grid;
+  place-items: center;
+}
+
+.mh-demo-cover-applied .mh-demo-cover-photo {
+  height: 150px;
+}
+
+/* invite-a-teammate */
+.mh-demo-invite {
+  gap: 12px;
+}
+
+.mh-demo-people {
+  display: flex;
+  padding-right: 6px;
+}
+
+.mh-demo-person {
+  width: 30px;
+  height: 30px;
+  margin-right: -6px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-background-card);
+}
+
+/* pick-an-app-accent — the miniature app is illustration. */
+.mh-demo-accent {
+  gap: 16px;
+}
+
+.mh-demo-accent > .mh-demo-row:first-child > svg {
+  color: var(--color-text-secondary);
+}
+
+/* A fixed width, because a tile's visual slot sizes to its content. */
+.mh-demo-mini {
+  position: relative;
+  display: block;
+  width: 92px;
+  max-width: 100%;
+  height: 50px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #8291a62b,
+    0 3px 6px -2px #00134320;
+}
+
+.mh-demo-mini::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 26%;
+  background: #e6ebf3;
+}
+
+.mh-demo-mini > span,
+.mh-demo-mini > i,
+.mh-demo-mini > b {
+  position: absolute;
+  left: 36%;
+  top: 18%;
+  width: 29%;
+  height: 4px;
+  border-radius: 2px;
+  background: #8b9bb2;
+}
+
+.mh-demo-mini > i {
+  top: 35%;
+  width: 49%;
+  background: #c1cbda;
+}
+
+.mh-demo-mini > b {
+  top: 58%;
+  width: 32%;
+  height: 11px;
+  background: var(--mini-paint);
+}
+
+.mh-demo-mini-dim {
+  background: #455675;
+}
+
+.mh-demo-mini-dim::before {
+  background: #344364;
+}
+
+.mh-demo-mini-dark {
+  background: #17243b;
+}
+
+.mh-demo-mini-dark::before {
+  background: #0d1728;
+}
+
+.mh-demo-accent-swatches {
+  gap: 6px;
+}
+
+/* choose-a-delivery */
+.mh-demo-ship {
+  gap: 12px;
+}
+
+.mh-demo-ship-icon {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  color: var(--color-text-primary);
+}
+
+.mh-demo-ship-price {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* run-a-focus-timer — the timer sits on the backdrop, without a card. */
+.mh-demo-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.mh-demo-timer-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--color-background-card);
+  box-shadow: var(--mehan-shadow-raised, var(--shadow-med));
+}
+
+.mh-demo-timer-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.mh-demo-timer-clock {
+  font: 700 32px/1.1 var(--font-family-heading);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.mh-demo-timer-glow {
+  position: absolute;
+  inset: -10px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-accent) 30%, transparent) 55%, transparent 72%);
+  pointer-events: none;
+}
+
+/* review-cloud-storage */
+.mh-demo-storage {
+  gap: 12px;
+}
+
+.mh-demo-storage-title {
+  gap: 8px;
+}
+
+.mh-demo-storage-title > svg {
+  color: var(--color-text-secondary);
+}
+
+.mh-demo-storage-count {
+  font: 700 24px/1.1 var(--font-family-heading);
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+}
+
+.mh-demo-usage {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--mehan-socket, var(--color-background-muted));
+}
+
+.mh-demo-usage > span {
+  border-radius: 4px;
+}
+
+.mh-demo-usage-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 30%, #ffffff40 50%, transparent 70%);
+  pointer-events: none;
+}
+
+.mh-demo-storage-icon {
+  display: inline-flex;
+}
+
+.mh-demo-storage-size {
+  gap: 4px;
+  color: var(--color-text-secondary);
+}
+
 /* water-a-houseplant */
 .mh-demo-sprout {
   gap: 10px;
@@ -834,7 +1126,6 @@
 .mh-demo-pass {
   gap: 0;
   width: 82%;
-  padding: 0;
   overflow: hidden;
 }
 
@@ -1073,5 +1364,4 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 14px;
 }

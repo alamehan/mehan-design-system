@@ -1,6 +1,7 @@
 import React, {useId} from 'react';
 import {Button, Heading, ProgressBar, SegmentedControl, SegmentedControlItem, Text} from '@astryxdesign/core';
 import {Droplets, Undo2} from 'lucide-react';
+import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
@@ -93,7 +94,7 @@ function WaterAHouseplantDemo({lang}: GalleryDemoProps) {
 
   return (
     <div className="mh-demo mh-demo-center">
-      <div className="mh-demo-sheet mh-demo-sprout">
+      <DemoCard className="mh-demo-sheet mh-demo-sprout">
         <div className="mh-demo-sprout-garden">
           <div className="mh-demo-sprout-art" role="img" aria-label={plant.name[lang]}>
             <span className="mh-demo-sprout-foliage" data-gallery-loop="leaves">
@@ -145,7 +146,7 @@ function WaterAHouseplantDemo({lang}: GalleryDemoProps) {
             <SegmentedControlItem key={i} value={String(i)} label={p.short[lang]} />
           ))}
         </SegmentedControl>
-      </div>
+      </DemoCard>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import React from 'react';
 import {Badge, Button, Heading, Text, TextInput} from '@astryxdesign/core';
 import {ChoiceTiles, VisualTile} from '@mehan/astryx';
 import {Check, MousePointer2, Plus} from 'lucide-react';
+import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
@@ -23,7 +24,7 @@ function ProjectSetupDemo({lang}: GalleryDemoProps) {
 
   return (
     <div className="mh-demo">
-      <div className="mh-demo-panel mh-demo-project">
+      <DemoCard className="mh-demo-panel mh-demo-project">
         <div className="mh-demo-row mh-demo-between">
           <Heading level={2} accessibilityLevel={3}>{isId ? 'Proyek baru' : 'New project'}</Heading>
           <Badge
@@ -59,7 +60,7 @@ function ProjectSetupDemo({lang}: GalleryDemoProps) {
           isDisabled={name.trim() === ''}
           onClick={() => setState(s => ({...s, created: true}))}
         />
-      </div>
+      </DemoCard>
       <span className="mh-demo-cursor" data-gallery-loop="cursor" aria-hidden="true">
         <MousePointer2 size={18} />
       </span>

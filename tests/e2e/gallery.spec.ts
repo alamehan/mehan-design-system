@@ -49,6 +49,45 @@ async function rowOffset(page: Page) {
   return page.evaluate(() => getComputedStyle(document.querySelector('.mh-gallery-row')!).transform);
 }
 
+/**
+ * Lists preview cards whose interface pokes out of the fixed 440 x 300 canvas
+ * on any side. It measures what is drawn: the part of each element left after
+ * every clipping ancestor inside the demo. Decorative layers may bleed, and visually hidden
+ * content (screen-reader tables, sr-only text) is not drawn at all.
+ */
+function previewOverflow(page: Page) {
+  return page.evaluate(() => {
+    const isHidden = (el: Element) => {
+      const cs = getComputedStyle(el);
+      return cs.clipPath === 'inset(50%)' || cs.clip === 'rect(0px, 0px, 0px, 0px)' || el.closest('[class*="sr-only"]') !== null;
+    };
+    const bad: string[] = [];
+    for (const canvas of document.querySelectorAll<HTMLElement>('.mh-gallery-canvas')) {
+      const box = canvas.getBoundingClientRect();
+      for (const el of canvas.querySelectorAll<HTMLElement>('*')) {
+        if (el.closest('.mh-demo-layer, .mh-demo-lamp') || isHidden(el)) continue;
+        const r = el.getBoundingClientRect();
+        let [left, top, right, bottom] = [r.left, r.top, r.right, r.bottom];
+        // Clipping inside the interface counts (a slider track hides its own fill); the demo's own
+        // edge does not, because content cut off there is exactly what this check looks for.
+        for (let a = el.parentElement; a && a !== canvas && !a.classList.contains('mh-demo'); a = a.parentElement) {
+          const cs = getComputedStyle(a);
+          if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || cs.clipPath !== 'none') {
+            const c = a.getBoundingClientRect();
+            [left, top, right, bottom] = [Math.max(left, c.left), Math.max(top, c.top), Math.min(right, c.right), Math.min(bottom, c.bottom)];
+          }
+        }
+        if (right - left <= 0 || bottom - top <= 0) continue;
+        if (right > box.right + 1 || bottom > box.bottom + 1 || left < box.left - 1 || top < box.top - 1) {
+          bad.push(`${canvas.closest<HTMLElement>('.mh-gallery-card')!.dataset.demoId}: ${el.className}`);
+          break;
+        }
+      }
+    }
+    return [...new Set(bad)];
+  });
+}
+
 test.describe('Showcase gallery on the Overview page', () => {
   test('moves calmly, pauses on demand, opens live demos and hands off to the catalog', async ({page}) => {
     test.setTimeout(150_000);
@@ -254,24 +293,7 @@ test.describe('Showcase gallery on the Overview page', () => {
     await expect(listbox).toBeHidden();
     expect(names.length).toBeGreaterThan(1);
 
-    const canvasOverflow = () =>
-      page.evaluate(() => {
-        const bad: string[] = [];
-        for (const canvas of document.querySelectorAll<HTMLElement>('.mh-gallery-canvas')) {
-          const box = canvas.getBoundingClientRect();
-          for (const el of canvas.querySelectorAll<HTMLElement>('*')) {
-            // Decorative layers may bleed; visually hidden screen-reader content is not drawn.
-            if (el.closest('.mh-demo-layer, .mh-demo-lamp, [class*="sr-only"]')) continue;
-            const r = el.getBoundingClientRect();
-            if (r.width === 0 || r.height === 0) continue;
-            if (r.right > box.right + 1 || r.bottom > box.bottom + 1) {
-              bad.push(`${canvas.closest<HTMLElement>('.mh-gallery-card')!.dataset.demoId}: ${el.className}`);
-              break;
-            }
-          }
-        }
-        return [...new Set(bad)];
-      });
+    const canvasOverflow = () => previewOverflow(page);
 
     expect(await canvasOverflow(), current).toEqual([]);
     for (const name of names.filter(n => n !== current)) {
@@ -305,6 +327,8 @@ test.describe('Showcase gallery on the Overview page', () => {
     await page.waitForTimeout(600);
     expect(await runningGalleryAnimations(page)).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    // Demos are laid out on a fixed canvas, so phone-width rules must not change their layout.
+    expect(await previewOverflow(page)).toEqual([]);
 
     await page.locator('.mh-gallery-open[tabindex="0"]').first().click();
     const stage = page.locator('dialog[open] .mh-gallery-stage-inner');

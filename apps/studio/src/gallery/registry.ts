@@ -15,6 +15,12 @@ import {arrangeDemos} from './conceptRules';
 import {ambientMixer} from './demos/ambientMixer';
 import {bookACabin} from './demos/bookACabin';
 import {changeABoardingSeat} from './demos/changeABoardingSeat';
+import {chooseADelivery} from './demos/chooseADelivery';
+import {inviteATeammate} from './demos/inviteATeammate';
+import {pickAnAppAccent} from './demos/pickAnAppAccent';
+import {positionACover} from './demos/positionACover';
+import {reviewCloudStorage} from './demos/reviewCloudStorage';
+import {runAFocusTimer} from './demos/runAFocusTimer';
 import {starTrail} from './demos/starTrail';
 import {leaveApprovals} from './demos/leaveApprovals';
 import {orderACoffee} from './demos/orderACoffee';
@@ -47,10 +53,16 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   ambientMixer,
   bookACabin,
   changeABoardingSeat,
+  chooseADelivery,
+  inviteATeammate,
   leaveApprovals,
   orderACoffee,
   pendantLight,
+  pickAnAppAccent,
+  positionACover,
   projectSetup,
+  reviewCloudStorage,
+  runAFocusTimer,
   salesAnalytics,
   starTrail,
   wallpaperStudio,

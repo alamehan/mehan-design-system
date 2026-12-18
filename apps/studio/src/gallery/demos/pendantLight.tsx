@@ -2,6 +2,7 @@ import React from 'react';
 import {Heading, SegmentedControl, SegmentedControlItem, Slider, Switch, Text} from '@astryxdesign/core';
 import {Theme} from '@astryxdesign/core/theme';
 import {PendantLamp} from '../art';
+import {DemoCard} from '../DemoCard';
 import {useDemoState, useGalleryEnvironment} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
@@ -41,7 +42,7 @@ function PendantLightDemo({lang}: GalleryDemoProps) {
           <div className="mh-demo-lamp-cone" style={{opacity: glow}} />
           <PendantLamp isOn={state.isOn} />
         </div>
-        <div className="mh-demo-panel mh-demo-pendant">
+        <DemoCard className="mh-demo-panel mh-demo-pendant">
           <div className="mh-demo-row mh-demo-between">
             <div className="mh-demo-stack-tight">
               <Heading level={3}>{isId ? 'Lampu meja makan' : 'Dining pendant'}</Heading>
@@ -83,7 +84,7 @@ function PendantLightDemo({lang}: GalleryDemoProps) {
             value={state.brightness}
             onChange={(brightness: number) => setState(s => ({...s, brightness}))}
           />
-        </div>
+        </DemoCard>
       </div>
     </Theme>
   );

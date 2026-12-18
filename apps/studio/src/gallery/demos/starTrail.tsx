@@ -2,6 +2,7 @@ import React from 'react';
 import {Badge, Button, Heading, ProgressBar, Text} from '@astryxdesign/core';
 import {Theme} from '@astryxdesign/core/theme';
 import {Lightbulb, Sparkles} from 'lucide-react';
+import {DemoCard} from '../DemoCard';
 import {useDemoState, useGalleryEnvironment} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
@@ -101,7 +102,7 @@ function StarTrailDemo({lang}: GalleryDemoProps) {
             />
           ))}
         </div>
-        <div className="mh-demo-panel mh-demo-star-panel">
+        <DemoCard className="mh-demo-panel mh-demo-star-panel">
           <div className="mh-demo-stack-tight">
             <Heading level={3}>{isId ? 'Rasi Rubah' : 'The Fox'}</Heading>
             <Text size="xsm" color="secondary">
@@ -146,7 +147,7 @@ function StarTrailDemo({lang}: GalleryDemoProps) {
               onClick={() => setState(s => ({...s, hint: !s.hint}))}
             />
           </div>
-        </div>
+        </DemoCard>
       </div>
     </Theme>
   );

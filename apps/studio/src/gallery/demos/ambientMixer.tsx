@@ -168,7 +168,7 @@ export const ambientMixer: GalleryDemoDefinition = {
     id: 'Aplikasi suara latar untuk fokus dengan pengatur volume hujan, angin, dan ombak',
     en: 'A focus soundscape app with volume mixers for rain, wind and waves',
   },
-  components: ['icon-button', 'slider', 'card'],
+  components: ['icon-button', 'slider', 'heading', 'text'],
   loops: [
     {
       target: 'rain',

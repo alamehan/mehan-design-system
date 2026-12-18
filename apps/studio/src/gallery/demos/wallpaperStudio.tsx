@@ -1,6 +1,7 @@
 import React, {useId, useRef} from 'react';
 import {Button, Heading, SegmentedControl, SegmentedControlItem, Slider} from '@astryxdesign/core';
 import {Download} from 'lucide-react';
+import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
@@ -109,7 +110,7 @@ function WallpaperStudioDemo({mode, lang}: GalleryDemoProps) {
 
   return (
     <div className="mh-demo mh-demo-center">
-      <div className="mh-demo-sheet mh-demo-vista">
+      <DemoCard className="mh-demo-sheet mh-demo-vista">
         <div className="mh-demo-row mh-demo-between">
           <Heading level={2} accessibilityLevel={3} weight="bold">
             {isId ? 'Pemandangan' : 'Landscape'}
@@ -157,7 +158,7 @@ function WallpaperStudioDemo({mode, lang}: GalleryDemoProps) {
             onClick={save}
           />
         )}
-      </div>
+      </DemoCard>
     </div>
   );
 }

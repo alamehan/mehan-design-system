@@ -148,7 +148,7 @@ export const bookACabin: GalleryDemoDefinition = {
     id: 'Aplikasi penyewaan kabin dengan jumlah tamu, pilihan tanggal, dan harga per malam',
     en: 'A cabin rental app with a guest count, date choice and nightly rate',
   },
-  components: ['toggle-button', 'rating', 'icon-button', 'button', 'card'],
+  components: ['toggle-button', 'rating', 'icon-button', 'button', 'heading'],
   loops: [
     {
       target: 'light',

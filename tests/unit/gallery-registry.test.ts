@@ -1,9 +1,29 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import {describe, expect, it} from 'vitest';
 import {sanitizeAppIdea} from '@mehan/portable';
 import {CANONICAL_CATEGORY_SPECIMEN_IDS} from '../../apps/studio/src/catalog/SpecimenCard';
 import {GALLERY_COLLECTIONS, GALLERY_DEMOS} from '../../apps/studio/src/gallery/registry';
 
 const COMPOSITOR_KEYS = new Set(['transform', 'opacity', 'offset', 'easing', 'composite']);
+
+const demoRoot = path.resolve(import.meta.dirname, '../../apps/studio/src/gallery/demos');
+
+/** `review-cloud-storage` lives in `demos/reviewCloudStorage.tsx`. */
+const demoSource = (id: string) =>
+  fs.readFileSync(path.join(demoRoot, `${id.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase())}.tsx`), 'utf8');
+
+/**
+ * The JSX tags that render a catalog component. A few catalog entries cover
+ * more than one export, as their specimen names say; `card` is drawn through
+ * the gallery's DemoCard.
+ */
+const TAG_ALIASES: Record<string, string[]> = {
+  card: ['DemoCard', 'Card'],
+  'empty-scene': ['EmptyScene', 'MehanEmptyState'],
+};
+const renderTags = (id: string) =>
+  TAG_ALIASES[id] ?? [id.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase())];
 
 describe('Showcase gallery registry', () => {
   it('gives every demo a unique kebab-case id', () => {
@@ -67,6 +87,19 @@ describe('Showcase gallery registry', () => {
         const isLinearTravel = loop.easing === 'linear' && Object.keys(first).join() === 'transform';
         // A linear transform travel (e.g. one rain tile) wraps by its own period; others return home.
         if (!isLinearTravel) expect(last, `${demo.id}/${loop.target}`).toEqual(first);
+      }
+    }
+  });
+
+  it('lists only components a demo really renders, so "View components" stays honest', () => {
+    for (const demo of GALLERY_DEMOS) {
+      const source = demoSource(demo.id);
+      for (const id of demo.components) {
+        const rendered = renderTags(id).some(tag => new RegExp(`<${tag}[\\s/>]`).test(source));
+        expect(rendered, `${demo.id} lists ${id} but never renders it`).toBe(true);
+      }
+      if (/<DemoCard[\s>]/.test(source)) {
+        expect(demo.components, `${demo.id} renders a card`).toContain('card');
       }
     }
   });

@@ -2,6 +2,7 @@ import React from 'react';
 import {Badge, Heading, SegmentedControl, SegmentedControlItem, Text} from '@astryxdesign/core';
 import {Sparkline} from '@mehan/astryx';
 import {ChartNoAxesCombined, TrendingUp} from 'lucide-react';
+import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
@@ -67,7 +68,7 @@ function SalesAnalyticsDemo({lang}: GalleryDemoProps) {
 
   return (
     <div className="mh-demo">
-      <div className="mh-demo-panel mh-demo-sales">
+      <DemoCard className="mh-demo-panel mh-demo-sales">
         <div className="mh-demo-row mh-demo-between">
           <div className="mh-demo-row">
             <span className="mh-demo-icon-chip" aria-hidden="true">
@@ -119,7 +120,7 @@ function SalesAnalyticsDemo({lang}: GalleryDemoProps) {
             </Text>
           ))}
         </div>
-      </div>
+      </DemoCard>
     </div>
   );
 }

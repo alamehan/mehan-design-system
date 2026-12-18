@@ -2,6 +2,7 @@ import React from 'react';
 import {Button, Heading, SegmentedControl, SegmentedControlItem, Text} from '@astryxdesign/core';
 import {ChoiceTiles} from '@mehan/astryx';
 import {ShoppingBag, Undo2} from 'lucide-react';
+import {DemoCard} from '../DemoCard';
 import {useDemoState} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 import type {StudioLang} from '../../studioState';
@@ -71,7 +72,7 @@ function OrderACoffeeDemo({mode, lang}: GalleryDemoProps) {
 
   return (
     <div className="mh-demo mh-demo-center">
-      <div className="mh-demo-sheet mh-demo-coffee">
+      <DemoCard className="mh-demo-sheet mh-demo-coffee">
         {state.inBag ? (
           <div className="mh-demo-coffee-bag">
             <ShoppingBag size={32} />
@@ -145,7 +146,7 @@ function OrderACoffeeDemo({mode, lang}: GalleryDemoProps) {
             </div>
           </>
         )}
-      </div>
+      </DemoCard>
     </div>
   );
 }
