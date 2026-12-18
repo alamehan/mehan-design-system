@@ -1,0 +1,130 @@
+# POLISH — Showcase (Studio Overview gallery)
+
+Run with the `final-polish` skill. This file holds the Showcase's decisions; the skill holds the method. Scope: `apps/studio/src/gallery/**`, its tests (`tests/unit/gallery-*.test.ts`, `tests/e2e/gallery.spec.ts`) and [`GUIDE.md`](./GUIDE.md). The rest of the Studio is out of scope.
+
+## Status
+
+| Step | State | Evidence |
+|---|---|---|
+| 1 Inventory | done | § Inventory |
+| 2 Rubric ⏸ | approved by the owner | § Words, § Rubric |
+| 3 Audit ⏸ | done, waiting for the owner | § Findings; `.showcase-audit/index.html`, `.showcase-audit/walk/` |
+| 4 Fix | todo | |
+| 5 Guard | todo | |
+| 6 Verify | todo | |
+| 7 Report ⏸ | todo | |
+
+## Done when (per area)
+
+- **Repo** — every demo file is registered and every built card has its demo; the audit and walkthrough tools live in the repository; no stray or unused art, CSS block or copy key.
+- **UI** — every rule in § Rubric (UI) holds on all 37 demos, in preview and live, light and dark, at 1366 px and 375 px, and on the band, dock and dialog.
+- **UX** — every function in § Functions is reached from a fresh Overview load within its click limit; every demo's main interaction changes what it shows; nothing was removed.
+- **Copy** — every string in Indonesian and English, in the words of § Words; the same spelling and number formats as the rest of the Studio.
+- **Docs** — `GUIDE.md` and this file describe the Showcase as it is.
+- **Handover** — not applicable: the Showcase ships inside the Studio; the pull request of `feat/gallery` is the handover (owner to confirm).
+
+## How the audit is run
+
+Both tools live in [`scripts/showcase/`](../../../../scripts/showcase) and read `STUDIO.html`, so run `pnpm studio` first. The main interaction each demo is walked with is in `scripts/showcase/steps.mjs`; the walk fails when a registered demo has none.
+
+| Step | Command | What it does | Read |
+|---|---|---|---|
+| Audit | `pnpm showcase:audit` | Screenshots every surface × language × theme × size, runs the probes, writes a contact sheet | `.showcase-audit/index.html` (ignored) |
+| Guard | `pnpm test:unit`, `pnpm exec playwright test tests/e2e/gallery.spec.ts` | Concept, registry, art gates; canvas fit, loops, axe | terminal |
+| Walkthrough | `pnpm showcase:walk` | Walks every function and every demo's main interaction from a fresh load with real clicks; counts clicks; records video | `.showcase-audit/walk/` (ignored) |
+
+## Inventory
+
+### Surfaces
+
+Sizes: desktop 1366 × 900 and phone 375 × 812. Languages: Indonesian, English. Themes: light, dark. Every surface below is audited in all eight combinations.
+
+| # | Surface | Opened by |
+|---|---|---|
+| S1 | Showcase band (two moving rows of preview cards) | Overview page, fresh load |
+| S2 | Dock: collection selector, previous / next, pause / play, mood selector, Download kit | below the band |
+| S3 | Motion settings popover (speed, hover, direction, card motion, reset) | dock › settings button |
+| S4 | Demo dialog: title, subtitle, live stage, reset, previous / next demo, close | a card |
+| S5 | Components popover → catalog specimen hand-off | dialog › Components |
+| S6 | Build it with AI popover (download kit, copy prompt, illustration note) | dialog › Build it with AI |
+| S7 | 37 demo previews (inert, looping) | S1 |
+| S8 | 37 live demos and their states (each state its main interaction reaches) | S4 |
+| S9 | Non-UI: `GUIDE.md`, `POLISH.md`, `concepts.ts`, `registry.ts`, `art.tsx`, `gallery.css`, the gallery tests | repository |
+
+The demo list is `GALLERY_DEMO_MODULES` in [`registry.ts`](./registry.ts); the registry gate already fails when a built card has no demo or a demo no card, so the inventory of S7 and S8 cannot drift.
+
+### Functions
+
+| # | Function | Its one place | Fresh path | Clicks |
+|---|---|---|---|---|
+| U1 | Watch example screens | S1 | load Overview | 0 |
+| U2 | Pause or play the band | S2 | pause button | 1 |
+| U3 | Step the band back or forward | S2 | previous / next | 1 |
+| U4 | Show one collection | S2 | collection selector › collection | 2 |
+| U5 | Change how the band moves | S3 | settings › a control | 2 |
+| U6 | Reset motion settings | S3 | settings › change one › Restore defaults (off until something changed) | 3 |
+| U7 | Apply a mood to the whole Studio | S2 | mood selector › mood | 2 |
+| U8 | Download the kit | S2 | Download kit | 1 |
+| U9 | Try a demo live | S4 | a card | 1 |
+| U10 | Start a demo over | S4 | card › Reset demo | 2 |
+| U11 | Go to the previous or next demo | S4 | card › previous / next | 2 |
+| U12 | See a demo's components and open one in the catalog | S5 | card › Components › a component | 3 |
+| U13 | Build a demo with AI | S6 | card › Build it with AI › Copy prompt | 3 |
+| U14 | Close the demo | S4 | card › close (or Esc) | 2 |
+| U15 | Move through the band by keyboard | S1 | Tab to a card, ← / → | 0 clicks |
+
+## Words
+
+The owner's terms. Retired words must not appear in the product, the code comments or the documents.
+
+| Owner's term (EN) | Indonesian | Retired | Where it applies |
+|---|---|---|---|
+| Showcase | Showcase | showcase GPT, GPT gallery, draft gallery | the feature, in code and documents |
+| example screen | contoh layar | sample, mockup | what a card shows, in the UI |
+| demo | demo | widget, snippet | one interactive example |
+| collection | koleksi | category, group | the ten themed sets |
+| mood | suasana | preset, skin | a Studio-wide theme from the dock |
+| kit | kit | bundle, package | the downloadable Mehan kit |
+| color | warna | colour | US spelling, as everywhere else in the Studio |
+
+## Rubric
+
+| # | Area | Rule | Why | Guard | Exceptions |
+|---|---|---|---|---|---|
+| R1 | Repo | The audit and walkthrough tools live in the repository with package scripts; their output folder is ignored | The method's evidence is lost with scratch scripts | file + script exist; `.gitignore` | — |
+| R2 | Repo | No unused art component, CSS block or copy key under `gallery/` | Dead parts drift and mislead | unit test: every `.mh-demo-*` class in `gallery.css` is used by a source file, every `art.tsx` export is imported | shared helpers named in the test |
+| R3 | UI | Every demo title is `<Heading level={2} accessibilityLevel={3} weight="bold">` | The same thing looks the same; `GUIDE.md` already says so | unit test over `demos/*.tsx` | a display-size price or figure that is not the title (named in the test) |
+| R4 | UI | A slider that shows its value uses the Slider's own `valueDisplay="text"` with `formatValue`; a hand-made value next to it is not allowed | One value pattern; the kit's own display stays accessible | unit test: a `valueDisplay="none"` slider is listed as an exception | sliders whose value is drawn by the scene (named in the test) |
+| R5 | UI | Every control is a kit component in its own variant; interface colours, radii and shadows are tokens; literal colours only inside illustration | The Showcase must not pretend | Doctor + art gate + manual read of the contact sheet | illustrations (`GUIDE.md` › Illustrations) |
+| R6 | UI | A status means the same badge everywhere: success = done or connected, info = waiting or scheduled, warning = needs attention, neutral = a plain label | Colour must carry meaning | audit probe over every live state | — |
+| R7 | UI | Each demo fits the 440 × 300 canvas and the 375 px dialog; nothing cut, nothing overlapping a control | Broken previews are the first thing visitors see | e2e `previewOverflow` (existing) + contact sheet | — |
+| R8 | UI | Loops animate HTML elements only, with `transform` and `opacity`, seamless | Smooth, cheap motion | unit loop gate + e2e `nonHtmlTargets` (existing) | — |
+| R9 | Copy | Every visible string exists in Indonesian and English, in § Words | Both languages are first-class | audit probe: no English-only text in the Indonesian pass | brand-free proper nouns (people, places, `Crewline`) |
+| R10 | Copy | US English spelling, as in the rest of the Studio (`color`, not `colour`) | One voice per language | unit test denylist over `gallery/**` | — |
+| R11 | Copy | Fictional names and data only; no real brand or company | Honest examples, no implied endorsement | unit test denylist (E-Systems, PLN, …) | real places used as scenery |
+| R12 | Copy | Numbers, money, dates and times follow the language: Indonesian `id-ID` (Rp, decimal comma, `13.00`), English `en-US` ($, decimal point, `13:00`) | Same format as the Studio | audit probe on every live state | — |
+| R13 | Copy | Titles of one to four words; buttons are a verb, or verb + object when space allows | Short, scannable cards | contact sheet read | — |
+| R14 | UX | Every demo's main interaction changes what it shows, and Reset demo returns it to its first state | One clear interaction is the point of a demo | walkthrough over all 37 demos | — |
+| R15 | UX | Every function in § Functions is reached from a fresh load within its click limit | A function a new user cannot find does not exist | walkthrough | — |
+| R16 | UX | Sound and timers run only in the live dialog and stop when it closes or resets | The band must stay quiet and cheap | walkthrough asserts no running audio or timer after close | — |
+| R17 | Docs | `GUIDE.md` states every rule above that a demo author must follow, and the audit commands | The guide is how the next demo is built right | manual, at each report | — |
+
+## Findings (latest audit)
+
+Audit of 2026-12-18: 8 combinations (Indonesian and English × light and dark × 1366 and 375 px) × 37 demos, before and after each main interaction: 0 console errors, 0 content cut off at the canvas edge. Walkthrough: 15 of 15 functions reached within their click limit; 37 of 37 demos change on their main interaction, come back on Reset demo and leave no sound playing.
+
+| # | Rule | Surface | Evidence | Severity | Fix | Status |
+|---|---|---|---|---|---|---|
+| F1 | R12 | change-a-boarding-seat (ID) | departure time reads `08:15` | cosmetic | `08.15` in Indonesian, `08:15` in English | open |
+| F2 | R10 | 7 demos, `concepts.ts`, comments, `GUIDE.md` | visible: Light colour, Surface colour, Accent colour, Colour palette, Palette colours, Pattern colours, Save to favourites, Remove from favourites; also "colour" and "centre" in comments and names | cosmetic | US spelling everywhere under `gallery/` | open |
+| F3 | R3 | 8 demo titles | missing `weight="bold"`: adjust-smart-blinds, leave-approvals, plan-a-car-charge, project-setup (created state); `level={3}`: pendant-light, sales-analytics, star-trail | cosmetic | the one title pattern | open |
+| F4 | R4 | ambient-mixer, mix-a-gradient, play-a-mini-synth, program-a-drum-loop | value drawn by hand beside the slider (`70%`, `124°`, `60%` or Muted, `108 bpm`) | cosmetic | `valueDisplay="text"` with `formatValue` | open |
+| F5 | R6 | set-notification-channels | the count "2 aktif" is an `info` badge; info means waiting or scheduled | cosmetic | `neutral` | open |
+| F6 | R6 | rule wording | trend badges (`+10%`, `12,4%`) and the solar reading are `success`, which the rule does not name | — | widen the rule: success = done, connected, or a positive change or reading | owner to decide |
+| F7 | R9 | 17 demos | text identical in both languages: proper names (Skylane, Pine House, Crewline, Andi Saputra, Jakarta, Denpasar), product terms (Editor, Email, Auto, Linear, Zoom, Audio, Volume, Tempo, Serif, Sans, Mono, Kick, Snare, Hat, GMT+7), drink and palette names, "Gate" on the boarding pass, file names `Research.pdf`, `Proposal.pdf`, `Guide.pdf` | — | accept names and terms as probe exceptions; keep "Gate" (Indonesian boarding passes use it); translate the file names in Indonesian (`Riset.pdf`, `Proposal.pdf`, `Panduan.pdf`) | owner to decide |
+| F8 | R12 | run-a-focus-timer | the countdown reads `17:42` in both languages | — | accept: a duration in minutes and seconds uses a colon in Indonesian too; encode in the probe | owner to decide |
+| F9 | R2 | `tests/e2e/gallery.spec.ts` | `previewOverflow` still skips `.mh-demo-lamp`, a class removed in batch 6 | cosmetic | drop the stale exception | open |
+| F10 | R17 | `GUIDE.md` | does not state R4, R6, R10, R12 or the audit and walkthrough commands | confuses | add them | open |
+| F11 | R2–R4, R10–R11 | guards | R3, R4, R10, R11 and the unused-class check exist only in this audit, not in `pnpm test:unit` | — | add a unit test per rule (Step 5) | open |
+
+Probe exceptions already written into the probes: text inside `code` (CSS values, hex codes) is not checked for language or format; an English price (`$4.75`) is not read as a time.

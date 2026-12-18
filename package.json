@@ -22,6 +22,8 @@
     "test": "vitest run",
     "test:unit": "vitest run",
     "gallery:ideas": "vitest run tests/unit/gallery-concepts.test.ts",
+    "showcase:audit": "node scripts/showcase/audit.mjs",
+    "showcase:walk": "node scripts/showcase/walk.mjs",
     "test:e2e": "playwright test",
     "verify:astryx": "pnpm --filter @mehan/astryx verify",
     "verify:visual": "playwright test",
