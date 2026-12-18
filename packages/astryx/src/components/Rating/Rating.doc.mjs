@@ -60,6 +60,12 @@ export default {
       description: 'Display tabular numeric score next to the stars.',
       default: 'false',
     },
+    {
+      name: 'formatValue',
+      type: '(value: number) => string',
+      description:
+        'Formats the numeric readout, for example by locale (`4,9` in Indonesian). Defaults to one decimal with `allowHalf`, otherwise a whole number.',
+    },
   ],
   usage: {
     description:
@@ -68,6 +74,10 @@ export default {
       {
         guidance: true,
         description: 'Pass `isReadOnly` when displaying aggregate review scores inside cards or tables.',
+      },
+      {
+        guidance: true,
+        description: 'Pass `formatValue` with `Intl.NumberFormat` when the readout shows a decimal in a language other than English.',
       },
       {
         guidance: false,

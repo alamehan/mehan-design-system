@@ -21,6 +21,8 @@ export interface RatingProps {
   label?: string;
   /** Show tabular numeric readout beside stars */
   hasValueReadout?: boolean;
+  /** Formats the readout, e.g. by locale (`4,9` in Indonesian); defaults to one decimal with `allowHalf`, else none */
+  formatValue?: (value: number) => string;
 }
 
 const STAR_PATH =
@@ -36,6 +38,7 @@ export function Rating({
   size = 'md',
   label = 'Rating',
   hasValueReadout = false,
+  formatValue,
 }: RatingProps) {
   const gradPrefix = useId();
   const [hoverVal, setHoverVal] = useState<number | null>(null);
@@ -45,6 +48,7 @@ export function Rating({
   const step = allowHalf ? 0.5 : 1;
 
   const px = size === 'sm' ? 16 : size === 'lg' ? 24 : 20;
+  const readout = (n: number) => (formatValue ? formatValue(n) : n.toFixed(allowHalf ? 1 : 0));
 
   const commit = (next: number) => {
     if (!interactive || !onChange) return;
@@ -147,7 +151,7 @@ export function Rating({
         <div className="mehan-rating-row">{starsContent}</div>
         {hasValueReadout && (
           <span className="mehan-rating-readout" aria-hidden="true">
-            {value.toFixed(allowHalf ? 1 : 0)}
+            {readout(value)}
           </span>
         )}
       </div>
@@ -185,7 +189,7 @@ export function Rating({
       </div>
       {hasValueReadout && (
         <span className="mehan-rating-readout" aria-hidden="true">
-          {displayVal.toFixed(allowHalf ? 1 : 0)}
+          {readout(displayVal)}
         </span>
       )}
     </div>

@@ -15,7 +15,7 @@ import {
   type MehanPresetAccentId,
 } from '@mehan/dna';
 import {createMehanTheme} from '@mehan/astryx/dna';
-import {MEHAN_THEME_INIT_SCRIPT, SplitButton} from '@mehan/astryx';
+import {MEHAN_THEME_INIT_SCRIPT, Rating, SplitButton} from '@mehan/astryx';
 import {
   KNOWN_PORTABLE_CLASSES,
   MEHAN_ASTRYX_CATALOG,
@@ -495,6 +495,20 @@ describe('@mehan/dna optical depth, silky button physics & WCAG AA contrast laws
 
     const splitMeta = MEHAN_ASTRYX_CATALOG.find(c => c.name === 'SplitButton');
     expect(splitMeta?.props.some(p => p.name === 'icon')).toBe(true);
+  });
+
+  it('formats the Rating readout with formatValue and keeps the default readout without it', () => {
+    const readout = (props: Partial<React.ComponentProps<typeof Rating>>) =>
+      renderToStaticMarkup(React.createElement(Rating, {value: 4.9, allowHalf: true, isReadOnly: true, hasValueReadout: true, ...props})).match(
+        /mehan-rating-readout[^>]*>([^<]*)</,
+      )?.[1];
+    expect(readout({})).toBe('4.9');
+    expect(readout({allowHalf: false, value: 4})).toBe('4');
+    expect(readout({formatValue: v => new Intl.NumberFormat('id-ID', {minimumFractionDigits: 1}).format(v)})).toBe('4,9');
+    expect(readout({isReadOnly: false, onChange: () => {}, formatValue: v => `${v} / 5`})).toBe('4.9 / 5');
+
+    const ratingMeta = MEHAN_ASTRYX_CATALOG.find(c => c.name === 'Rating');
+    expect(ratingMeta?.props.some(p => p.name === 'formatValue')).toBe(true);
   });
 
   it('pre-fills the App idea line from a sanitized appIdea and stays byte-identical without one', () => {

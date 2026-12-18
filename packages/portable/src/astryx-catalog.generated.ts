@@ -1515,6 +1515,11 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
         "name": "hasValueReadout",
         "type": "boolean",
         "required": false
+      },
+      {
+        "name": "formatValue",
+        "type": "(value: number) => string",
+        "required": false
       }
     ]
   },
