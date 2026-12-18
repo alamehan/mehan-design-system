@@ -70,7 +70,15 @@ function BookACabinDemo({mode, lang}: GalleryDemoProps) {
               </Text>
             </span>
           </div>
-          <Rating label={isId ? 'Ulasan tamu' : 'Guest rating'} value={4.9} allowHalf isReadOnly size="sm" hasValueReadout />
+          <Rating
+            label={isId ? 'Ulasan tamu' : 'Guest rating'}
+            value={4.9}
+            allowHalf
+            isReadOnly
+            size="sm"
+            hasValueReadout
+            formatValue={(v: number) => new Intl.NumberFormat(isId ? 'id-ID' : 'en-US', {minimumFractionDigits: 1}).format(v)}
+          />
         </div>
         {isChoosingDate ? (
           <div className="mh-demo-stay-dates">

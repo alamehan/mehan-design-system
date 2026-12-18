@@ -11,7 +11,7 @@ Run with the `final-polish` skill. This file holds the Showcase's decisions; the
 | 3 Audit ⏸ | done, findings approved by the owner | § Findings; `.showcase-audit/index.html`, `.showcase-audit/walk/` |
 | 4 Fix | done | § Findings, column Status |
 | 5 Guard | done | `tests/unit/gallery-polish.test.ts`; each assertion seen failing once with its rule broken |
-| 6 Verify | done | `pnpm verify` passed; audit and walkthrough rerun clean, except F12 |
+| 6 Verify | done | `pnpm verify` passed; audit and walkthrough rerun clean |
 | 7 Report ⏸ | waiting for the owner | |
 
 ## Done when (per area)
@@ -126,6 +126,6 @@ Audit of 2026-12-18, rerun after the fixes: 8 combinations (Indonesian and Engli
 | F9 | R2 | `tests/e2e/gallery.spec.ts` | `previewOverflow` still skips `.mh-demo-lamp`, a class removed in batch 6 | cosmetic | drop the stale exception | fixed |
 | F10 | R17 | `GUIDE.md` | does not state R4, R6, R10, R12 or the audit and walkthrough commands | confuses | add them | fixed |
 | F11 | R2–R4, R10–R11 | guards | R3, R4, R10, R11 and the unused-class check exist only in this audit, not in `pnpm test:unit` | — | add a unit test per rule (Step 5) | fixed: R1, R2, R3, R4, R10, R11 |
-| F12 | R12 | book-a-cabin (ID) | the guest rating reads `4.9`; the kit's `Rating` prints its readout with `toFixed` in every language (`packages/astryx/src/components/Rating/Rating.tsx`) | cosmetic | a kit change, outside the Showcase: let `Rating` format its readout by language, as `Slider` does with `formatValue` | owner to decide |
+| F12 | R12 | book-a-cabin (ID) | the guest rating reads `4.9`; the kit's `Rating` prints its readout with `toFixed` in every language (`packages/astryx/src/components/Rating/Rating.tsx`) | cosmetic | a kit change, outside the Showcase: let `Rating` format its readout by language, as `Slider` does with `formatValue` | fixed, approved by the owner: `Rating` takes `formatValue`; the cabin reads `4,9` |
 
 Probe exceptions already written into the probes: text inside `code` (CSS values, hex codes) is not checked for language or format; an English price (`$4.75`) is not read as a time.
