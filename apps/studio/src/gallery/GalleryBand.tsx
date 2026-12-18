@@ -21,6 +21,7 @@ import {
   GalleryMotionEngine,
   type GalleryMotionSettings,
 } from './motion';
+import {arrangeDemos} from './conceptRules';
 import {GALLERY_COLLECTIONS, GALLERY_DEMOS} from './registry';
 import {GalleryEnvironmentProvider, type GalleryStateStore} from './runtime';
 import type {GalleryDemo} from './types';
@@ -181,7 +182,7 @@ export const GalleryBand = memo(function GalleryBand({
     () =>
       collection === 'all'
         ? GALLERY_DEMOS
-        : GALLERY_DEMOS.filter(d => d.collection === collection),
+        : arrangeDemos(GALLERY_DEMOS.filter(d => d.collection === collection)),
     [collection],
   );
 
@@ -506,10 +507,11 @@ export const GalleryBand = memo(function GalleryBand({
   const collectionOptions = useMemo(
     () => [
       {value: 'all', label: `${copy.all} · ${GALLERY_DEMOS.length}`},
-      ...GALLERY_COLLECTIONS.map(c => ({
-        value: c.id,
-        label: `${c.label[lang]} · ${GALLERY_DEMOS.filter(d => d.collection === c.id).length}`,
-      })),
+      // Collections still waiting for their first demo stay out of the filter.
+      ...GALLERY_COLLECTIONS.flatMap(c => {
+        const count = GALLERY_DEMOS.filter(d => d.collection === c.id).length;
+        return count > 0 ? [{value: c.id, label: `${c.label[lang]} · ${count}`}] : [];
+      }),
     ],
     [copy.all, lang],
   );

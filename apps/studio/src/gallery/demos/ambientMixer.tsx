@@ -4,8 +4,7 @@ import {Theme} from '@astryxdesign/core/theme';
 import {Pause, Play} from 'lucide-react';
 import {CitySkyline, RainLayer} from '../art';
 import {useDemoState, useGalleryEnvironment} from '../runtime';
-import {nightScenery} from '../scenery';
-import type {GalleryDemo, GalleryDemoProps} from '../types';
+import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
 type Channel = 'rain' | 'wind' | 'cafe';
 
@@ -138,7 +137,7 @@ function AmbientMixerDemo({mode, lang}: GalleryDemoProps) {
   );
 }
 
-export const ambientMixer: GalleryDemo = {
+export const ambientMixer: GalleryDemoDefinition = {
   id: 'ambient-mixer',
   collection: 'lifestyle',
   title: {id: 'Mixer suasana', en: 'Ambient mixer'},
@@ -148,7 +147,6 @@ export const ambientMixer: GalleryDemo = {
     en: 'A focus soundscape app with volume mixers for rain, wind and café ambience',
   },
   components: ['icon-button', 'slider', 'card'],
-  scenery: nightScenery(0),
   loops: [
     {
       target: 'rain',

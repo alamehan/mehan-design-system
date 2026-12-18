@@ -2,8 +2,7 @@ import React, {useMemo, useRef} from 'react';
 import {Button, SegmentedControl, SegmentedControlItem, Slider, Text} from '@astryxdesign/core';
 import {Download} from 'lucide-react';
 import {useDemoState} from '../runtime';
-import {pastelScenery} from '../scenery';
-import type {GalleryDemo, GalleryDemoProps} from '../types';
+import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
 type Pattern = 'waves' | 'orbs' | 'grid';
 
@@ -138,7 +137,7 @@ function WallpaperStudioDemo({lang}: GalleryDemoProps) {
   );
 }
 
-export const wallpaperStudio: GalleryDemo = {
+export const wallpaperStudio: GalleryDemoDefinition = {
   id: 'wallpaper-studio',
   collection: 'creative',
   title: {id: 'Studio wallpaper', en: 'Wallpaper studio'},
@@ -148,7 +147,6 @@ export const wallpaperStudio: GalleryDemo = {
     en: 'A pattern wallpaper maker with waves, orbs or grid styles and SVG download',
   },
   components: ['segmented-control', 'slider', 'button', 'card'],
-  scenery: pastelScenery(80),
   loops: [
     {
       target: 'sparkle',

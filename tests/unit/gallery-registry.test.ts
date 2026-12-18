@@ -12,12 +12,10 @@ describe('Showcase gallery registry', () => {
     for (const id of ids) expect(id).toMatch(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
   });
 
-  it('files every demo under a known collection and leaves no collection empty', () => {
+  it('files every demo under a known collection', () => {
+    // Collections without a demo yet are planned in the concept gate and hidden from the filter.
     const collectionIds = new Set(GALLERY_COLLECTIONS.map(c => c.id));
     for (const demo of GALLERY_DEMOS) expect(collectionIds.has(demo.collection)).toBe(true);
-    for (const collection of GALLERY_COLLECTIONS) {
-      expect(GALLERY_DEMOS.some(d => d.collection === collection.id)).toBe(true);
-    }
   });
 
   it('writes every label in both Studio languages', () => {

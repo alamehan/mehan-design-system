@@ -11,7 +11,11 @@ export type GalleryCollectionId =
   | 'insights'
   | 'lifestyle'
   | 'creative'
-  | 'home';
+  | 'home'
+  | 'commerce'
+  | 'travel'
+  | 'play'
+  | 'dev';
 
 export interface GalleryCollection {
   id: GalleryCollectionId;
@@ -42,8 +46,9 @@ export interface GalleryDemoProps {
   lang: StudioLang;
 }
 
-export interface GalleryDemo {
-  /** Stable kebab-case id, also used as `data-demo-id`. */
+/** What a demo module exports. Its backdrop and order come from its concept card. */
+export interface GalleryDemoDefinition {
+  /** Stable kebab-case id, also used as `data-demo-id`; equals its concept id. */
   id: string;
   collection: GalleryCollectionId;
   /** Product name shown as the card and dialog title. */
@@ -54,8 +59,15 @@ export interface GalleryDemo {
   idea: Bilingual;
   /** Components-catalog specimen ids this demo is built from. */
   components: readonly string[];
-  /** Card backdrop for each colour mode (any CSS `background` value). */
-  scenery: Readonly<{light: string; dark: string}>;
   loops: readonly GalleryLoop[];
   Demo: ComponentType<GalleryDemoProps>;
+}
+
+/** A demo resolved against its concept card, as the band and dialog use it. */
+export interface GalleryDemo extends GalleryDemoDefinition {
+  /** Card backdrop for each colour mode (any CSS `background` value). */
+  scenery: Readonly<{light: string; dark: string}>;
+  tone: 'light' | 'night';
+  lead: 'art' | 'ui';
+  hue: number;
 }

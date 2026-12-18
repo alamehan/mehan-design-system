@@ -3,8 +3,7 @@ import {Avatar, Badge, Button, IconButton, Text} from '@astryxdesign/core';
 import {MehanEmptyState} from '@mehan/astryx';
 import {CalendarCheck, Check, X} from 'lucide-react';
 import {useDemoState} from '../runtime';
-import {pastelScenery} from '../scenery';
-import type {GalleryDemo, GalleryDemoProps} from '../types';
+import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
 interface LeaveRequest {
   id: string;
@@ -120,7 +119,7 @@ function LeaveApprovalsDemo({lang}: GalleryDemoProps) {
   );
 }
 
-export const leaveApprovals: GalleryDemo = {
+export const leaveApprovals: GalleryDemoDefinition = {
   id: 'leave-approvals',
   collection: 'work',
   title: {id: 'Persetujuan cuti', en: 'Leave approvals'},
@@ -130,7 +129,6 @@ export const leaveApprovals: GalleryDemo = {
     en: 'An HR app for approving or declining employee leave requests',
   },
   components: ['avatar', 'badge', 'button', 'icon-button', 'empty-scene'],
-  scenery: pastelScenery(-110),
   loops: [
     {
       target: 'new',

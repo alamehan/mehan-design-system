@@ -3,8 +3,7 @@ import {Badge, Button, Text, TextInput} from '@astryxdesign/core';
 import {ChoiceTiles, VisualTile} from '@mehan/astryx';
 import {Check, MousePointer2, Plus} from 'lucide-react';
 import {useDemoState} from '../runtime';
-import {pastelScenery} from '../scenery';
-import type {GalleryDemo, GalleryDemoProps} from '../types';
+import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
 interface ProjectSetupState {
   /** `null` until the visitor types, so the default follows the Studio language. */
@@ -70,7 +69,7 @@ function ProjectSetupDemo({lang}: GalleryDemoProps) {
   );
 }
 
-export const projectSetup: GalleryDemo = {
+export const projectSetup: GalleryDemoDefinition = {
   id: 'project-setup',
   collection: 'forms',
   title: {id: 'Atur proyek', en: 'Project setup'},
@@ -80,7 +79,6 @@ export const projectSetup: GalleryDemo = {
     en: 'A small-team project manager with a project creation form and a starting view picker',
   },
   components: ['card', 'text-input', 'choice-tiles', 'badge', 'button'],
-  scenery: pastelScenery(-20),
   loops: [
     {
       target: 'cursor',

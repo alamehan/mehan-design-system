@@ -4,15 +4,22 @@ import {
   House,
   PanelsTopLeft,
   PenTool,
+  Plane,
+  Puzzle,
+  ShoppingBag,
   SquareCheck,
+  SquareTerminal,
 } from 'lucide-react';
+import {GALLERY_CONCEPTS} from './concepts';
+import {arrangeDemos} from './conceptRules';
 import {ambientMixer} from './demos/ambientMixer';
 import {leaveApprovals} from './demos/leaveApprovals';
 import {pendantLight} from './demos/pendantLight';
 import {projectSetup} from './demos/projectSetup';
 import {salesAnalytics} from './demos/salesAnalytics';
 import {wallpaperStudio} from './demos/wallpaperStudio';
-import type {GalleryCollection, GalleryDemo} from './types';
+import {nightScenery, pastelScenery} from './scenery';
+import type {GalleryCollection, GalleryDemo, GalleryDemoDefinition} from './types';
 
 export const GALLERY_COLLECTIONS: readonly GalleryCollection[] = [
   {id: 'forms', label: {id: 'Bentuk visual', en: 'Visual forms'}, icon: PanelsTopLeft},
@@ -21,22 +28,43 @@ export const GALLERY_COLLECTIONS: readonly GalleryCollection[] = [
   {id: 'lifestyle', label: {id: 'Gaya hidup', en: 'Lifestyle'}, icon: Headphones},
   {id: 'creative', label: {id: 'Alat kreatif', en: 'Creative tools'}, icon: PenTool},
   {id: 'home', label: {id: 'Rumah pintar', en: 'Smart home'}, icon: House},
+  {id: 'commerce', label: {id: 'Belanja', en: 'Commerce'}, icon: ShoppingBag},
+  {id: 'travel', label: {id: 'Perjalanan', en: 'Travel'}, icon: Plane},
+  {id: 'play', label: {id: 'Main & belajar', en: 'Play & learn'}, icon: Puzzle},
+  {id: 'dev', label: {id: 'Alat developer', en: 'Developer tools'}, icon: SquareTerminal},
 ];
 
-/**
- * Opening order of the gallery. Neighbouring pairs share a column (top / bottom
- * row), so alternate light and dark, dense and airy compositions.
- */
-export const GALLERY_DEMOS: readonly GalleryDemo[] = [
-  // Cells fill (2c + row), so even indexes form the top row and odd ones the bottom:
-  // each row holds one night scene between two light ones.
-  projectSetup,
-  salesAnalytics,
+/** How many demos one collection holds at most. */
+export const COLLECTION_QUOTA = 10;
+
+/** Every built demo module, in any order: the band arranges them. */
+export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   ambientMixer,
-  wallpaperStudio,
   leaveApprovals,
   pendantLight,
+  projectSetup,
+  salesAnalytics,
+  wallpaperStudio,
 ];
+
+/** Resolves a demo against its concept card (backdrop, tone, lead, hue). */
+function resolveDemo(definition: GalleryDemoDefinition): GalleryDemo {
+  const concept = GALLERY_CONCEPTS.find(c => c.id === definition.id);
+  if (!concept) throw new Error(`Showcase demo without a concept card: ${definition.id}`);
+  return {
+    ...definition,
+    tone: concept.tone,
+    lead: concept.lead,
+    hue: concept.hue,
+    scenery: concept.tone === 'night' ? nightScenery(concept.hue) : pastelScenery(concept.hue),
+  };
+}
+
+/**
+ * Built demos in their opening order: rows alternate collections, keep night
+ * scenes apart, vary backdrops and alternate illustrated with interface-led screens.
+ */
+export const GALLERY_DEMOS: readonly GalleryDemo[] = arrangeDemos(GALLERY_DEMO_MODULES.map(resolveDemo));
 
 /** Display names for catalog specimens whose id is not the component name. */
 const SPECIMEN_LABELS: Readonly<Record<string, string>> = {

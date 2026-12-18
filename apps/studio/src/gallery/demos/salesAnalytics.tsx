@@ -3,8 +3,7 @@ import {Badge, SegmentedControl, SegmentedControlItem, Text} from '@astryxdesign
 import {Sparkline} from '@mehan/astryx';
 import {ChartNoAxesCombined, TrendingUp} from 'lucide-react';
 import {useDemoState} from '../runtime';
-import {pastelScenery} from '../scenery';
-import type {GalleryDemo, GalleryDemoProps} from '../types';
+import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
 
 type Range = 'week' | 'month' | 'quarter';
 
@@ -127,7 +126,7 @@ function SalesAnalyticsDemo({lang}: GalleryDemoProps) {
   );
 }
 
-export const salesAnalytics: GalleryDemo = {
+export const salesAnalytics: GalleryDemoDefinition = {
   id: 'sales-analytics',
   collection: 'insights',
   title: {id: 'Analitik penjualan', en: 'Sales analytics'},
@@ -137,7 +136,6 @@ export const salesAnalytics: GalleryDemo = {
     en: 'An online store sales dashboard with 7, 30 and 90 day revenue charts',
   },
   components: ['segmented-control', 'sparkline', 'badge', 'card'],
-  scenery: pastelScenery(40),
   loops: [
     {
       target: 'pulse',
