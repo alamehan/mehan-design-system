@@ -13,6 +13,12 @@ import {
 import {GALLERY_CONCEPTS} from './concepts';
 import {arrangeDemos} from './conceptRules';
 import {ambientMixer} from './demos/ambientMixer';
+import {bakeryRewards} from './demos/bakeryRewards';
+import {carryOnPacker} from './demos/carryOnPacker';
+import {pancakeRecipe} from './demos/pancakeRecipe';
+import {sneakerDesigner} from './demos/sneakerDesigner';
+import {starTrail} from './demos/starTrail';
+import {sunsetViewpoints} from './demos/sunsetViewpoints';
 import {leaveApprovals} from './demos/leaveApprovals';
 import {pendantLight} from './demos/pendantLight';
 import {projectSetup} from './demos/projectSetup';
@@ -40,10 +46,16 @@ export const COLLECTION_QUOTA = 10;
 /** Every built demo module, in any order: the band arranges them. */
 export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   ambientMixer,
+  bakeryRewards,
+  carryOnPacker,
   leaveApprovals,
+  pancakeRecipe,
   pendantLight,
   projectSetup,
   salesAnalytics,
+  sneakerDesigner,
+  starTrail,
+  sunsetViewpoints,
   wallpaperStudio,
 ];
 

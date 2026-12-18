@@ -546,6 +546,254 @@
   opacity: 0;
 }
 
+/* pancake-recipe */
+.mh-demo-pancake {
+  inset: 20px 24px;
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+}
+
+.mh-demo-pancake-art {
+  position: relative;
+  width: 168px;
+  height: 200px;
+  border-radius: var(--radius-element, 12px);
+  background: color-mix(in oklab, var(--color-accent) 8%, var(--color-background-surface));
+}
+
+.mh-demo-pancake-art > svg,
+.mh-demo-sneaker-art > svg,
+.mh-demo-bakery-art > svg,
+.mh-demo-carry-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mh-demo-pancake-bead {
+  position: absolute;
+  left: 113px;
+  width: 7px;
+  height: 9px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: oklch(0.5 0.12 48);
+}
+
+.mh-demo-pancake-side,
+.mh-demo-sneaker-side,
+.mh-demo-bakery-side,
+.mh-demo-carry-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mh-demo-ingredients,
+.mh-demo-carry-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mh-demo-ingredient {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+/* sunset-viewpoints */
+.mh-demo-sunset-cloud {
+  position: absolute;
+  left: 30px;
+  top: 52px;
+  width: 84px;
+  height: 16px;
+  border-radius: 999px;
+  background: oklch(0.97 0.03 60 / 0.7);
+  box-shadow: 26px -9px 0 1px oklch(0.97 0.03 60 / 0.6);
+}
+
+.mh-demo-sunset-panel {
+  right: 16px;
+  top: 16px;
+  bottom: 16px;
+  width: 184px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px 14px;
+}
+
+/* sneaker-designer */
+.mh-demo-sneaker,
+.mh-demo-bakery,
+.mh-demo-carry {
+  inset: 16px;
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.mh-demo-sneaker {
+  grid-template-columns: 200px 1fr;
+}
+
+.mh-demo-sneaker-art {
+  position: relative;
+  width: 200px;
+  height: 136px;
+}
+
+.mh-demo-sneaker-lace {
+  position: absolute;
+  left: 126px;
+  top: 64px;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  transform-origin: 50% 0;
+}
+
+.mh-demo-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* bakery-rewards */
+.mh-demo-bakery {
+  grid-template-columns: 200px 1fr;
+}
+
+.mh-demo-bakery-art {
+  position: relative;
+  width: 200px;
+  height: 140px;
+}
+
+.mh-demo-bakery-stamp {
+  position: absolute;
+  width: 14px;
+  height: 18px;
+  border-radius: 7px 7px 3px 3px;
+  background: oklch(0.42 0.08 40);
+  box-shadow: 0 6px 6px -4px oklch(0.3 0.03 260 / 0.4);
+}
+
+.mh-demo-rewards {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+/* star-trail */
+.mh-demo-star-sky {
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 250px;
+  height: 300px;
+}
+
+.mh-demo-star-fox {
+  transition: opacity var(--duration-medium, 220ms) var(--ease-standard, ease);
+}
+
+.mh-demo-twinkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: oklch(0.96 0.03 95);
+  box-shadow: 0 0 8px 2px oklch(0.96 0.03 95 / 0.45);
+}
+
+.mh-demo-star-panel {
+  right: 16px;
+  top: 18px;
+  bottom: 18px;
+  width: 168px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.mh-demo-star-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* carry-on-packer */
+.mh-demo-carry {
+  grid-template-columns: 220px 1fr;
+}
+
+.mh-demo-carry-art {
+  position: relative;
+  width: 220px;
+  height: 168px;
+  overflow: hidden;
+}
+
+.mh-demo-carry-strap {
+  position: absolute;
+  left: 96px;
+  top: 26px;
+  width: 34px;
+  height: 5px;
+  border-radius: 3px;
+  background: oklch(0.38 0.04 262);
+  transform-origin: 0 50%;
+}
+
+.mh-demo-carry-grid {
+  position: absolute;
+  left: 20px;
+  top: 32px;
+  width: 180px;
+  height: 120px;
+}
+
+.mh-demo-carry-item {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  margin: 2px;
+  border-radius: 6px;
+  color: oklch(0.32 0.03 262);
+  box-shadow: inset 0 -2px 0 oklch(0.3 0.03 260 / 0.12);
+}
+
+.mh-demo-carry-item.is-clashing {
+  box-shadow:
+    0 0 0 2px var(--color-error),
+    inset 0 -2px 0 oklch(0.3 0.03 260 / 0.12);
+}
+
+.mh-demo-carry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 30px;
+  border-bottom: 1px solid var(--color-border);
+}
+
 /* ambient-mixer */
 .mh-demo-night {
   background: oklch(0.2 0.03 260);
