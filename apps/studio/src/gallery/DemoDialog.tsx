@@ -140,40 +140,40 @@ export function DemoDialog({
           footer={
             <LayoutFooter hasDivider>
               <div className="mh-gallery-dialog-foot">
-                <Popover
-                  placement="above"
-                  alignment="start"
-                  width={300}
-                  label={copy.componentsUsed}
-                  content={
-                    <div className="mh-gallery-ai">
-                      <Text weight="semibold">{copy.componentsUsed}</Text>
-                      <Text size="sm" color="secondary">{copy.openSpecimen}</Text>
-                      <div className="mh-gallery-tokens" role="list" aria-label={copy.componentsUsed}>
-                        {demo.components.map(id => (
-                          <span key={id} role="listitem">
-                            <Token
-                              size="sm"
-                              label={specimenLabel(id)}
-                              onClick={() => {
-                                onClose('specimen');
-                                onOpenSpecimen(id);
-                              }}
-                            />
-                          </span>
-                        ))}
+                <div className="mh-gallery-dialog-tools">
+                  <Popover
+                    placement="above"
+                    alignment="start"
+                    width={300}
+                    label={copy.componentsUsed}
+                    content={
+                      <div className="mh-gallery-ai">
+                        <Text weight="semibold">{copy.componentsUsed}</Text>
+                        <Text size="sm" color="secondary">{copy.openSpecimen}</Text>
+                        <div className="mh-gallery-tokens" role="list" aria-label={copy.componentsUsed}>
+                          {demo.components.map(id => (
+                            <span key={id} role="listitem">
+                              <Token
+                                size="sm"
+                                label={specimenLabel(id)}
+                                onClick={() => {
+                                  onClose('specimen');
+                                  onOpenSpecimen(id);
+                                }}
+                              />
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  }
-                >
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    label={`${copy.components} · ${demo.components.length}`}
-                    icon={<Layers size={14} />}
-                  />
-                </Popover>
-                <div className="mh-gallery-dialog-actions">
+                    }
+                  >
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      label={`${copy.components} · ${demo.components.length}`}
+                      icon={<Layers size={14} />}
+                    />
+                  </Popover>
                   <IconButton
                     variant="ghost"
                     size="sm"
@@ -181,6 +181,27 @@ export function DemoDialog({
                     icon={<RotateCcw size={14} />}
                     onClick={onReset}
                   />
+                </div>
+                <div className="mh-gallery-dialog-actions">
+                  <div className="mh-gallery-pager" role="group" aria-label={copy.carouselLabel}>
+                    <IconButton
+                      variant="ghost"
+                      size="sm"
+                      label={copy.previous}
+                      icon={<ChevronLeft size={16} />}
+                      onClick={() => onStep(-1)}
+                    />
+                    <span className="mh-gallery-counter" aria-live="polite">
+                      {index + 1} / {total}
+                    </span>
+                    <IconButton
+                      variant="ghost"
+                      size="sm"
+                      label={copy.next}
+                      icon={<ChevronRight size={16} />}
+                      onClick={() => onStep(1)}
+                    />
+                  </div>
                   <Popover
                     placement="above"
                     alignment="end"
@@ -221,23 +242,6 @@ export function DemoDialog({
                       icon={<Sparkles size={14} />}
                     />
                   </Popover>
-                  <span className="mh-gallery-counter" aria-live="polite">
-                    {index + 1} / {total}
-                  </span>
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    label={copy.previous}
-                    icon={<ChevronLeft size={16} />}
-                    onClick={() => onStep(-1)}
-                  />
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    label={copy.next}
-                    icon={<ChevronRight size={16} />}
-                    onClick={() => onStep(1)}
-                  />
                 </div>
               </div>
             </LayoutFooter>

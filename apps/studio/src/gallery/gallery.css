@@ -132,9 +132,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px 10px;
+  gap: 6px 8px;
   max-width: calc(100% - 28px);
-  padding: 7px 8px 7px 10px;
+  padding: 6px 7px 6px 8px;
   border-radius: 999px;
   background: var(--mehan-float, var(--color-background-card));
   box-shadow: var(--shadow-high);
@@ -148,8 +148,20 @@
 
 .mh-gallery-dock-divider {
   width: 1px;
-  height: 22px;
+  height: 20px;
   background: var(--color-border);
+}
+
+/* Recessed wells hold the scrubbing controls, in the dock and the dialog pager. */
+.mh-gallery-scrubber,
+.mh-gallery-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--mehan-well, var(--color-background-surface));
+  box-shadow: var(--mehan-shadow-well, none);
 }
 
 .mh-gallery-settings {
@@ -175,7 +187,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 168px;
+  width: 188px;
   height: 28px;
   padding: 0 2px;
   cursor: ew-resize;
@@ -185,7 +197,7 @@
 .mh-gallery-tick {
   display: block;
   width: 1px;
-  height: 8px;
+  height: 6px;
   border-radius: 1px;
   background: var(--color-border-emphasized);
 }
@@ -197,13 +209,14 @@
 .mh-gallery-ruler-thumb {
   position: absolute;
   top: 50%;
-  left: 0;
+  left: 2px;
   width: 3px;
-  height: 18px;
-  margin-top: -9px;
+  height: 20px;
+  margin-top: -10px;
   border-radius: 2px;
   background: var(--color-accent);
-  transform: translateX(calc(var(--gallery-progress, 0) * 162px));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 22%, transparent);
+  transform: translateX(calc(var(--gallery-progress, 0) * 181px));
 }
 
 /* ── Dialog ───────────────────────────────────────────────────────────── */
@@ -249,15 +262,22 @@
   min-width: 0;
 }
 
+.mh-gallery-dialog-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 .mh-gallery-dialog-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   flex: none;
 }
 
 .mh-gallery-counter {
-  min-width: 52px;
+  min-width: 44px;
   text-align: center;
   color: var(--color-text-secondary);
   font-family: var(--font-family-body);
@@ -328,7 +348,7 @@
   }
 
   .mh-gallery-ruler {
-    width: 96px;
+    width: 100px;
   }
 
   .mh-gallery-dock {
@@ -345,7 +365,7 @@
   }
 
   .mh-gallery-ruler-thumb {
-    transform: translateX(calc(var(--gallery-progress, 0) * 90px));
+    transform: translateX(calc(var(--gallery-progress, 0) * 93px));
   }
 
   .mh-gallery-ruler .mh-gallery-tick:nth-child(2n) {
@@ -353,13 +373,13 @@
   }
 
   .mh-gallery-dialog-foot {
-    flex-direction: column;
-    align-items: stretch;
+    flex-wrap: wrap;
+    row-gap: 8px;
   }
 
   .mh-gallery-dialog-actions {
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    flex: 1 1 100%;
+    justify-content: space-between;
   }
 
   .mh-gallery-stage {

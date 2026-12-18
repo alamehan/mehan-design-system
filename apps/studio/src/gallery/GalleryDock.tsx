@@ -32,7 +32,7 @@ import {
   type GallerySpeed,
 } from './motion';
 
-const RULER_TICKS = 17;
+const RULER_TICKS = 29;
 
 export interface GalleryDockProps {
   copy: StudioCopy['gallery'];
@@ -203,7 +203,7 @@ export const GalleryDock = memo(function GalleryDock({
 
       <span className="mh-gallery-dock-divider" aria-hidden="true" />
 
-      <div className="mh-gallery-dock-group">
+      <div className="mh-gallery-dock-group mh-gallery-scrubber">
         <IconButton
           variant="ghost"
           size="sm"

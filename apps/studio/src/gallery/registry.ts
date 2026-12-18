@@ -28,10 +28,12 @@ export const GALLERY_COLLECTIONS: readonly GalleryCollection[] = [
  * row), so alternate light and dark, dense and airy compositions.
  */
 export const GALLERY_DEMOS: readonly GalleryDemo[] = [
+  // Cells fill (2c + row), so even indexes form the top row and odd ones the bottom:
+  // each row holds one night scene between two light ones.
   projectSetup,
   salesAnalytics,
-  wallpaperStudio,
   ambientMixer,
+  wallpaperStudio,
   leaveApprovals,
   pendantLight,
 ];
