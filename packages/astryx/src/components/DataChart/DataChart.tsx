@@ -67,7 +67,9 @@ export function DataChart({
     const el = plotWrapRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const sync = () => {
-      const w = Math.round(el.getBoundingClientRect().width);
+      // Layout width (not getBoundingClientRect) so a chart inside a scaled
+      // container (zoomed canvas, gallery preview) plots at its true layout size.
+      const w = Math.round(el.clientWidth);
       if (w >= 240) setMeasuredWidth(w);
     };
     sync();
