@@ -70,4 +70,6 @@ export interface GalleryDemo extends GalleryDemoDefinition {
   tone: 'light' | 'night';
   lead: 'art' | 'ui';
   hue: number;
+  /** `plate`: a card on the backdrop with an even margin. `full`: the screen fills the tile. */
+  frame: 'plate' | 'full';
 }

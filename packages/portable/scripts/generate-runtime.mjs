@@ -17,7 +17,7 @@ export async function generatePortableRuntime() {
     fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'),
   );
   const version =
-    typeof rootPkg.version === 'string' ? rootPkg.version : '1.4.1';
+    typeof rootPkg.version === 'string' ? rootPkg.version : '1.4.2';
 
   const {
     EMPTY_SCENE_PRESET_IDS,

@@ -88,6 +88,59 @@ function previewOverflow(page: Page) {
   });
 }
 
+/** The least space, in canvas units (440 x 300), between a plate card and its tile edge. */
+const PLATE_MARGIN = 24;
+
+/**
+ * Checks each visible preview against its frame. A `plate` card keeps at least
+ * PLATE_MARGIN canvas units to every tile edge, and its hover label stays below
+ * the card's content; a `full` screen reaches every edge. Never in between.
+ */
+function frameReport(page: Page, margin: number) {
+  return page.evaluate(minimum => {
+    const results: {id: string; problem: string | null}[] = [];
+    for (const card of document.querySelectorAll<HTMLElement>('.mh-gallery-card:not([data-copy])')) {
+      const canvas = card.querySelector<HTMLElement>('.mh-gallery-canvas')!.getBoundingClientRect();
+      if (canvas.right < 0 || canvas.left > innerWidth) continue;
+      const k = canvas.width / 440;
+      const id = card.dataset.demoId!;
+      const frame = card.dataset.frame;
+      const sheet = card.querySelector<HTMLElement>('.mh-demo-sheet');
+      let problem: string | null = null;
+      if (frame === 'plate') {
+        if (!sheet) {
+          problem = 'plate without a card';
+        } else {
+          const s = sheet.getBoundingClientRect();
+          const gaps = [s.top - canvas.top, canvas.right - s.right, canvas.bottom - s.bottom, s.left - canvas.left].map(g => g / k);
+          const caption = card.querySelector<HTMLElement>('.mh-gallery-caption')!.getBoundingClientRect();
+          const restingShift = new DOMMatrix(getComputedStyle(card.querySelector('.mh-gallery-caption')!).transform).f;
+          // The lowest drawn content: text, controls and pictures, not the card's own padding.
+          let contentBottom = s.top;
+          for (const el of sheet.querySelectorAll<HTMLElement>('*')) {
+            const isLeaf = el.children.length === 0 || el instanceof SVGSVGElement || el.matches('button, input, img');
+            if (!isLeaf || el.closest('svg') !== null && !(el instanceof SVGSVGElement) || el.closest('[class*="sr-only"]')) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) contentBottom = Math.max(contentBottom, Math.min(r.bottom, s.bottom));
+          }
+          if (Math.min(...gaps) < minimum - 0.5) problem = `margin ${gaps.map(g => Math.round(g)).join('/')} < ${minimum}`;
+          else if (caption.top - restingShift < contentBottom - 0.5) problem = 'hover label covers the card';
+        }
+      } else if (frame === 'full') {
+        if (sheet) {
+          const s = sheet.getBoundingClientRect();
+          const gaps = [s.top - canvas.top, canvas.right - s.right, canvas.bottom - s.bottom, s.left - canvas.left].map(g => g / k);
+          if (Math.max(...gaps.map(Math.abs)) > 0.5) problem = `full screen short of the edge ${gaps.map(g => Math.round(g)).join('/')}`;
+        }
+      } else {
+        problem = `unknown frame "${frame}"`;
+      }
+      results.push({id, problem});
+    }
+    return results;
+  }, margin);
+}
+
 test.describe('Showcase gallery on the Overview page', () => {
   test('moves calmly, pauses on demand, opens live demos and hands off to the catalog', async ({page}) => {
     test.setTimeout(150_000);
@@ -275,6 +328,33 @@ test.describe('Showcase gallery on the Overview page', () => {
     await expect(mood).toContainText(before);
     expect(errors).toEqual([]);
   });
+
+  for (const viewport of [
+    {width: 1366, height: 900},
+    {width: 1024, height: 620},
+  ]) {
+    test(`frames every demo as a plate with an even margin or a full-tile screen at ${viewport.width} px`, async ({browser}) => {
+      test.setTimeout(150_000);
+      const context = await browser.newContext({viewport, reducedMotion: 'reduce'});
+      const page = await context.newPage();
+      const errors = collectErrors(page);
+      await openStudio(page);
+      const dock = page.locator('.mh-gallery-dock');
+      const total = Number(/(\d+)/.exec(await dock.getByRole('combobox', {name: 'Collection'}).innerText())![1]);
+      const seen = new Map<string, string | null>();
+      for (let step = 0; step <= total && seen.size < total; step += 1) {
+        for (const {id, problem} of await frameReport(page, PLATE_MARGIN)) {
+          if (!seen.has(id) || problem) seen.set(id, problem);
+        }
+        await dock.getByRole('button', {name: 'Next example'}).click();
+        await page.waitForTimeout(120);
+      }
+      expect(seen.size).toBe(total);
+      expect([...seen].filter(([, problem]) => problem).map(([id, problem]) => `${id}: ${problem}`)).toEqual([]);
+      expect(errors).toEqual([]);
+      await context.close();
+    });
+  }
 
   test('keeps every preview canvas inside its card in every mood', async ({page}) => {
     test.setTimeout(150_000);

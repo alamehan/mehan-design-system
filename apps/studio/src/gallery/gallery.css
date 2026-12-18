@@ -38,19 +38,23 @@
   will-change: transform;
 }
 
+/*
+ * A tile is a backdrop, not a control: a flat plate at the page radius, so the
+ * raised card on it stays the only lifted surface. Its corner is larger than the
+ * card's, and a soft shadow appears only on hover.
+ */
 .mh-gallery-card {
   position: absolute;
   top: 0;
   overflow: hidden;
-  border-radius: var(--radius-container, 16px);
-  box-shadow: var(--mehan-shadow-raised, var(--shadow-low));
+  border-radius: var(--radius-page, 24px);
   contain: layout paint style;
   isolation: isolate;
   transition: box-shadow var(--duration-medium, 220ms) var(--ease-standard, ease);
 }
 
 .mh-gallery-card:hover {
-  box-shadow: var(--mehan-shadow-raised-hover, var(--shadow-med));
+  box-shadow: 0 14px 32px -20px oklch(0.25 0.03 260 / 0.45);
 }
 
 .mh-gallery-canvas {
@@ -63,16 +67,21 @@
   pointer-events: none;
 }
 
+/*
+ * The hover label sits low in the tile: on a plate it stays in the even margin
+ * below the card (the e2e gate checks it never covers the card's content); on
+ * a full-tile screen a soft scrim fades in under it.
+ */
 .mh-gallery-caption {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
+  left: 8px;
+  bottom: 6px;
   z-index: 1;
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  max-width: calc(100% - 20px);
-  padding: 5px 10px;
+  max-width: calc(100% - 16px);
+  padding: 3px 10px;
   border-radius: 999px;
   background: var(--color-background-card);
   box-shadow: var(--shadow-low);
@@ -103,6 +112,23 @@
 .mh-gallery-card:focus-within .mh-gallery-caption {
   opacity: 1;
   transform: none;
+}
+
+.mh-gallery-card[data-frame='full']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 72px;
+  background: linear-gradient(transparent, oklch(0.2 0.02 260 / 0.34));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-medium, 220ms) var(--ease-standard, ease);
+}
+
+.mh-gallery-card[data-frame='full']:hover::after,
+.mh-gallery-card[data-frame='full']:focus-within::after {
+  opacity: 1;
 }
 
 .mh-gallery-open {
@@ -380,6 +406,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mh-gallery-card,
+  .mh-gallery-card::after,
   .mh-gallery-caption,
   .mh-gallery-tick {
     transition: none;
@@ -543,6 +570,35 @@
   --color-text-primary: #102d55;
   --color-text-secondary: #375579;
   color: #102d55;
+}
+
+/*
+ * Dark mode turns the noon skyline into dusk, so the banner never glows as a
+ * bright block on a dark card: a night sky, a pale moon, faint clouds and
+ * towers at evening light.
+ */
+[data-theme='dark'] .mh-demo-hr-banner {
+  background: linear-gradient(116deg, #0f1b33 4%, #15284a 52%, #1d3a66);
+  --color-text-primary: #eef4ff;
+  --color-text-secondary: #a9bcd9;
+  color: #eef4ff;
+}
+
+[data-theme='dark'] .mh-demo-hr-brand {
+  color: #8fb8ff;
+}
+
+[data-theme='dark'] .mh-demo-city > svg:first-child {
+  filter: saturate(0) brightness(1.05);
+  opacity: 0.55;
+}
+
+[data-theme='dark'] .mh-demo-city-clouds {
+  opacity: 0.18;
+}
+
+[data-theme='dark'] .mh-demo-city > svg:last-child {
+  filter: brightness(0.58) saturate(1.15);
 }
 
 .mh-demo-hr-brand {
@@ -720,8 +776,13 @@
   position: absolute;
   left: -40px;
   right: -40px;
-  top: -60px;
+  /* `top` is minus one tile, set per depth, so a full tile always covers the sky. */
   bottom: 0;
+}
+
+/* Far rain is softly out of focus. */
+.mh-demo-rain[data-depth='rain-far'] {
+  filter: blur(0.5px);
 }
 
 .mh-demo-rain svg {
@@ -756,6 +817,21 @@
   flex-direction: column;
   gap: 14px;
   width: 86%;
+}
+
+/*
+ * A full-tile screen: its card becomes the whole tile, edge to edge, instead of
+ * floating on the backdrop. The tile's own corner and clip shape it.
+ */
+[data-frame='full'] .mh-demo-sheet {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  /* A hairline keeps a white or dark screen distinct from the page around it. */
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-border) 70%, transparent);
 }
 
 /* order-a-coffee — glass cups are illustration, so their colors are literal. */
@@ -1928,7 +2004,7 @@
 
 /* set-a-room-temperature */
 .mh-demo-thermo {
-  gap: 8px;
+  gap: 4px;
 }
 
 .mh-demo-thermo-dial {
@@ -1962,8 +2038,11 @@
   background: radial-gradient(circle, color-mix(in oklab, var(--color-success) 22%, transparent) 40%, transparent 70%);
 }
 
+.mh-demo-thermo-footer {
+  justify-content: space-between;
+}
+
 .mh-demo-thermo-status {
-  justify-content: center;
   gap: 4px;
   color: var(--color-text-secondary);
 }
@@ -2115,7 +2194,7 @@
   overflow: hidden;
   align-self: center;
   width: 86%;
-  aspect-ratio: 2.5;
+  aspect-ratio: 2.9;
   border-radius: 8px;
   background: linear-gradient(#719cd4, #ffe4c1 65%);
   box-shadow: 0 0 0 5px #b6885c, 0 0 0 6px #6f533c24;

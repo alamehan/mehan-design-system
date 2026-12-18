@@ -1,4 +1,5 @@
 import React, {useId} from 'react';
+import type {GalleryLoop} from './types';
 
 /**
  * Hand-drawn scenery for gallery demos. Static SVG only: anything that moves
@@ -6,26 +7,95 @@ import React, {useId} from 'react';
  * compositor (transform / opacity) and never animate SVG children.
  */
 
+/** Small seeded generator, so the art draws the same on every visit. */
+function seeded(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+}
+
+interface RainDepth {
+  /** Loop target; each depth falls at its own speed (see `RAIN_LOOPS`). */
+  target: 'rain-far' | 'rain-mid' | 'rain-near';
+  /** Tile height in px; its loop moves the layer by exactly this much. */
+  tile: number;
+  count: number;
+  length: [number, number];
+  width: number;
+  opacity: [number, number];
+}
+
+/** Far drops are short, thin and faint; near drops long, bright and fast. */
+const RAIN_DEPTHS: readonly RainDepth[] = [
+  {target: 'rain-far', tile: 140, count: 46, length: [5, 9], width: 0.8, opacity: [0.18, 0.32]},
+  {target: 'rain-mid', tile: 180, count: 24, length: [10, 17], width: 1.1, opacity: [0.3, 0.48]},
+  {target: 'rain-near', tile: 230, count: 9, length: [20, 30], width: 1.5, opacity: [0.42, 0.62]},
+];
+
+const RAIN_TILE_WIDTH = 320;
+
 /**
- * Rain streak layer. The streaks are a static SVG pattern whose tile is 60 px
- * tall; the loop moves the whole layer by exactly one tile, so it never repaints.
+ * Loops for `RainLayer`: each depth moves by exactly one of its tiles, so the
+ * fall is seamless, and the depths fall at different speeds for parallax.
+ */
+export const RAIN_LOOPS: readonly GalleryLoop[] = [
+  {target: 'rain-far', duration: 1500, easing: 'linear', keyframes: [{transform: 'translate3d(0, 0, 0)'}, {transform: 'translate3d(0, 140px, 0)'}]},
+  {target: 'rain-mid', duration: 1050, easing: 'linear', keyframes: [{transform: 'translate3d(0, 0, 0)'}, {transform: 'translate3d(0, 180px, 0)'}]},
+  {target: 'rain-near', duration: 760, easing: 'linear', keyframes: [{transform: 'translate3d(0, 0, 0)'}, {transform: 'translate3d(0, 230px, 0)'}]},
+];
+
+/**
+ * Rain in three depths. Each depth is a large static SVG tile of drops at
+ * seeded, irregular places, each drop a streak that fades toward its tail, so
+ * no grid shows; its loop moves the whole layer by exactly one tile.
  */
 export function RainLayer() {
   const uid = useId().replace(/:/g, '');
-  const tile = `rain-${uid}`;
   return (
     <div className="mh-demo-layer mh-demo-rain-clip" aria-hidden="true">
-      <div className="mh-demo-rain" data-gallery-loop="rain">
-        <svg width="100%" height="100%" focusable="false">
-          <defs>
-            <pattern id={tile} width="17" height="60" patternUnits="userSpaceOnUse">
-              <rect x="0" y="24" width="1.5" height="13" rx="0.75" fill="oklch(0.92 0.02 250 / 0.38)" />
-              <rect x="9" y="52" width="1.5" height="10" rx="0.75" fill="oklch(0.92 0.02 250 / 0.22)" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill={`url(#${tile})`} />
-        </svg>
-      </div>
+      {RAIN_DEPTHS.map((depth, d) => {
+        const random = seeded(0x7a1d + d * 977);
+        const tile = `${uid}-${depth.target}`;
+        const drops = Array.from({length: depth.count}, (_, i) => {
+          const length = depth.length[0] + random() * (depth.length[1] - depth.length[0]);
+          return (
+            <rect
+              key={i}
+              x={(random() * RAIN_TILE_WIDTH).toFixed(1)}
+              y={(random() * depth.tile).toFixed(1)}
+              width={depth.width}
+              height={length.toFixed(1)}
+              rx={depth.width / 2}
+              fill={`url(#${tile}-fade)`}
+              opacity={(depth.opacity[0] + random() * (depth.opacity[1] - depth.opacity[0])).toFixed(2)}
+            />
+          );
+        });
+        return (
+          <div
+            key={depth.target}
+            className="mh-demo-rain"
+            data-depth={depth.target}
+            data-gallery-loop={depth.target}
+            style={{top: -depth.tile}}
+          >
+            <svg width="100%" height="100%" focusable="false">
+              <defs>
+                <linearGradient id={`${tile}-fade`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="oklch(0.95 0.02 250)" stopOpacity="0" />
+                  <stop offset="1" stopColor="oklch(0.95 0.02 250)" stopOpacity="1" />
+                </linearGradient>
+                <pattern id={tile} width={RAIN_TILE_WIDTH} height={depth.tile} patternUnits="userSpaceOnUse">
+                  {drops}
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill={`url(#${tile})`} />
+            </svg>
+          </div>
+        );
+      })}
     </div>
   );
 }

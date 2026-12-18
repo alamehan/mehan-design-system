@@ -623,7 +623,7 @@ export const mehanEslintRules: Record<string, EslintRuleModule> = {
 export const mehanEslintPlugin = {
   meta: {
     name: '@mehan/astryx/eslint',
-    version: '1.4.1',
+    version: '1.4.2',
   },
   rules: mehanEslintRules,
   configs: {

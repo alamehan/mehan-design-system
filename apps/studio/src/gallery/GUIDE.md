@@ -6,7 +6,7 @@ The Showcase is the band of live example screens at the top of the Studio Overvi
 
 1. **Ideate.** Add one or many cards with `status: 'idea'`. Write the title as what the visitor does, then fill `verb`, `subject`, `motif` (the hero visual), `lead` (`art` or `ui`), `tone` (`light` or `night`), a backdrop `hue` offset, and the preview, interaction and quiet loop in a sentence each.
 2. **Check.** Run `pnpm gallery:ideas`. It rejects duplicates and prints each open card's nearest neighbors, so a near-copy shows up before anything is built.
-3. **Approve.** The owner chooses which ideas go ahead. Mark them `approved` and list their catalog `components`.
+3. **Approve.** The owner chooses which ideas go ahead. Mark them `approved`, list their catalog `components` and choose their `frame` (see [Plate or full](#plate-or-full)).
 4. **Build.** Create `demos/<camelCaseId>.tsx` exporting one `GalleryDemoDefinition` whose `id` equals the card id, add it to `GALLERY_DEMO_MODULES` in [`registry.ts`](./registry.ts), then mark the card `built`. The band derives the backdrop, order and rhythm from the card; never order demos by hand.
 
 ## What the gate enforces
@@ -19,7 +19,21 @@ The gate lives in `tests/unit/gallery-concepts.test.ts` and runs with every `pnp
 - Most of the Showcase is led by illustration (at least 55 percent of cards), and night scenes stay rare (at most 20 percent).
 - Approved and built cards use at least three catalog components, at least one beyond the basics, and no other card uses the same recipe.
 - Card status and demo modules stay in step.
-- The band order has no same-collection neighbors in a row, no night scene beside another and no two light neighbors with similar backdrops, both today and once every card is built.
+- Approved and built cards have a `frame`, and between 20 and 35 percent of built demos are `full`.
+- The band order has no same-collection neighbors in a row, no night scene beside another, no two full-tile screens side by side and no two light neighbors with similar backdrops, both today and once every card is built.
+
+## Plate or full
+
+Every demo sits in its tile one of two ways, chosen by what the screen is:
+
+| `frame` | When | Examples |
+|---|---|---|
+| `plate` | One component that would sit inside a page in a real app: a form, a choice, a settings card, one action card. It floats on the backdrop with an even margin on every side. | Invite a teammate, Build your coffee, Garage, Living room |
+| `full` | A whole screen, or one with its own background: a dashboard, a dense chart or table, an editor, a photo, a scene, a player. It fills the tile edge to edge. | Revenue, Crewline, Easing curve, Rain in Jakarta, Lembang Cabin |
+
+Never in between. A `plate` card keeps at least 24 of the canvas's 440 × 300 units to every tile edge; if the content does not fit, trim it (one row less, a smaller picture) rather than shrink it, or the screen is really `full`. A `full` screen built on `DemoCard` needs nothing extra: the card stretches to the tile on its own. The tile itself is a flat plate at the page radius, with no outline; only the card on it is raised.
+
+`tests/e2e/gallery.spec.ts` walks every demo through the band at 1366 and 1024 px and fails on a plate margin below 24 units, a full screen short of an edge, or a hover label that covers a plate card's content.
 
 ## Illustrations
 
@@ -49,7 +63,7 @@ The art gate in `tests/unit/gallery-art.test.ts` keeps them offline and safe:
 - A badge keeps one meaning across demos: `success` for done, connected, or a positive change or reading; `info` for waiting or scheduled; `warning` for something that needs attention; `neutral` for a plain label or a count.
 - Numbers, money and times follow the language: Indonesian writes `Rp 18.000`, `12,4%` and `08.15`; English writes `$5.25`, `12.4%` and `08:15`. A countdown (`17:42`) is a duration and keeps its colon in both.
 - English is spelled the US way (color, center, favorite), as in the rest of the Studio.
-- Screenshots checked in light and dark, in both languages, on desktop and at 375 px.
+- Screenshots checked in light and dark, in both languages, on desktop and at 375 px. An illustration that is bright by day gets a dusk or night look in dark mode (under `[data-theme='dark']`), so it never glows as a light block on a dark card.
 
 Then run `pnpm gallery:ideas`, `pnpm exec vitest run tests/unit/gallery-art.test.ts tests/unit/gallery-registry.test.ts tests/unit/gallery-polish.test.ts`, `pnpm studio` and `pnpm exec playwright test tests/e2e/gallery.spec.ts`. `pnpm studio` builds only the Studio page, so run `pnpm build` once first on a fresh clone; `pnpm verify` runs everything.
 

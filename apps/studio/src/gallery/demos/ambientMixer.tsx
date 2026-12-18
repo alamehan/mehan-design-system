@@ -2,7 +2,7 @@ import React, {useEffect, useRef} from 'react';
 import {Heading, IconButton, Slider, Text} from '@astryxdesign/core';
 import {Theme} from '@astryxdesign/core/theme';
 import {AudioLines, CloudRain, Pause, Play, Waves, Wind, type LucideIcon} from 'lucide-react';
-import {RainLayer} from '../art';
+import {RAIN_LOOPS, RainLayer} from '../art';
 import jakartaNight from '../assets/jakarta-night.webp';
 import {useDemoState, useGalleryEnvironment} from '../runtime';
 import type {GalleryDemoDefinition, GalleryDemoProps} from '../types';
@@ -167,13 +167,6 @@ export const ambientMixer: GalleryDemoDefinition = {
     en: 'A focus soundscape app with volume mixers for rain, wind and waves',
   },
   components: ['icon-button', 'slider', 'heading', 'text'],
-  loops: [
-    {
-      target: 'rain',
-      duration: 900,
-      easing: 'linear',
-      keyframes: [{transform: 'translate3d(0, 0, 0)'}, {transform: 'translate3d(0, 60px, 0)'}],
-    },
-  ],
+  loops: RAIN_LOOPS,
   Demo: AmbientMixerDemo,
 };

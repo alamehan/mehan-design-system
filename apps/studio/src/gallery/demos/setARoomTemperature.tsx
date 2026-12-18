@@ -61,17 +61,19 @@ function SetARoomTemperatureDemo({lang}: GalleryDemoProps) {
             onClick={() => change(1)}
           />
         </div>
-        <div className="mh-demo-row mh-demo-thermo-status" aria-live="polite">
-          <StatusIcon size={14} aria-hidden="true" />
-          <Text size="sm" weight="bold">
-            {status.label}
-          </Text>
+        <div className="mh-demo-row mh-demo-thermo-footer">
+          <SegmentedControl label={isId ? 'Mode' : 'Mode'} size="sm" value={state.mode} onChange={mode => setState(s => ({...s, mode: mode as Mode}))}>
+            <SegmentedControlItem value="auto" label="Auto" />
+            <SegmentedControlItem value="heat" label={isId ? 'Panas' : 'Heat'} />
+            <SegmentedControlItem value="cool" label={isId ? 'Dingin' : 'Cool'} />
+          </SegmentedControl>
+          <div className="mh-demo-row mh-demo-thermo-status" aria-live="polite">
+            <StatusIcon size={14} aria-hidden="true" />
+            <Text size="sm" weight="bold">
+              {status.label}
+            </Text>
+          </div>
         </div>
-        <SegmentedControl label={isId ? 'Mode' : 'Mode'} size="sm" value={state.mode} onChange={mode => setState(s => ({...s, mode: mode as Mode}))}>
-          <SegmentedControlItem value="auto" label="Auto" />
-          <SegmentedControlItem value="heat" label={isId ? 'Panas' : 'Heat'} />
-          <SegmentedControlItem value="cool" label={isId ? 'Dingin' : 'Cool'} />
-        </SegmentedControl>
       </DemoCard>
     </div>
   );

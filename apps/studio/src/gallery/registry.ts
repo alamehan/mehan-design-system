@@ -109,22 +109,25 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   weaveATilePattern,
 ];
 
-/** Resolves a demo against its concept card (backdrop, tone, lead, hue). */
+/** Resolves a demo against its concept card (backdrop, tone, lead, hue, frame). */
 function resolveDemo(definition: GalleryDemoDefinition): GalleryDemo {
   const concept = GALLERY_CONCEPTS.find(c => c.id === definition.id);
   if (!concept) throw new Error(`Showcase demo without a concept card: ${definition.id}`);
+  if (!concept.frame) throw new Error(`Showcase demo without a frame: ${definition.id}`);
   return {
     ...definition,
     tone: concept.tone,
     lead: concept.lead,
     hue: concept.hue,
+    frame: concept.frame,
     scenery: concept.tone === 'night' ? nightScenery(concept.hue) : pastelScenery(concept.hue),
   };
 }
 
 /**
  * Built demos in their opening order: rows alternate collections, keep night
- * scenes apart, vary backdrops and alternate illustrated with interface-led screens.
+ * scenes and full-tile screens apart, vary backdrops and alternate illustrated
+ * with interface-led screens.
  */
 export const GALLERY_DEMOS: readonly GalleryDemo[] = arrangeDemos(GALLERY_DEMO_MODULES.map(resolveDemo));
 

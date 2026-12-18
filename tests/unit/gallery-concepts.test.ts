@@ -33,6 +33,13 @@ const COMMON_COMPONENTS = new Set(['card', 'button', 'badge', 'text', 'heading',
  */
 const MIN_ART_SHARE = 0.55;
 const MAX_NIGHT_SHARE = 0.2;
+/**
+ * About one built screen in three or four fills its tile; the rest float as a
+ * card on a plate. Too few and the band reads as one grid; too many and it
+ * loses its calm backdrops.
+ */
+const MIN_FULL_SHARE = 0.2;
+const MAX_FULL_SHARE = 0.35;
 
 const catalog = new Set(Object.values(CANONICAL_CATEGORY_SPECIMEN_IDS).flat());
 const moduleById = new Map(GALLERY_DEMO_MODULES.map(demo => [demo.id, demo]));
@@ -95,6 +102,23 @@ describe('Showcase concept gate', () => {
     const night = GALLERY_CONCEPTS.filter(c => c.tone === 'night').length;
     expect(art / total).toBeGreaterThanOrEqual(MIN_ART_SHARE);
     expect(night / total).toBeLessThanOrEqual(MAX_NIGHT_SHARE);
+  });
+
+  it('frames every approved and built concept, with full-tile screens a minority', () => {
+    const ready = GALLERY_CONCEPTS.filter(c => c.status !== 'idea');
+    for (const c of ready) expect(c.frame, `${c.id}: choose plate or full`).toMatch(/^(plate|full)$/);
+    const built = GALLERY_CONCEPTS.filter(c => c.status === 'built');
+    const full = built.filter(c => c.frame === 'full').length / built.length;
+    expect(full).toBeGreaterThanOrEqual(MIN_FULL_SHARE);
+    expect(full).toBeLessThanOrEqual(MAX_FULL_SHARE);
+  });
+
+  it('never seats two full-tile screens side by side in a row', () => {
+    const item = (id: string, frame: 'plate' | 'full', collection: string, hue: number) =>
+      ({id, frame, collection, hue, tone: 'light', lead: 'ui'}) as const;
+    // Items i and i + 2 share a row.
+    const order = [item('a', 'full', 'c1', 0), item('b', 'plate', 'c2', 90), item('c', 'full', 'c3', 180)];
+    expect(arrangementViolations([...order, item('d', 'plate', 'c4', 270)])).toContain('full-tile screens side by side: a / c');
   });
 
   it('gives approved and built concepts a distinct, real component recipe', () => {

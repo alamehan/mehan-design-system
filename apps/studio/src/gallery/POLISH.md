@@ -12,7 +12,7 @@ Run with the `final-polish` skill. This file holds the Showcase's decisions; the
 | 4 Fix | done | § Findings, column Status |
 | 5 Guard | done | `tests/unit/gallery-polish.test.ts`; each assertion seen failing once with its rule broken |
 | 6 Verify | done | `pnpm verify` passed; audit and walkthrough rerun clean |
-| 7 Report ⏸ | approved by the owner; released as v1.4.0 | `CLAUDE.md` › Showcase checks |
+| 7 Report ⏸ | approved by the owner; released as v1.4.0; tile and frame round (R18–R21) in v1.4.2 | `CLAUDE.md` › Showcase checks |
 
 ## Done when (per area)
 
@@ -30,7 +30,7 @@ Both tools live in [`scripts/showcase/`](../../../../scripts/showcase) and read 
 | Step | Command | What it does | Read |
 |---|---|---|---|
 | Audit | `pnpm showcase:audit` | Screenshots every surface × language × theme × size, runs the probes, writes a contact sheet | `.showcase-audit/index.html` (ignored) |
-| Guard | `pnpm test:unit`, `pnpm exec playwright test tests/e2e/gallery.spec.ts` | Concept, registry, art gates; canvas fit, loops, axe | terminal |
+| Guard | `pnpm test:unit`, `pnpm exec playwright test tests/e2e/gallery.spec.ts` | Concept, registry, art gates; canvas fit, plate margins and full-tile edges, loops, axe | terminal |
 | Walkthrough | `pnpm showcase:walk` | Walks every function and every demo's main interaction from a fresh load with real clicks; counts clicks; records video | `.showcase-audit/walk/` (ignored) |
 
 ## Inventory
@@ -108,6 +108,10 @@ The owner's terms. Retired words must not appear in the product, the code commen
 | R15 | UX | Every function in § Functions is reached from a fresh load within its click limit | A function a new user cannot find does not exist | walkthrough | — |
 | R16 | UX | Sound and timers run only in the live dialog and stop when it closes or resets | The band must stay quiet and cheap | walkthrough asserts no running audio or timer after close | — |
 | R17 | Docs | `GUIDE.md` states every rule above that a demo author must follow, and the audit commands | The guide is how the next demo is built right | manual, at each report | — |
+| R18 | UI | A tile is a flat backdrop at the page radius with no outline or lip; only the card on it is raised, and the tile's corner is larger than the card's | A tile styled as a control reads as a box in a box, with clashing corners | one rule in `gallery.css` for every tile; manual, at each report | a soft shadow on hover |
+| R19 | UI | Every approved or built demo declares `frame`: `plate` (one component, card on the backdrop) or `full` (a whole screen or its own background, edge to edge); never in between | A card almost touching the tile edge looks cramped and unfinished | unit test: `frame` required from `approved` on; e2e over every demo at 1366 and 1024 px: plate margin ≥ 24 canvas units on every side, full screens reach every edge | — |
+| R20 | UI | Full-tile screens are 20–35 percent of built demos and never sit side by side in a row | Variety without losing the calm backdrops | unit test: share bounds; `arrangeDemos` hard rule and `arrangementViolations` | — |
+| R21 | UI | The hover label never covers a plate card's content; on a full screen it sits on a soft scrim | The label names the demo; it must not hide it | e2e: label top below the lowest drawn content of every plate card at 1366 and 1024 px | full screens (scrim) |
 
 ## Findings (latest audit)
 
@@ -127,5 +131,18 @@ Audit of 2026-12-18, rerun after the fixes: 8 combinations (Indonesian and Engli
 | F10 | R17 | `GUIDE.md` | does not state R4, R6, R10, R12 or the audit and walkthrough commands | confuses | add them | fixed |
 | F11 | R2–R4, R10–R11 | guards | R3, R4, R10, R11 and the unused-class check exist only in this audit, not in `pnpm test:unit` | — | add a unit test per rule (Step 5) | fixed: R1, R2, R3, R4, R10, R11 |
 | F12 | R12 | book-a-cabin (ID) | the guest rating reads `4.9`; the kit's `Rating` prints its readout with `toFixed` in every language (`packages/astryx/src/components/Rating/Rating.tsx`) | cosmetic | a kit change, outside the Showcase: let `Rating` format its readout by language, as `Slider` does with `formatValue` | fixed, approved by the owner: `Rating` takes `formatValue`; the cabin reads `4,9` |
+
+### Tile and frame round (v1.4.2)
+
+Audit of 2026-12-19: 37 demos × light and dark, measured on the live Studio, after the owner compared the band with the earlier draft.
+
+| # | Rule | Surface | Evidence | Severity | Fix | Status |
+|---|---|---|---|---|---|---|
+| F13 | R18 | every tile | tiles used the raised control shadow (hairline + bottom lip) at radius 16, under cards scaled to about 20 | confuses | flat plate at `--radius-page`, soft shadow on hover only | fixed |
+| F14 | R19 | 8 demos | 3–17 canvas units to the tile's top and bottom edges: track-weekly-runs, sales-analytics, leave-approvals, set-a-room-temperature, shape-an-easing-curve, balance-home-energy, wallpaper-studio, adjust-smart-blinds | confuses | six became `full`; set-a-room-temperature (mode and status share a row) and adjust-smart-blinds (a wider window) trimmed to fit a plate | fixed |
+| F15 | R19 | 5 demos | full-bleed screens existed by accident, with nothing recording the choice | — | `frame` on every approved and built card | fixed |
+| F16 | — | ambient-mixer | the rain was one 17 × 60 px tile of two streaks, repeated and moved together, so it read as a grid | confuses | three depths of seeded drops with fading tails, each falling at its own speed | fixed |
+| F17 | — | leave-approvals (dark) | the noon skyline banner stayed bright on a dark card | confuses | dusk look under `[data-theme='dark']` | fixed |
+| F18 | R21 | band hover label | covered the bottom of cards that sat close to the edge | cosmetic | a slimmer, lower label; a scrim on full screens | fixed |
 
 Probe exceptions already written into the probes: text inside `code` (CSS values, hex codes) is not checked for language or format; an English price (`$4.75`) is not read as a time.

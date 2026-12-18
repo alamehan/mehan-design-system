@@ -115,6 +115,7 @@ export function DemoDialog({
                 ref={stageRef}
                 className="mh-gallery-stage"
                 data-demo-id={demo.id}
+                data-frame={demo.frame}
                 style={stageStyle}
               >
                 <div

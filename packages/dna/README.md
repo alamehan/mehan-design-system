@@ -1,4 +1,4 @@
-# `@mehan/dna` (`v1.4.1`)
+# `@mehan/dna` (`v1.4.2`)
 
 Zero-DOM, framework-agnostic parametric token, perceptual OKLCH color math, WCAG 2.2 AA contrast auditing, coalesced undo/redo history, `Intl` formatting, file validation, and W3C Design Tokens (DTCG) engine powering **Mehan Design System**.
 

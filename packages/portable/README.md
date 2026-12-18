@@ -1,4 +1,4 @@
-# `@mehan/portable` (`v1.4.1`)
+# `@mehan/portable` (`v1.4.2`)
 
 Full-parity framework-free CSS + minified progressive JS engine (`mehan-portable.css` + `mehan-fonts.css` + `mehan-portable.min.js`), 1-click Chat AI & Web bundle (`mehan-portable-kit.zip`), CSP-safe self-contained HTML AI Kit (`MEHAN-PORTABLE-AI-KIT.md`), real-engine browser React AI Kit (`MEHAN-AI-PROTOTYPE-KIT.md`), standalone `npx` CLI, and W3C Design Tokens bridge for **Mehan Design System**.
 

@@ -73,7 +73,11 @@ export interface ArrangeItem {
   tone: 'light' | 'night';
   lead: 'art' | 'ui';
   hue: number;
+  /** Unset (an idea card) counts as `plate`. */
+  frame?: 'plate' | 'full';
 }
+
+const isFull = (item: ArrangeItem) => item.frame === 'full';
 
 /** Smallest distance between two hue offsets on the color wheel. */
 export function hueDistance(a: number, b: number): number {
@@ -94,6 +98,7 @@ function pairPenalty(a: ArrangeItem, b: ArrangeItem, sameRow: boolean): {hard: n
   if (a.tone === 'night' && b.tone === 'night') hard += 1;
   if (sameRow) {
     if (a.collection === b.collection) hard += 1;
+    if (isFull(a) && isFull(b)) hard += 1;
     if (a.tone === 'light' && b.tone === 'light' && hueDistance(a.hue, b.hue) < MIN_NEIGHBOR_HUE) hard += 1;
     if (a.lead === b.lead) soft += 1;
   }
@@ -116,6 +121,7 @@ export function arrangementViolations<T extends ArrangeItem>(order: readonly T[]
       if (a.tone === 'night' && b.tone === 'night') issues.push(`night beside night: ${a.id} / ${b.id}`);
       if (!sameRow) continue;
       if (a.collection === b.collection) issues.push(`same collection in a row: ${a.id} / ${b.id}`);
+      if (isFull(a) && isFull(b)) issues.push(`full-tile screens side by side: ${a.id} / ${b.id}`);
       if (a.tone === 'light' && b.tone === 'light' && hueDistance(a.hue, b.hue) < MIN_NEIGHBOR_HUE) {
         issues.push(`similar backdrops in a row: ${a.id} / ${b.id}`);
       }
@@ -168,8 +174,9 @@ function seeded(seed: number) {
 }
 
 /**
- * Orders items so rows alternate collections, keep night scenes apart, vary
- * backdrop hues and alternate illustration-led with interface-led screens.
+ * Orders items so rows alternate collections, keep night scenes and full-tile
+ * screens apart, vary backdrop hues and alternate illustration-led with
+ * interface-led screens.
  * Greedy placement from several deterministic starts, then pairwise swaps.
  */
 export function arrangeDemos<T extends ArrangeItem>(items: readonly T[]): T[] {

@@ -71,6 +71,7 @@ export const GalleryCard = memo(function GalleryCard({
       ref={ref}
       className="mh-gallery-card"
       data-demo-id={demo.id}
+      data-frame={demo.frame}
       data-cell={key}
       data-copy={isCopy ? '' : undefined}
       aria-hidden={isCopy || undefined}
