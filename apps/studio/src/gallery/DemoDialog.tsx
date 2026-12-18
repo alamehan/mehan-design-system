@@ -183,7 +183,7 @@ export function DemoDialog({
                   />
                 </div>
                 <div className="mh-gallery-dialog-actions">
-                  <div className="mh-gallery-pager" role="group" aria-label={copy.carouselLabel}>
+                  <div className="mh-gallery-pager" role="group" aria-label={copy.pagerLabel}>
                     <IconButton
                       variant="ghost"
                       size="sm"

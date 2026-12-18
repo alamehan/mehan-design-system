@@ -507,8 +507,24 @@ describe('@mehan/dna optical depth, silky button physics & WCAG AA contrast laws
     expect(readout({formatValue: v => new Intl.NumberFormat('id-ID', {minimumFractionDigits: 1}).format(v)})).toBe('4,9');
     expect(readout({isReadOnly: false, onChange: () => {}, formatValue: v => `${v} / 5`})).toBe('4.9 / 5');
 
+    // What a screen reader hears follows the same value and, with formatValueText, the page language.
+    const spoken = (props: Partial<React.ComponentProps<typeof Rating>>) =>
+      renderToStaticMarkup(React.createElement(Rating, {value: 4.9, allowHalf: true, isReadOnly: true, label: 'Ulasan', ...props})).match(
+        /aria-label="([^"]*)"/,
+      )?.[1];
+    expect(spoken({})).toBe('Ulasan: 4.9 out of 5');
+    expect(spoken({formatValue: v => v.toFixed(1).replace('.', ',')})).toBe('Ulasan: 4,9 out of 5');
+    expect(spoken({formatValue: v => v.toFixed(1).replace('.', ','), formatValueText: (v, max) => `${String(v).replace('.', ',')} dari ${max}`})).toBe(
+      'Ulasan: 4,9 dari 5',
+    );
+    const interactive = renderToStaticMarkup(
+      React.createElement(Rating, {value: 3, onChange: () => {}, formatValueText: (v, max) => `${v} dari ${max}`}),
+    );
+    expect(interactive).toContain('aria-valuetext="3 dari 5"');
+
     const ratingMeta = MEHAN_ASTRYX_CATALOG.find(c => c.name === 'Rating');
     expect(ratingMeta?.props.some(p => p.name === 'formatValue')).toBe(true);
+    expect(ratingMeta?.props.some(p => p.name === 'formatValueText')).toBe(true);
   });
 
   it('pre-fills the App idea line from a sanitized appIdea and stays byte-identical without one', () => {

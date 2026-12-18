@@ -33,7 +33,7 @@ const registry = readFileSync(path.join(root, 'apps/studio/src/gallery/registry.
 const demoFiles = [...registry.matchAll(/from '\.\/demos\/(\w+)'/g)].map(m => m[1]);
 const demoIds = demoFiles.map(file => {
   const src = readFileSync(path.join(root, 'apps/studio/src/gallery/demos', `${file}.tsx`), 'utf8');
-  return src.match(/GalleryDemoDefinition = \{\s*id: '([a-z-]+)'/)[1];
+  return src.match(/GalleryDemoDefinition = \{\s*id: '([a-z0-9-]+)'/)[1];
 });
 const missing = demoIds.filter(id => !(id in MAIN_INTERACTION));
 const failures = missing.map(id => `steps.mjs has no main interaction for ${id}`);

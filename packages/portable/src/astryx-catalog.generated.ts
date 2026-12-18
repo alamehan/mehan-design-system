@@ -1520,6 +1520,11 @@ export const MEHAN_ASTRYX_CATALOG: readonly MehanAstryxCatalogEntry[] = [
         "name": "formatValue",
         "type": "(value: number) => string",
         "required": false
+      },
+      {
+        "name": "formatValueText",
+        "type": "(value: number, max: number) => string",
+        "required": false
       }
     ]
   },

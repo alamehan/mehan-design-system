@@ -106,6 +106,8 @@ export const STUDIO_COPY = {
     gallery: {
       bandLabel: 'Galeri contoh layar yang dibangun dengan Mehan',
       carouselLabel: 'Contoh layar',
+      dockLabel: 'Kontrol contoh layar',
+      pagerLabel: 'Pindah demo',
       collection: 'Koleksi',
       all: 'Semua',
       previous: 'Contoh sebelumnya',
@@ -280,6 +282,8 @@ export const STUDIO_COPY = {
     gallery: {
       bandLabel: 'Gallery of example screens built with Mehan',
       carouselLabel: 'Example screens',
+      dockLabel: 'Example screen controls',
+      pagerLabel: 'Move between demos',
       collection: 'Collection',
       all: 'All',
       previous: 'Previous example',

@@ -1,4 +1,4 @@
-import React, {memo, useRef} from 'react';
+import React, {memo, useCallback, useRef} from 'react';
 import {
   Button,
   IconButton,
@@ -163,6 +163,14 @@ export const GalleryDock = memo(function GalleryDock({
   isCompact,
 }: GalleryDockProps) {
   const rulerRef = useRef<HTMLDivElement | null>(null);
+  // A stable ref, so the ruler is attached once and not redrawn on every dock render.
+  const attachRuler = useCallback(
+    (el: HTMLDivElement | null) => {
+      rulerRef.current = el;
+      engine.attachRuler(el);
+    },
+    [engine],
+  );
 
   const scrubFromPointer = (clientX: number) => {
     const el = rulerRef.current;
@@ -176,7 +184,7 @@ export const GalleryDock = memo(function GalleryDock({
     <div
       className="mh-gallery-dock"
       role="group"
-      aria-label={copy.carouselLabel}
+      aria-label={copy.dockLabel}
       onFocus={e => engine.setFlags({dockActive: holdsForKeyboard(e.target)})}
       onBlur={e => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -212,10 +220,7 @@ export const GalleryDock = memo(function GalleryDock({
           onClick={() => engine.nudge(-1)}
         />
         <div
-          ref={el => {
-            rulerRef.current = el;
-            engine.attachRuler(el);
-          }}
+          ref={attachRuler}
           className="mh-gallery-ruler"
           aria-hidden="true"
           onPointerDown={e => {

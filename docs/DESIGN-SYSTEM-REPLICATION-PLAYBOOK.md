@@ -177,8 +177,8 @@ First, read these files inside `mehan-design-system` in order:
 3. `packages/dna/src/`, `packages/astryx/src/`, and `apps/studio/src/`
 
 Target Design System Brief:
-- System Name & Repo Slug: [e.g., E-Systems Design System / esystems-design-system]
-- NPM Scope & Portable CSS Prefix: [e.g., @esystems / .es-*]
+- System Name & Repo Slug: [e.g., Acme Design System / acme-design-system]
+- NPM Scope & Portable CSS Prefix: [e.g., @acme / .ac-*]
 - Primary Domain: [e.g., Enterprise HRIS, Workforce Attendance, Shift Roster & Payroll Suite]
 - Authentic Visual Physics (Preset #1 Default): [e.g., Crisp 1px-bordered enterprise surfaces, 0px button lip, 8px control radius, 32px–36px data-dense controls, high-clarity semantic badges]
 - Self-Hosted SIL OFL Font Trio: [Heading / Body / Mono]

@@ -66,12 +66,6 @@ interface LoopEntry {
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
-/**
- * Imperative motion core of the gallery. It owns the continuous position,
- * writes one transform per row wrapper per frame, asks React for a new slot
- * window only when a column boundary is crossed, and runs preview loops only
- * on cards that are intersecting. It never re-renders React per frame.
- */
 /** Tallest and shortest ruler tick, in pixels, and how many ticks the swell spans. */
 const TICK_MAX = 23;
 const TICK_MIN = 9;
@@ -95,6 +89,12 @@ function drawRulerTicks(ruler: HTMLElement, progress: number) {
   }
 }
 
+/**
+ * Imperative motion core of the gallery. It owns the continuous position,
+ * writes one transform per row wrapper per frame, asks React for a new slot
+ * window only when a column boundary is crossed, and runs preview loops only
+ * on cards that are intersecting. It never re-renders React per frame.
+ */
 export class GalleryMotionEngine {
   private pos = 0;
   private speed = 0;

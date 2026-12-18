@@ -66,6 +66,12 @@ export default {
       description:
         'Formats the numeric readout, for example by locale (`4,9` in Indonesian). Defaults to one decimal with `allowHalf`, otherwise a whole number.',
     },
+    {
+      name: 'formatValueText',
+      type: '(value: number, max: number) => string',
+      description:
+        'Text assistive technology reads for the value, for example `4,9 dari 5` in Indonesian. Defaults to `<value> out of <max>`, with the value passed through `formatValue`.',
+    },
   ],
   usage: {
     description:
@@ -77,7 +83,8 @@ export default {
       },
       {
         guidance: true,
-        description: 'Pass `formatValue` with `Intl.NumberFormat` when the readout shows a decimal in a language other than English.',
+        description:
+          'In a language other than English, pass `formatValue` with `Intl.NumberFormat` and `formatValueText` in that language, so the readout and what a screen reader hears match the page.',
       },
       {
         guidance: false,

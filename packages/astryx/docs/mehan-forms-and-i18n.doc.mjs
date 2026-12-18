@@ -45,6 +45,7 @@ export default {
             'Indonesian and German UI strings run 30-40% longer than English (`Save` -> `Simpan perubahan`). Never hardcode fixed pixel widths on buttons, badges, or tabs; keep `SegmentedControl` strictly single-row (`flex-wrap: nowrap`), switching to `Selector placement="below"` or `ChoiceTiles` when 3+ localized labels would exceed narrow mobile widths.',
             'Write concise, natural Indonesian imperatives without bureaucratic pronouns (`Simpan perubahan`, `Pilih file`, `Coba lagi`), keeping established technical loanwords (`file`, `token`, `webhook`, `browser`).',
             'Format dynamic numbers, currencies, byte sizes, percentages, and relative timestamps with `@mehan/astryx/dna` memoized `Intl` helpers (`formatNumber`, `formatCurrency`, `formatBytes`, `formatPercent`, `formatRelativeTime`) paired with `tabular-nums`.',
+            'Components that print a value do it in the page language too: pass `formatValue` to `Slider` and `Rating` (`4,9` in Indonesian), and `formatValueText` to `Rating` so a screen reader hears the same value in the same language (`4,9 dari 5`).',
           ],
         },
         {

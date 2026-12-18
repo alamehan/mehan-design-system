@@ -39,7 +39,7 @@ export interface GalleryBandProps {
   activePresetId: string | undefined;
   onApplyPreset: (preset: NamedStudioPreset) => void;
   /** `dock`: the dock button. `ai`: step 1 of the "Build it with AI" hand-off. */
-  onDownloadKit: (context: 'dock' | 'ai') => void;
+  onDownloadKit: () => void;
   /** Builds the chat-AI prompt with the demo's app idea pre-filled. */
   buildPrompt: (appIdea: string) => string;
   onOpenSpecimen: (specimenId: string) => void;
@@ -593,7 +593,7 @@ export const GalleryBand = memo(function GalleryBand({
           presets={presets}
           activePresetId={activePresetId}
           onApplyPreset={onApplyPreset}
-          onDownloadKit={() => onDownloadKit('dock')}
+          onDownloadKit={onDownloadKit}
           isCompact={compactDock}
         />
 
@@ -609,7 +609,7 @@ export const GalleryBand = memo(function GalleryBand({
           onStep={stepDemo}
           onReset={resetDemo}
           onOpenSpecimen={onOpenSpecimen}
-          onDownloadKit={() => onDownloadKit('ai')}
+          onDownloadKit={onDownloadKit}
           buildPrompt={buildPrompt}
         />
       </section>

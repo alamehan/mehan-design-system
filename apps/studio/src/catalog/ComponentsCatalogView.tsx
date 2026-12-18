@@ -179,11 +179,16 @@ export function ComponentsCatalogView({
     const card = root.querySelector<HTMLElement>(
       `.cat-specimen-card[data-component="${CSS.escape(focusSpecimenId)}"]`,
     );
-    if (!card) return;
+    if (!card) {
+      // The specimen is not in the list: drop the request so a later filter change cannot steal focus.
+      if (!filteredSpecimens.some(item => item.id === focusSpecimenId)) onFocusSpecimenHandled?.();
+      return;
+    }
     const frame = requestAnimationFrame(() => {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       card.scrollIntoView({block: 'center', behavior: reduce ? 'auto' : 'smooth'});
       card.tabIndex = -1;
+      card.addEventListener('blur', () => card.removeAttribute('tabindex'), {once: true});
       card.focus({preventScroll: true});
       card.classList.add('is-spotlit');
       // Not cancelled on cleanup: clearing the request below must not leave the ring on.

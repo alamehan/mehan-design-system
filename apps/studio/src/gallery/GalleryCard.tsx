@@ -20,7 +20,7 @@ export interface GalleryCardProps {
   isCopy: boolean;
   tabIndex: 0 | -1;
   engine: GalleryMotionEngine;
-  onOpen: (demoId: string, column: number, row: number) => void;
+  onOpen: (demoId: string) => void;
   onFocusCell: (key: string) => void;
 }
 
@@ -107,7 +107,7 @@ export const GalleryCard = memo(function GalleryCard({
         }}
         onClick={() => {
           if (engine.consumeDragClick()) return;
-          onOpen(demo.id, column, row);
+          onOpen(demo.id);
         }}
       />
     </article>

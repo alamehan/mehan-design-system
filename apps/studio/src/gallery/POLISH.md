@@ -12,16 +12,16 @@ Run with the `final-polish` skill. This file holds the Showcase's decisions; the
 | 4 Fix | done | § Findings, column Status |
 | 5 Guard | done | `tests/unit/gallery-polish.test.ts`; each assertion seen failing once with its rule broken |
 | 6 Verify | done | `pnpm verify` passed; audit and walkthrough rerun clean |
-| 7 Report ⏸ | waiting for the owner | |
+| 7 Report ⏸ | approved by the owner; released as v1.4.0 | `CLAUDE.md` › Showcase checks |
 
 ## Done when (per area)
 
 - **Repo** — every demo file is registered and every built card has its demo; the audit and walkthrough tools live in the repository; no stray or unused art, CSS block or copy key.
-- **UI** — every rule in § Rubric (UI) holds on all 37 demos, in preview and live, light and dark, at 1366 px and 375 px, and on the band, dock and dialog.
+- **UI** — every rule in § Rubric (UI) holds on every demo, in preview and live, light and dark, at 1366 px and 375 px, and on the band, dock and dialog.
 - **UX** — every function in § Functions is reached from a fresh Overview load within its click limit; every demo's main interaction changes what it shows; nothing was removed.
 - **Copy** — every string in Indonesian and English, in the words of § Words; the same spelling and number formats as the rest of the Studio.
 - **Docs** — `GUIDE.md` and this file describe the Showcase as it is.
-- **Handover** — not applicable: the Showcase ships inside the Studio; the pull request of `feat/gallery` is the handover (owner to confirm).
+- **Handover** — not applicable: the Showcase ships inside the Studio with each release on `main`.
 
 ## How the audit is run
 
@@ -47,8 +47,8 @@ Sizes: desktop 1366 × 900 and phone 375 × 812. Languages: Indonesian, English.
 | S4 | Demo dialog: title, subtitle, live stage, reset, previous / next demo, close | a card |
 | S5 | Components popover → catalog specimen hand-off | dialog › Components |
 | S6 | Build it with AI popover (download kit, copy prompt, illustration note) | dialog › Build it with AI |
-| S7 | 37 demo previews (inert, looping) | S1 |
-| S8 | 37 live demos and their states (each state its main interaction reaches) | S4 |
+| S7 | Every demo preview (inert, looping) | S1 |
+| S8 | Every live demo and its states (each state its main interaction reaches) | S4 |
 | S9 | Non-UI: `GUIDE.md`, `POLISH.md`, `concepts.ts`, `registry.ts`, `art.tsx`, `gallery.css`, the gallery tests | repository |
 
 The demo list is `GALLERY_DEMO_MODULES` in [`registry.ts`](./registry.ts); the registry gate already fails when a built card has no demo or a demo no card, so the inventory of S7 and S8 cannot drift.
@@ -95,13 +95,13 @@ The owner's terms. Retired words must not appear in the product, the code commen
 | R2 | Repo | No unused art component, CSS block or copy key under `gallery/` | Dead parts drift and mislead | unit test: every `.mh-demo-*` class in `gallery.css` is used by a source file, every `art.tsx` export is imported | shared helpers named in the test |
 | R3 | UI | Every demo title is `<Heading level={2} accessibilityLevel={3} weight="bold">` | The same thing looks the same; `GUIDE.md` already says so | unit test over `demos/*.tsx` | a display-size price or figure that is not the title (named in the test) |
 | R4 | UI | A slider that shows its value uses the Slider's own `valueDisplay="text"` with `formatValue`; a hand-made value next to it is not allowed | One value pattern; the kit's own display stays accessible | unit test: a `valueDisplay="none"` slider is listed as an exception | sliders whose value is drawn by the scene (named in the test) |
-| R5 | UI | Every control is a kit component in its own variant; interface colours, radii and shadows are tokens; literal colours only inside illustration | The Showcase must not pretend | Doctor + art gate + manual read of the contact sheet | illustrations (`GUIDE.md` › Illustrations) |
-| R6 | UI | A status means the same badge everywhere: success = done, connected, or a positive change or reading; info = waiting or scheduled; warning = needs attention; neutral = a plain label or a count | Colour must carry meaning | audit probe over every live state | — |
+| R5 | UI | Every control is a kit component in its own variant; interface colors, radii and shadows are tokens; literal colors only inside illustration | The Showcase must not pretend | Doctor + art gate + manual read of the contact sheet | illustrations (`GUIDE.md` › Illustrations) |
+| R6 | UI | A status means the same badge everywhere: success = done, connected, or a positive change or reading; info = waiting or scheduled; warning = needs attention; neutral = a plain label or a count | Color must carry meaning | audit probe over every live state | — |
 | R7 | UI | Each demo fits the 440 × 300 canvas and the 375 px dialog; nothing cut, nothing overlapping a control | Broken previews are the first thing visitors see | e2e `previewOverflow` (existing) + contact sheet | — |
 | R8 | UI | Loops animate HTML elements only, with `transform` and `opacity`, seamless | Smooth, cheap motion | unit loop gate + e2e `nonHtmlTargets` (existing) | — |
 | R9 | Copy | Every visible string exists in Indonesian and English, in § Words | Both languages are first-class | audit probe: no English-only text in the Indonesian pass | brand-free proper nouns (people, places, `Crewline`) |
 | R10 | Copy | US English spelling, as in the rest of the Studio (`color`, not `colour`) | One voice per language | unit test denylist over `gallery/**` | — |
-| R11 | Copy | Fictional names and data only; no real brand or company | Honest examples, no implied endorsement | unit test denylist (E-Systems, PLN, …) | real places used as scenery |
+| R11 | Copy | Fictional names and data only; no real brand or company | Honest examples, no implied endorsement | unit test denylist of well-known brands | real places used as scenery |
 | R12 | Copy | Numbers, money, dates and times follow the language: Indonesian `id-ID` (Rp, decimal comma, `13.00`), English `en-US` ($, decimal point, `13:00`) | Same format as the Studio | audit probe on every live state | — |
 | R13 | Copy | Titles of one to four words; buttons are a verb, or verb + object when space allows | Short, scannable cards | contact sheet read | — |
 | R14 | UX | Every demo's main interaction changes what it shows, and Reset demo returns it to its first state | One clear interaction is the point of a demo | walkthrough over all 37 demos | — |

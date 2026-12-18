@@ -51,7 +51,7 @@ The art gate in `tests/unit/gallery-art.test.ts` keeps them offline and safe:
 - English is spelled the US way (color, center, favorite), as in the rest of the Studio.
 - Screenshots checked in light and dark, in both languages, on desktop and at 375 px.
 
-Then run `pnpm gallery:ideas`, `pnpm exec vitest run tests/unit/gallery-art.test.ts tests/unit/gallery-polish.test.ts`, `pnpm studio` and `pnpm exec playwright test tests/e2e/gallery.spec.ts`.
+Then run `pnpm gallery:ideas`, `pnpm exec vitest run tests/unit/gallery-art.test.ts tests/unit/gallery-registry.test.ts tests/unit/gallery-polish.test.ts`, `pnpm studio` and `pnpm exec playwright test tests/e2e/gallery.spec.ts`. `pnpm studio` builds only the Studio page, so run `pnpm build` once first on a fresh clone; `pnpm verify` runs everything.
 
 ## Polish checks
 

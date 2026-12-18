@@ -30,6 +30,7 @@ function formatRate(guests: number, lang: StudioLang): string {
 
 function BookACabinDemo({mode, lang}: GalleryDemoProps) {
   const isId = lang === 'id';
+  const rating = (v: number) => new Intl.NumberFormat(isId ? 'id-ID' : 'en-US', {minimumFractionDigits: 1}).format(v);
   const [state, setState] = useDemoState<StayState>(() => ({
     guests: 2,
     isSaved: false,
@@ -77,7 +78,8 @@ function BookACabinDemo({mode, lang}: GalleryDemoProps) {
             isReadOnly
             size="sm"
             hasValueReadout
-            formatValue={(v: number) => new Intl.NumberFormat(isId ? 'id-ID' : 'en-US', {minimumFractionDigits: 1}).format(v)}
+            formatValue={rating}
+            formatValueText={(v: number, max: number) => (isId ? `${rating(v)} dari ${max}` : `${rating(v)} out of ${max}`)}
           />
         </div>
         {isChoosingDate ? (

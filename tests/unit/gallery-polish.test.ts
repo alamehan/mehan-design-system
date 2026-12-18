@@ -51,7 +51,7 @@ const BRITISH =
   /colour|favourite|neighbour|behaviour|\bcentre|\bcentred\b|\bper cent\b|\b(organ|custom|synthes|optim|recogn|normal|summar|visual|initial|minim|maxim|prioriti|emphas|categor|apolog|memor|stabil)is(e|ed|es|ing|ation)\b|\blicence\b|\bgrey\b|\bcatalogue\b|\btravell(ed|ing)\b|\blabell(ed|ing)\b|\bmodell(ed|ing)\b/i;
 
 /** R11: real brands and companies that must not appear in fictional examples. */
-const BRANDS = /\b(E-Systems|PLN|Pertamina|Gojek|Grab|Tokopedia|Shopee|Garuda|Telkomsel|Spotify|Netflix|Google|Apple|Microsoft|Tesla|IKEA|Starbucks|Airbnb|Uber)\b/;
+const BRANDS = /\b(PLN|Pertamina|Gojek|Grab|Tokopedia|Shopee|Garuda|Telkomsel|Spotify|Netflix|Google|Apple|Microsoft|Tesla|IKEA|Starbucks|Airbnb|Uber)\b/;
 
 describe('Showcase polish gate', () => {
   it('finds the gallery sources', () => {
@@ -86,8 +86,7 @@ describe('Showcase polish gate', () => {
   });
 
   it('R11 · uses fictional names and data, never a real brand', () => {
-    // POLISH.md names the forbidden brands to define the rule.
-    const hits = gallery.filter(f => !f.rel.endsWith('/POLISH.md')).flatMap(({rel, text}) =>
+    const hits = gallery.flatMap(({rel, text}) =>
       text.split('\n').flatMap((line, i) => (BRANDS.test(line) ? [`${rel}:${i + 1}: ${line.trim().slice(0, 90)}`] : [])),
     );
     expect(hits).toEqual([]);

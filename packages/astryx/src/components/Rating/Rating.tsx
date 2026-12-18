@@ -21,8 +21,10 @@ export interface RatingProps {
   label?: string;
   /** Show tabular numeric readout beside stars */
   hasValueReadout?: boolean;
-  /** Formats the readout, e.g. by locale (`4,9` in Indonesian); defaults to one decimal with `allowHalf`, else none */
+  /** Formats the readout, e.g. by locale (`4,9` in Indonesian); defaults to one decimal with `allowHalf`, otherwise a whole number */
   formatValue?: (value: number) => string;
+  /** Text assistive tech reads for the value, e.g. `4,9 dari 5`; defaults to `<value> out of <max>`, the value passed through `formatValue` */
+  formatValueText?: (value: number, max: number) => string;
 }
 
 const STAR_PATH =
@@ -39,6 +41,7 @@ export function Rating({
   label = 'Rating',
   hasValueReadout = false,
   formatValue,
+  formatValueText,
 }: RatingProps) {
   const gradPrefix = useId();
   const [hoverVal, setHoverVal] = useState<number | null>(null);
@@ -49,6 +52,8 @@ export function Rating({
 
   const px = size === 'sm' ? 16 : size === 'lg' ? 24 : 20;
   const readout = (n: number) => (formatValue ? formatValue(n) : n.toFixed(allowHalf ? 1 : 0));
+  const valueText = (n: number) =>
+    formatValueText ? formatValueText(n, safeMax) : `${formatValue ? formatValue(n) : n} out of ${safeMax}`;
 
   const commit = (next: number) => {
     if (!interactive || !onChange) return;
@@ -147,7 +152,7 @@ export function Rating({
         className="mehan-rating"
         data-size={size}
         role="img"
-        aria-label={`${label}: ${value} out of ${safeMax}`}>
+        aria-label={`${label}: ${valueText(value)}`}>
         <div className="mehan-rating-row">{starsContent}</div>
         {hasValueReadout && (
           <span className="mehan-rating-readout" aria-hidden="true">
@@ -167,7 +172,7 @@ export function Rating({
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-valuenow={value}
-        aria-valuetext={`${value} out of ${safeMax}`}
+        aria-valuetext={valueText(value)}
         className="mehan-rating-row"
         onMouseLeave={() => setHoverVal(null)}
         onKeyDown={e => {
