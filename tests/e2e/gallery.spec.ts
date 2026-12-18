@@ -27,7 +27,7 @@ async function openStudio(page: Page, lang: 'id' | 'en' = 'en') {
   }
 }
 
-/** Running animations whose target sits inside the gallery viewport (dialog content excluded). */
+/** Running animations (not brief hover or focus transitions) whose target sits inside the gallery viewport. */
 async function runningGalleryAnimations(page: Page) {
   return page.evaluate(
     () =>
@@ -35,7 +35,12 @@ async function runningGalleryAnimations(page: Page) {
         .getAnimations()
         .filter(a => {
           const target = (a.effect as KeyframeEffect | null)?.target;
-          return a.playState === 'running' && target instanceof Element && target.closest('[data-gallery-viewport]');
+          return (
+            a.playState === 'running' &&
+            !(a instanceof CSSTransition) &&
+            target instanceof Element &&
+            target.closest('[data-gallery-viewport]')
+          );
         }).length,
   );
 }
@@ -124,8 +129,10 @@ test.describe('Showcase gallery on the Overview page', () => {
     await expect(page.getByRole('button', {name: 'Copy prompt'})).toBeVisible();
     await page.keyboard.press('Escape');
 
-    // A component token opens the catalog and spotlights that specimen.
-    const token = dialog.locator('.mh-gallery-tokens [role="listitem"]').first();
+    // The components popover lists tokens; one opens the catalog and spotlights that specimen.
+    await dialog.getByRole('button', {name: /^Components ·/}).click();
+    const token = page.locator('.mh-gallery-tokens [role="listitem"]').first();
+    await expect(token).toBeVisible();
     const specimenName = (await token.innerText()).trim();
     await token.locator('button, [role="button"]').first().click();
     await expect(dialog).toBeHidden();
@@ -136,6 +143,65 @@ test.describe('Showcase gallery on the Overview page', () => {
 
     expect(errors).toEqual([]);
   });
+
+  test('motion settings are chosen in the dock and remembered', async ({page}) => {
+    await openStudio(page);
+    const dock = page.locator('.mh-gallery-dock');
+    // Hold the rows still so the popover is measured against a quiet page.
+    await dock.getByRole('button', {name: 'Pause gallery'}).click();
+    await dock.getByRole('button', {name: 'Motion settings'}).click();
+    const settings = page.locator('[data-gallery-settings]');
+    await expect(settings).toBeVisible();
+    await expect(settings.getByRole('radio', {name: 'Medium'})).toBeChecked();
+    await expect(settings.getByRole('button', {name: 'Restore defaults'})).toBeDisabled();
+    await settings.getByRole('radio', {name: 'Fast'}).click();
+    await settings.getByRole('radio', {name: 'Keep going'}).click();
+    await expect(settings.getByRole('button', {name: 'Restore defaults'})).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(settings).toBeHidden();
+
+    await openStudio(page);
+    await page.locator('.mh-gallery-dock').getByRole('button', {name: 'Motion settings'}).click();
+    await expect(settings.getByRole('radio', {name: 'Fast'})).toBeChecked();
+    await expect(settings.getByRole('radio', {name: 'Keep going'})).toBeChecked();
+  });
+
+  for (const {hover, label, moves} of [
+    {hover: 'pause', label: 'stop', moves: false},
+    {hover: 'continue', label: 'keep moving', moves: true},
+  ] as const) {
+    test(`rows ${label} while the pointer rests on a card when hover is "${hover}"`, async ({page}) => {
+      await page.addInitScript(
+        value => localStorage.setItem('mehan-studio-gallery-motion', value),
+        JSON.stringify({speed: 'fast', hover, direction: 'left', cardMotion: true}),
+      );
+      await openStudio(page, 'id');
+      // Moving cards never settle, so point at the centre of one fully in view instead of waiting.
+      const point = await page.evaluate(() => {
+        const vp = document.querySelector('[data-gallery-viewport]')!.getBoundingClientRect();
+        const r = [...document.querySelectorAll('.mh-gallery-card')]
+          .map(c => c.getBoundingClientRect())
+          .find(b => b.left > vp.left + 40 && b.right < vp.right - 40 && b.top >= vp.top)!;
+        return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+      });
+      await page.mouse.move(point.x, point.y);
+      await page.mouse.move(point.x + 2, point.y + 2);
+      /** True when the rows hold still over a short window. */
+      const settled = async () => {
+        const before = await rowOffset(page);
+        await page.waitForTimeout(300);
+        return before === (await rowOffset(page));
+      };
+      if (moves) {
+        // Polled, because frames can stall briefly when the whole suite runs in parallel.
+        await page.waitForTimeout(1500);
+        await expect.poll(settled, {timeout: 10_000}).toBe(false);
+      } else {
+        // The brake eases over about two seconds.
+        await expect.poll(settled, {timeout: 10_000}).toBe(true);
+      }
+    });
+  }
 
   test('applies a mood from the dock as one undoable theme change', async ({page}) => {
     test.setTimeout(90_000);
@@ -188,7 +254,8 @@ test.describe('Showcase gallery on the Overview page', () => {
         for (const canvas of document.querySelectorAll<HTMLElement>('.mh-gallery-canvas')) {
           const box = canvas.getBoundingClientRect();
           for (const el of canvas.querySelectorAll<HTMLElement>('*')) {
-            if (el.closest('.mh-demo-layer, .mh-demo-lamp')) continue;
+            // Decorative layers may bleed; visually hidden screen-reader content is not drawn.
+            if (el.closest('.mh-demo-layer, .mh-demo-lamp, [class*="sr-only"]')) continue;
             const r = el.getBoundingClientRect();
             if (r.width === 0 || r.height === 0) continue;
             if (r.right > box.right + 1 || r.bottom > box.bottom + 1) {
