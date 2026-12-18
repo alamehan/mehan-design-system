@@ -9,7 +9,7 @@ Concepts for future Showcase demos. They are ideas, not commitments: build them 
 3. Build only from `@astryxdesign/core` and `@mehan/astryx` components, and list their catalog specimen ids in `components`.
 4. Keep one state object per demo with `useDemoState`. Derive language-dependent defaults at render time instead of storing them.
 5. Give every label, title, subtitle and app idea in Indonesian and English. Keep the app idea a single plain sentence without parentheses, backticks or line breaks, so it reaches the AI prompt unchanged.
-6. Use fictional names and data. Draw art as inline SVG with ids from `useId`, tinted with theme tokens where it makes sense.
+6. Use fictional names and data. Take the card backdrop from `pastelScenery` or `nightScenery` in `scenery.ts`, giving a hue offset that differs from the neighbouring demos, so every mood recolours the band in harmony. Draw art as inline SVG with ids from `useId`, tinted with theme tokens; use the Mehan elevation tokens (`--mehan-shadow-raised`, `--shadow-high`) instead of hand-made shadows.
 7. Animate at most one or two quiet loops, on HTML elements marked `data-gallery-loop`, using only `transform` and `opacity`, starting and ending on the same frame.
 8. Avoid components whose layout switches by viewport width at 640 px or below; the canvas keeps its own width even on a phone. Verify the dialog at 375 px.
 9. Run `pnpm vitest run tests/unit/gallery-registry.test.ts`, `pnpm studio` and `pnpm exec playwright test tests/e2e/gallery.spec.ts`.

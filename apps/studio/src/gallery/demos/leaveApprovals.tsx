@@ -1,8 +1,9 @@
 import React from 'react';
 import {Avatar, Badge, Button, IconButton, Text} from '@astryxdesign/core';
-import {MehanEmptyState, MetricCard} from '@mehan/astryx';
-import {Check, X} from 'lucide-react';
+import {MehanEmptyState} from '@mehan/astryx';
+import {CalendarCheck, Check, X} from 'lucide-react';
 import {useDemoState} from '../runtime';
+import {pastelScenery} from '../scenery';
 import type {GalleryDemo, GalleryDemoProps} from '../types';
 
 interface LeaveRequest {
@@ -13,6 +14,7 @@ interface LeaveRequest {
   dates: {id: string; en: string};
 }
 
+/** Fictional people and dates. */
 const REQUESTS: readonly LeaveRequest[] = [
   {
     id: 'r1',
@@ -45,30 +47,31 @@ function LeaveApprovalsDemo({lang}: GalleryDemoProps) {
   const isId = lang === 'id';
   const [state, setState] = useDemoState<LeaveState>(() => ({decided: {}}));
   const pending = REQUESTS.filter(r => !state.decided[r.id]);
-  const approvedDays = REQUESTS.filter(r => state.decided[r.id] === 'approved').reduce(
-    (sum, r) => sum + r.days,
-    0,
-  );
 
   const decide = (id: string, verdict: 'approved' | 'declined') =>
     setState(s => ({decided: {...s.decided, [id]: verdict}}));
 
   return (
     <div className="mh-demo">
-      <div className="mh-demo-leave-side">
-        <Text size="sm" weight="semibold">Crewline</Text>
-        <MetricCard
-          label={isId ? 'Menunggu' : 'Pending'}
-          value={String(pending.length)}
-          caption={isId ? `${approvedDays} hari disetujui` : `${approvedDays} days approved`}
-        />
-      </div>
-      <div className="mh-demo-panel mh-demo-leave-list">
+      <div className="mh-demo-panel mh-demo-leave">
         <div className="mh-demo-row mh-demo-between mh-demo-leave-head">
-          <Text weight="semibold">{isId ? 'Permintaan cuti' : 'Leave requests'}</Text>
+          <div className="mh-demo-row">
+            <span className="mh-demo-icon-chip" aria-hidden="true">
+              <CalendarCheck size={16} />
+            </span>
+            <div className="mh-demo-stack-tight">
+              <Text size="xsm" color="secondary">Crewline</Text>
+              <Text size="lg" weight="bold">
+                {isId ? 'Permintaan cuti' : 'Leave requests'}
+              </Text>
+            </div>
+          </div>
           {pending.length > 0 ? (
-            <span data-gallery-loop="new">
-              <Badge variant="info" label={isId ? 'Baru' : 'New'} />
+            <span data-gallery-loop="new" className="mh-demo-inline-block">
+              <Badge
+                variant="info"
+                label={isId ? `${pending.length} menunggu` : `${pending.length} waiting`}
+              />
             </span>
           ) : null}
         </div>
@@ -85,11 +88,13 @@ function LeaveApprovalsDemo({lang}: GalleryDemoProps) {
           <ul className="mh-demo-leave-items">
             {pending.map(r => (
               <li key={r.id} className="mh-demo-leave-item">
-                <Avatar name={r.name} size={32} tooltip={r.kind[lang]} />
+                <Avatar name={r.name} size={32} />
                 <div className="mh-demo-leave-meta">
-                  <Text size="sm" weight="medium" maxLines={1}>{r.name}</Text>
+                  <Text size="sm" weight="semibold" maxLines={1}>
+                    {r.name}
+                  </Text>
                   <Text size="xsm" color="secondary" maxLines={1}>
-                    {isId ? `${r.dates.id} · ${r.days} hari` : `${r.dates.en} · ${r.days} ${r.days === 1 ? 'day' : 'days'}`}
+                    {`${r.kind[lang]} · ${r.dates[lang]}`}
                   </Text>
                 </div>
                 <IconButton
@@ -121,20 +126,15 @@ export const leaveApprovals: GalleryDemo = {
   title: {id: 'Persetujuan cuti', en: 'Leave approvals'},
   subtitle: {id: 'Kotak masuk manajer HR', en: 'HR manager inbox'},
   idea: {
-    id: 'Aplikasi HR untuk menyetujui atau menolak permintaan cuti karyawan dengan ringkasan hari cuti',
-    en: 'An HR app for approving or declining employee leave requests with a leave-days summary',
+    id: 'Aplikasi HR untuk menyetujui atau menolak permintaan cuti karyawan',
+    en: 'An HR app for approving or declining employee leave requests',
   },
-  components: ['metric-card', 'avatar', 'badge', 'button', 'icon-button', 'empty-scene'],
-  scenery: {
-    light:
-      'linear-gradient(135deg, color-mix(in oklab, var(--color-accent) 14%, var(--color-background-body)), var(--color-background-body))',
-    dark:
-      'linear-gradient(135deg, color-mix(in oklab, var(--color-accent) 22%, var(--color-background-body)), var(--color-background-body))',
-  },
+  components: ['avatar', 'badge', 'button', 'icon-button', 'empty-scene'],
+  scenery: pastelScenery(-110),
   loops: [
     {
       target: 'new',
-      duration: 2400,
+      duration: 2600,
       keyframes: [{opacity: 1}, {opacity: 0.55}, {opacity: 1}],
     },
   ],

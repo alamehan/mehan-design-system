@@ -3,6 +3,7 @@ import {SegmentedControl, SegmentedControlItem, Slider, Switch, Text} from '@ast
 import {Theme} from '@astryxdesign/core/theme';
 import {PendantLamp} from '../art';
 import {useDemoState, useGalleryEnvironment} from '../runtime';
+import {nightScenery} from '../scenery';
 import type {GalleryDemo, GalleryDemoProps} from '../types';
 
 type Warmth = 'warm' | 'neutral' | 'cool';
@@ -99,7 +100,7 @@ export const pendantLight: GalleryDemo = {
     en: 'A smart home app for switching lamps and setting light colour and brightness',
   },
   components: ['switch', 'segmented-control', 'slider', 'card'],
-  scenery: {light: 'oklch(0.19 0.02 260)', dark: 'oklch(0.19 0.02 260)'},
+  scenery: nightScenery(0),
   loops: [
     {
       target: 'sway',

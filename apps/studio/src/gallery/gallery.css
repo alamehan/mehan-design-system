@@ -8,13 +8,11 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
   margin: -28px calc(-1 * var(--gallery-bleed-right, 24px)) 28px
     calc(-1 * var(--gallery-bleed-left, 24px));
   width: calc(100% + var(--gallery-bleed-left, 24px) + var(--gallery-bleed-right, 24px));
-  padding: 20px 0 18px;
-  background: var(--color-background-surface);
-  border-bottom: 1px solid var(--color-border);
+  padding: 18px 0 8px;
 }
 
 .mh-gallery-viewport {
@@ -44,14 +42,14 @@
   top: 0;
   overflow: hidden;
   border-radius: var(--radius-container, 16px);
-  box-shadow: var(--shadow-low);
+  box-shadow: var(--mehan-shadow-raised, var(--shadow-low));
   contain: layout paint style;
   isolation: isolate;
   transition: box-shadow var(--duration-medium, 220ms) var(--ease-standard, ease);
 }
 
 .mh-gallery-card:hover {
-  box-shadow: var(--mehan-shadow-tray, var(--shadow-low));
+  box-shadow: var(--mehan-shadow-raised-hover, var(--shadow-med));
 }
 
 .mh-gallery-canvas {
@@ -134,18 +132,42 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px 14px;
+  gap: 6px 10px;
   max-width: calc(100% - 28px);
-  padding: 6px 8px;
+  padding: 7px 8px 7px 10px;
   border-radius: 999px;
-  background: var(--mehan-tray, var(--color-background-card));
-  box-shadow: var(--mehan-shadow-tray, var(--shadow-low));
+  background: var(--mehan-float, var(--color-background-card));
+  box-shadow: var(--shadow-high);
 }
 
 .mh-gallery-dock-group {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
+}
+
+.mh-gallery-dock-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--color-border);
+}
+
+.mh-gallery-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mh-gallery-settings-field {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
+}
+
+.mh-gallery-settings-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
 }
 
 .mh-gallery-ruler {
@@ -279,7 +301,7 @@
   overflow: hidden;
   border-radius: var(--radius-container, 16px);
   background: var(--color-background-card);
-  box-shadow: var(--shadow-low);
+  box-shadow: var(--mehan-shadow-raised, var(--shadow-med));
 }
 
 .mh-demo-art,
@@ -307,6 +329,14 @@
 
   .mh-gallery-ruler {
     width: 96px;
+  }
+
+  .mh-gallery-dock {
+    border-radius: 22px;
+  }
+
+  .mh-gallery-dock-divider {
+    display: none;
   }
 
   /* Width-limited cards: size the rows to the cards instead of leaving empty space. */
@@ -378,53 +408,50 @@
   margin-left: -6px;
 }
 
-.mh-demo-float-chip {
+.mh-demo-icon-chip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-element, 10px);
+  background: color-mix(in oklab, var(--color-accent) 14%, var(--color-background-card));
+  color: var(--color-accent);
+}
+
+.mh-demo-inline-block {
+  display: inline-block;
+}
+
+/* Pointer hint that drifts over the main control (decorative). */
+.mh-demo-cursor {
   position: absolute;
-  right: 22px;
-  top: 10px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--color-background-card);
-  box-shadow: var(--shadow-low);
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  white-space: nowrap;
+  right: 92px;
+  bottom: 34px;
+  color: var(--color-text-primary);
+  filter: drop-shadow(0 1px 1px color-mix(in oklab, var(--color-background-card) 80%, transparent));
 }
 
 /* project-setup */
-.mh-demo-project-panel {
-  inset: 22px 22px 16px;
+.mh-demo-project {
+  inset: 22px 34px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  padding: 14px 16px;
+  gap: 10px;
+  padding: 16px 18px;
 }
 
 /* leave-approvals */
-.mh-demo-leave-side {
-  position: absolute;
-  left: 18px;
-  top: 18px;
-  bottom: 18px;
-  width: 112px;
+.mh-demo-leave {
+  inset: 22px 34px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.mh-demo-leave-list {
-  left: 140px;
-  right: 18px;
-  top: 18px;
-  bottom: 18px;
-  display: flex;
-  flex-direction: column;
-  padding: 12px 12px 6px;
+  padding: 14px 16px 8px;
 }
 
 .mh-demo-leave-head {
-  padding-bottom: 8px;
+  padding-bottom: 10px;
 }
 
 .mh-demo-leave-items {
@@ -438,7 +465,7 @@
 .mh-demo-leave-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 8px 0;
   border-top: 1px solid var(--color-border);
 }
@@ -460,21 +487,35 @@
 
 /* sales-analytics */
 .mh-demo-sales {
-  inset: 18px;
+  inset: 22px 30px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 14px 6px;
+  gap: 6px;
+  padding: 16px 18px 12px;
+}
+
+.mh-demo-sales-figure {
+  gap: 10px;
+}
+
+.mh-demo-sales-chart {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+.mh-demo-ticks {
+  padding: 0 4px;
 }
 
 .mh-demo-live-dot {
   position: absolute;
-  right: 26px;
-  top: 26px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--color-success, var(--color-accent));
+  background: var(--color-accent);
 }
 
 .mh-demo-live-ring {
@@ -488,6 +529,7 @@
 /* ambient-mixer */
 .mh-demo-night {
   background: oklch(0.2 0.03 260);
+  background: oklch(from var(--color-accent) 0.2 0.03 h);
 }
 
 .mh-demo-rain-clip {
@@ -561,6 +603,7 @@
 /* pendant-light */
 .mh-demo-room {
   background: oklch(0.19 0.02 260);
+  background: oklch(from var(--color-accent) 0.19 0.02 h);
 }
 
 .mh-demo-room-glow {

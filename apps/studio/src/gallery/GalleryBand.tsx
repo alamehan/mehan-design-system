@@ -13,7 +13,14 @@ import type {NamedStudioPreset, StudioLang} from '../studioState';
 import {DemoDialog, type DemoCloseReason} from './DemoDialog';
 import {GalleryCard, cellKey} from './GalleryCard';
 import {GalleryDock} from './GalleryDock';
-import {BUFFER_COLUMNS, GalleryMotionEngine} from './motion';
+import {
+  BUFFER_COLUMNS,
+  DEFAULT_MOTION_SETTINGS,
+  GALLERY_HOVER_FACTOR,
+  GALLERY_SPEEDS,
+  GalleryMotionEngine,
+  type GalleryMotionSettings,
+} from './motion';
 import {GALLERY_COLLECTIONS, GALLERY_DEMOS} from './registry';
 import {GalleryEnvironmentProvider, type GalleryStateStore} from './runtime';
 import type {GalleryDemo} from './types';
@@ -60,6 +67,24 @@ interface Cell {
 }
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
+
+const SETTINGS_KEY = 'mehan-studio-gallery-motion';
+
+/** Reads remembered motion settings, ignoring anything malformed. */
+function readMotionSettings(): GalleryMotionSettings {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null') as Partial<GalleryMotionSettings> | null;
+    if (!raw || typeof raw !== 'object') return DEFAULT_MOTION_SETTINGS;
+    return {
+      speed: raw.speed && raw.speed in GALLERY_SPEEDS ? raw.speed : DEFAULT_MOTION_SETTINGS.speed,
+      hover: raw.hover && raw.hover in GALLERY_HOVER_FACTOR ? raw.hover : DEFAULT_MOTION_SETTINGS.hover,
+      direction: raw.direction === 'right' ? 'right' : 'left',
+      cardMotion: typeof raw.cardMotion === 'boolean' ? raw.cardMotion : DEFAULT_MOTION_SETTINGS.cardMotion,
+    };
+  } catch {
+    return DEFAULT_MOTION_SETTINGS;
+  }
+}
 
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(() =>
@@ -127,6 +152,7 @@ export const GalleryBand = memo(function GalleryBand({
 
   const [collection, setCollection] = useState<string>('all');
   const [userPaused, setUserPaused] = useState(reducedMotion);
+  const [motionSettings, setMotionSettings] = useState<GalleryMotionSettings>(readMotionSettings);
   const [startColumn, setStartColumn] = useState(0);
   const [size, setSize] = useState({width: 0, height: 0});
   const [openDemoId, setOpenDemoId] = useState<string | null>(null);
@@ -269,6 +295,15 @@ export const GalleryBand = memo(function GalleryBand({
   useEffect(() => {
     engine.setFlags({userPaused, reducedMotion, dialogOpen: openDemoId !== null});
   }, [engine, userPaused, reducedMotion, openDemoId]);
+
+  useEffect(() => {
+    engine.setSettings(motionSettings);
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(motionSettings));
+    } catch {
+      // Storage may be unavailable (private mode); settings still apply for this visit.
+    }
+  }, [engine, motionSettings]);
 
   // Page visibility and band visibility pause everything.
   useEffect(() => {
@@ -549,6 +584,9 @@ export const GalleryBand = memo(function GalleryBand({
           collection={collection}
           onCollectionChange={setCollection}
           paused={userPaused}
+          settings={motionSettings}
+          onSettingsChange={setMotionSettings}
+          reducedMotion={reducedMotion}
           onTogglePaused={() => setUserPaused(p => !p)}
           presets={presets}
           activePresetId={activePresetId}

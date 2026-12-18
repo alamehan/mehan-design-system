@@ -1,7 +1,28 @@
 import type {GalleryLoop} from './types';
 
-/** Auto-scroll speed in CSS pixels per millisecond. */
-const AUTO_SPEED = 0.03;
+/** Auto-scroll speeds in CSS pixels per millisecond. */
+export const GALLERY_SPEEDS = {slow: 0.016, normal: 0.03, fast: 0.055} as const;
+/** Share of the auto speed kept while the pointer rests on a card. */
+export const GALLERY_HOVER_FACTOR = {pause: 0, slow: 0.25, continue: 1} as const;
+
+export type GallerySpeed = keyof typeof GALLERY_SPEEDS;
+export type GalleryHoverMode = keyof typeof GALLERY_HOVER_FACTOR;
+export type GalleryDirection = 'left' | 'right';
+
+export interface GalleryMotionSettings {
+  speed: GallerySpeed;
+  hover: GalleryHoverMode;
+  direction: GalleryDirection;
+  /** Quiet preview loops inside the cards. */
+  cardMotion: boolean;
+}
+
+export const DEFAULT_MOTION_SETTINGS: GalleryMotionSettings = {
+  speed: 'normal',
+  hover: 'slow',
+  direction: 'left',
+  cardMotion: true,
+};
 /** Columns rendered before the first visible column. */
 export const BUFFER_COLUMNS = 1;
 /** Pointer travel (px) after which a press counts as a drag, not a click. */
@@ -26,7 +47,7 @@ export interface GalleryMotionFlags {
   dialogOpen: boolean;
   /** Focus or pointer inside the dock (its listboxes may be open). */
   dockActive: boolean;
-  /** Pointer resting on a card: rows ease to a stop for inspection. */
+  /** Pointer resting on a card: rows follow the hover setting. */
   hovering: boolean;
 }
 
@@ -79,6 +100,7 @@ export class GalleryMotionEngine {
     dockActive: false,
     hovering: false,
   };
+  private settings: GalleryMotionSettings = DEFAULT_MOTION_SETTINGS;
   private observer: IntersectionObserver | null = null;
   private loopEntries = new Map<Element, LoopEntry>();
   private pendingLoops = new Map<Element, readonly GalleryLoop[]>();
@@ -183,10 +205,23 @@ export class GalleryMotionEngine {
   setFlags(partial: Partial<GalleryMotionFlags>) {
     const before = this.flags;
     this.flags = {...before, ...partial};
-    if (this.flags.reducedMotion && !before.reducedMotion) {
+    if (this.loopsDisabled()) {
       for (const card of this.loopEntries.keys()) this.stopLoops(card);
+    } else if (before.reducedMotion && !this.flags.reducedMotion) {
+      this.restartVisibleLoops();
     }
     this.syncLoopPlayback();
+    this.ensureRunning();
+  }
+
+  setSettings(next: GalleryMotionSettings) {
+    const before = this.settings;
+    this.settings = next;
+    if (!next.cardMotion) {
+      for (const card of this.loopEntries.keys()) this.stopLoops(card);
+    } else if (!before.cardMotion) {
+      this.restartVisibleLoops();
+    }
     this.ensureRunning();
   }
 
@@ -286,7 +321,10 @@ export class GalleryMotionEngine {
   }
 
   private targetSpeed() {
-    return this.canMove() && !this.flags.hovering ? AUTO_SPEED : 0;
+    if (!this.canMove()) return 0;
+    const {speed, hover, direction} = this.settings;
+    const factor = this.flags.hovering ? GALLERY_HOVER_FACTOR[hover] : 1;
+    return GALLERY_SPEEDS[speed] * factor * (direction === 'left' ? 1 : -1);
   }
 
   private isActive() {
@@ -294,8 +332,8 @@ export class GalleryMotionEngine {
       this.glide !== null ||
       this.dragging ||
       this.momentum !== 0 ||
-      this.speed > 0.0005 ||
-      this.targetSpeed() > 0
+      Math.abs(this.speed) > 0.0005 ||
+      this.targetSpeed() !== 0
     );
   }
 
@@ -329,7 +367,7 @@ export class GalleryMotionEngine {
       // Hover eases to a stop for inspection; an explicit pause, dialog or dock focus brakes quickly.
       const tau = this.canMove() ? 420 : 140;
       this.speed += (this.targetSpeed() - this.speed) * Math.min(1, dt / tau);
-      if (this.speed < 0.0005 && this.targetSpeed() === 0) this.speed = 0;
+      if (Math.abs(this.speed) < 0.0005 && this.targetSpeed() === 0) this.speed = 0;
       this.pos += this.speed * dt;
     }
 
@@ -358,6 +396,20 @@ export class GalleryMotionEngine {
 
   // ── Preview loops ─────────────────────────────────────────────────────
 
+  private loopsDisabled() {
+    return this.flags.reducedMotion || !this.settings.cardMotion;
+  }
+
+  /** Starts loops on cards that are already on screen (after loops were re-enabled). */
+  private restartVisibleLoops() {
+    const observer = this.observer;
+    if (!observer) return;
+    for (const card of this.loopEntries.keys()) {
+      observer.unobserve(card);
+      observer.observe(card);
+    }
+  }
+
   private loopsPaused() {
     const f = this.flags;
     return f.userPaused || f.dialogOpen || !f.documentVisible || !f.bandVisible;
@@ -365,7 +417,7 @@ export class GalleryMotionEngine {
 
   private startLoops(card: Element) {
     const entry = this.loopEntries.get(card);
-    if (!entry || entry.animations.length > 0 || this.flags.reducedMotion) return;
+    if (!entry || entry.animations.length > 0 || this.loopsDisabled()) return;
     if (typeof (card as HTMLElement).animate !== 'function') return;
     const now = Number(document.timeline?.currentTime ?? performance.now());
     for (const loop of entry.loops) {

@@ -12,7 +12,7 @@ import {
   Token,
 } from '@astryxdesign/core';
 import {CopyButton} from '@mehan/astryx';
-import {ChevronLeft, ChevronRight, Download, RotateCcw, Sparkles} from 'lucide-react';
+import {ChevronLeft, ChevronRight, Download, Layers, RotateCcw, Sparkles} from 'lucide-react';
 import type {StudioCopy} from '../i18n';
 import type {StudioLang} from '../studioState';
 import {specimenLabel} from './registry';
@@ -95,7 +95,7 @@ export function DemoDialog({
     <Dialog
       isOpen={demo !== null}
       onOpenChange={handleOpenChange}
-      width={760}
+      width={600}
       maxHeight="88dvh"
       purpose="info"
     >
@@ -140,27 +140,42 @@ export function DemoDialog({
           footer={
             <LayoutFooter hasDivider>
               <div className="mh-gallery-dialog-foot">
-                <div
-                  className="mh-gallery-tokens"
-                  role="list"
-                  aria-label={copy.componentsUsed}
+                <Popover
+                  placement="above"
+                  alignment="start"
+                  width={300}
+                  label={copy.componentsUsed}
+                  content={
+                    <div className="mh-gallery-ai">
+                      <Text weight="semibold">{copy.componentsUsed}</Text>
+                      <Text size="sm" color="secondary">{copy.openSpecimen}</Text>
+                      <div className="mh-gallery-tokens" role="list" aria-label={copy.componentsUsed}>
+                        {demo.components.map(id => (
+                          <span key={id} role="listitem">
+                            <Token
+                              size="sm"
+                              label={specimenLabel(id)}
+                              onClick={() => {
+                                onClose('specimen');
+                                onOpenSpecimen(id);
+                              }}
+                            />
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  }
                 >
-                  {demo.components.map(id => (
-                    <span key={id} role="listitem" title={copy.openSpecimen}>
-                      <Token
-                        size="sm"
-                        label={specimenLabel(id)}
-                        onClick={() => {
-                          onClose('specimen');
-                          onOpenSpecimen(id);
-                        }}
-                      />
-                    </span>
-                  ))}
-                </div>
-                <div className="mh-gallery-dialog-actions">
                   <Button
-                    variant="secondary"
+                    variant="ghost"
+                    size="sm"
+                    label={`${copy.components} · ${demo.components.length}`}
+                    icon={<Layers size={14} />}
+                  />
+                </Popover>
+                <div className="mh-gallery-dialog-actions">
+                  <IconButton
+                    variant="ghost"
                     size="sm"
                     label={copy.reset}
                     icon={<RotateCcw size={14} />}
@@ -207,7 +222,7 @@ export function DemoDialog({
                     />
                   </Popover>
                   <span className="mh-gallery-counter" aria-live="polite">
-                    {index + 1} {copy.of} {total}
+                    {index + 1} / {total}
                   </span>
                   <IconButton
                     variant="ghost"

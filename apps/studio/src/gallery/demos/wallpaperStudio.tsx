@@ -2,6 +2,7 @@ import React, {useMemo, useRef} from 'react';
 import {Button, SegmentedControl, SegmentedControlItem, Slider, Text} from '@astryxdesign/core';
 import {Download} from 'lucide-react';
 import {useDemoState} from '../runtime';
+import {pastelScenery} from '../scenery';
 import type {GalleryDemo, GalleryDemoProps} from '../types';
 
 type Pattern = 'waves' | 'orbs' | 'grid';
@@ -16,30 +17,41 @@ const ART_H = 150;
 
 /** Deterministic pattern geometry; colours are filled in by the caller. */
 function patternShapes(pattern: Pattern, density: number): string {
-  const count = Math.round(3 + (density / 100) * 9);
+  const count = Math.round(3 + (density / 100) * 7);
   if (pattern === 'waves') {
+    // Stacked filled bands, lighter at the top, deeper towards the bottom.
     return Array.from({length: count}, (_, i) => {
-      const y = ((i + 1) * ART_H) / (count + 1);
-      const amp = 8 + (i % 3) * 4;
-      return `<path d="M0 ${y} C ${ART_W * 0.25} ${y - amp}, ${ART_W * 0.5} ${y + amp}, ${ART_W} ${y - amp / 2}" fill="none" stroke="ACCENT" stroke-width="2.5" stroke-linecap="round" opacity="${(0.35 + (i % 4) * 0.15).toFixed(2)}"/>`;
+      const y = ART_H * 0.18 + (i * ART_H * 0.82) / count;
+      const amp = 7 + (i % 3) * 5;
+      const shift = (i % 2) * ART_W * 0.18;
+      const d = `M0 ${y.toFixed(1)} C ${(ART_W * 0.3 + shift).toFixed(1)} ${(y - amp).toFixed(1)}, ${(ART_W * 0.6 - shift).toFixed(1)} ${(y + amp).toFixed(1)}, ${ART_W} ${(y - amp / 2).toFixed(1)} L${ART_W} ${ART_H} L0 ${ART_H} Z`;
+      return `<path d="${d}" fill="ACCENT" opacity="${(0.16 + (i / count) * 0.5).toFixed(2)}"/>`;
     }).join('');
   }
   if (pattern === 'orbs') {
-    return Array.from({length: count}, (_, i) => {
-      const x = ((i * 67) % ART_W) + 12;
-      const y = ((i * 41) % ART_H) + 10;
-      const r = 10 + ((i * 13) % 26);
-      return `<circle cx="${x}" cy="${y}" r="${r}" fill="ACCENT" opacity="${(0.18 + (i % 4) * 0.12).toFixed(2)}"/>`;
+    // Golden-ratio spacing keeps the orbs evenly spread; they favour the centre,
+    // which stays visible when the preview crops the sides.
+    return Array.from({length: count + 2}, (_, i) => {
+      const x = ART_W * (0.28 + 0.44 * ((i * 0.618034) % 1));
+      const y = ART_H * ((i * 0.381966 + 0.12) % 1);
+      const r = 10 + ((i * 13) % 24);
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="ACCENT" opacity="${(0.16 + (i % 4) * 0.14).toFixed(2)}"/>`;
     }).join('');
   }
-  const step = ART_W / (count + 1);
-  return Array.from({length: count * 2}, (_, i) => {
-    const vertical = i < count;
-    const p = ((i % count) + 1) * step * (vertical ? 1 : ART_H / ART_W);
-    return vertical
-      ? `<line x1="${p}" y1="0" x2="${p}" y2="${ART_H}" stroke="ACCENT" stroke-width="1.5" opacity="0.45"/>`
-      : `<line x1="0" y1="${p}" x2="${ART_W}" y2="${p}" stroke="ACCENT" stroke-width="1.5" opacity="0.45"/>`;
-  }).join('');
+  // A mosaic of rounded tiles whose depth varies across the grid.
+  const cols = count + 2;
+  const size = ART_W / cols;
+  const rows = Math.ceil(ART_H / size);
+  const tiles: string[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const depth = ((c * 7 + r * 11) % 5) / 4;
+      tiles.push(
+        `<rect x="${(c * size + 2).toFixed(1)}" y="${(r * size + 2).toFixed(1)}" width="${(size - 4).toFixed(1)}" height="${(size - 4).toFixed(1)}" rx="${(size * 0.28).toFixed(1)}" fill="ACCENT" opacity="${(0.12 + depth * 0.6).toFixed(2)}"/>`,
+      );
+    }
+  }
+  return tiles.join('');
 }
 
 function wallpaperSvg(pattern: Pattern, density: number, accent: string, base: string, size = 1) {
@@ -136,12 +148,7 @@ export const wallpaperStudio: GalleryDemo = {
     en: 'A pattern wallpaper maker with waves, orbs or grid styles and SVG download',
   },
   components: ['segmented-control', 'slider', 'button', 'card'],
-  scenery: {
-    light:
-      'conic-gradient(from 210deg at 80% 20%, color-mix(in oklab, var(--color-accent) 30%, var(--color-background-body)), var(--color-background-body) 40%, color-mix(in oklab, var(--color-accent) 16%, var(--color-background-body)))',
-    dark:
-      'conic-gradient(from 210deg at 80% 20%, color-mix(in oklab, var(--color-accent) 34%, var(--color-background-body)), var(--color-background-body) 40%, color-mix(in oklab, var(--color-accent) 20%, var(--color-background-body)))',
-  },
+  scenery: pastelScenery(80),
   loops: [
     {
       target: 'sparkle',
