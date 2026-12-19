@@ -33,9 +33,9 @@ function readJsonSafe(filePath) {
 function readWorkspaceVersion() {
   try {
     const pkg = readJsonSafe(path.join(cliRoot, 'package.json'));
-    return typeof pkg.version === 'string' ? pkg.version : '1.4.2';
+    return typeof pkg.version === 'string' ? pkg.version : '1.5.0';
   } catch {
-    return '1.4.2';
+    return '1.5.0';
   }
 }
 

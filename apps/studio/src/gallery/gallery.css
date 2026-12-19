@@ -2609,3 +2609,330 @@
   gap: 12px;
 }
 
+
+/* pancake-recipe */
+.mh-demo-pancake {
+  gap: 12px;
+}
+
+.mh-demo-pancake-body {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.mh-demo-pancake-art {
+  position: relative;
+  height: 118px;
+}
+
+.mh-demo-pancake-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A bead of syrup that runs down the side of the stack. */
+.mh-demo-pancake-drop {
+  position: absolute;
+  top: 40%;
+  left: 37%;
+  width: 6px;
+  height: 8px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: #a24d16;
+}
+
+.mh-demo-pancake-recipe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mh-demo-pancake-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mh-demo-pancake-controls {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
+
+/* sneaker-designer */
+.mh-demo-sneaker {
+  gap: 10px;
+}
+
+.mh-demo-sneaker-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mh-demo-sneaker-stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mh-demo-sneaker-tip {
+  position: absolute;
+  inset: 0;
+  transform-origin: 39% 32%;
+}
+
+.mh-demo-sneaker-colors {
+  gap: 6px;
+}
+
+[data-theme='dark'] .mh-demo-sneaker-plinth {
+  filter: brightness(0.62) saturate(0.85);
+}
+
+/* bakery-rewards */
+.mh-demo-bakery {
+  gap: 12px;
+}
+
+.mh-demo-bakery-card {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--radius-element, 10px);
+  background: repeating-linear-gradient(90deg, transparent 0 18px, rgb(160 110 60 / 0.06) 18px 19px), #f3e2c4;
+}
+
+[data-theme='dark'] .mh-demo-bakery-card {
+  background: repeating-linear-gradient(90deg, transparent 0 18px, rgb(255 220 170 / 0.05) 18px 19px), #4a3a2a;
+}
+
+.mh-demo-bakery-spot {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.mh-demo-bakery-spot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The rubber stamp that hovers over the empty spot. */
+.mh-demo-bakery-stamp {
+  position: absolute;
+  inset: -45% 0 45%;
+}
+
+.mh-demo-bakery-rewards {
+  gap: 6px;
+}
+
+/* carry-on-packer */
+.mh-demo-pack {
+  gap: 12px;
+}
+
+.mh-demo-pack-body {
+  display: grid;
+  grid-template-columns: 56% minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.mh-demo-pack-art {
+  position: relative;
+}
+
+.mh-demo-pack-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mh-demo-case-shell {
+  fill: #3e6f8f;
+}
+
+.mh-demo-case-lining {
+  fill: #efe4d2;
+}
+
+[data-theme='dark'] .mh-demo-case-shell {
+  fill: #2c4e66;
+}
+
+[data-theme='dark'] .mh-demo-case-lining {
+  fill: #b7ab98;
+}
+
+.mh-demo-case-strap {
+  fill: none;
+  stroke: #2f5670;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+/* A loose luggage strap that settles against the lining. */
+.mh-demo-pack-strap {
+  position: absolute;
+  top: 6%;
+  right: 3%;
+  width: 6px;
+  height: 46%;
+  border-radius: 3px;
+  background: #2f5670;
+  opacity: 0.55;
+  transform-origin: 50% 0;
+}
+
+.mh-demo-pack-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mh-demo-pack-footer {
+  gap: 12px;
+}
+
+/* sunset-viewpoints: a sky that reaches the tile edge, then the controls. */
+.mh-demo-sunset {
+  --mh-sunset-sky-1: #ffe6c4;
+  --mh-sunset-sky-2: #ffb98f;
+  --mh-sunset-sky-3: #f2876f;
+  gap: 0;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .mh-demo-sunset {
+  --mh-sunset-sky-1: #2b2552;
+  --mh-sunset-sky-2: #6a3a6e;
+  --mh-sunset-sky-3: #b4565a;
+}
+
+.mh-demo-sunset-sky {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 150px;
+  overflow: hidden;
+}
+
+.mh-demo-sunset-sky > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mh-demo-sunset-far {
+  fill: #b8657a;
+  opacity: 0.55;
+}
+
+.mh-demo-sunset-near {
+  fill: #4b2f4f;
+}
+
+.mh-demo-sunset-ground {
+  fill: #3a243f;
+}
+
+[data-theme='dark'] .mh-demo-sunset-near {
+  fill: #1d1530;
+}
+
+[data-theme='dark'] .mh-demo-sunset-ground {
+  fill: #160f25;
+}
+
+/* The edge of a high cloud crossing the sky, one tile width per cycle. */
+.mh-demo-sunset-cloud {
+  position: absolute;
+  top: 46%;
+  left: -110px;
+  width: 96px;
+  height: 14px;
+  border-radius: 999px;
+  background: #fff;
+  opacity: 0.35;
+}
+
+.mh-demo-sunset-head {
+  position: relative;
+  align-items: flex-start;
+  padding: var(--mh-full-inset-y, 22px) var(--mh-full-inset-x, 22px) 0;
+}
+
+.mh-demo-sunset-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px var(--mh-full-inset-x, 22px) var(--mh-full-inset-y, 22px);
+}
+
+[data-frame='full'] .mh-demo-sheet.mh-demo-sunset {
+  padding: 0;
+  justify-content: flex-start;
+}
+
+/* check-a-color-pair */
+.mh-demo-contrast {
+  gap: 12px;
+}
+
+.mh-demo-contrast-body {
+  display: grid;
+  grid-template-columns: 44% minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.mh-demo-contrast-specimen {
+  position: relative;
+  padding: 5px;
+}
+
+/* A focus ring that gently breathes around the specimen. */
+.mh-demo-contrast-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-accent, #2563eb);
+  border-radius: calc(var(--radius-element, 10px) + 5px);
+}
+
+.mh-demo-contrast-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-element, 10px);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-border) 80%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mh-demo-contrast-glyph {
+  font-size: 34px;
+  line-height: 1.05;
+  font-weight: 700;
+}
+
+.mh-demo-contrast-pickers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}

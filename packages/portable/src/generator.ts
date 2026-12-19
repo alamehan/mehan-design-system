@@ -448,7 +448,7 @@ export function generatePortableCss(
           ]
         : [];
     return [
-      `/* Mehan Portable CSS v1.4.2 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
+      `/* Mehan Portable CSS v1.5.0 (${dna.atmosphere.name} · ${dna.accent.name} · ${dna.density} · ${dna.motion}) */`,
       `:root{color-scheme:light;${baseParameterizedVarsBlock(dna, 'light')}}`,
       ...(customOptions.explicitThemeAttrOnly
         ? []
@@ -462,7 +462,7 @@ export function generatePortableCss(
   }
 
   const lines: string[] = [
-    '/* Mehan Portable CSS v1.4.2 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
+    '/* Mehan Portable CSS v1.5.0 — Orthogonal Tactile Design System (8 Atmospheres + 10 Standalone Accents & Human Aliases) */',
   ];
 
   const def = resolveMehanDna({

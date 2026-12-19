@@ -12,7 +12,7 @@ Run with the `final-polish` skill. This file holds the Showcase's decisions; the
 | 4 Fix | done | § Findings, column Status |
 | 5 Guard | done | `tests/unit/gallery-polish.test.ts`; each assertion seen failing once with its rule broken |
 | 6 Verify | done | `pnpm verify` passed; audit and walkthrough rerun clean |
-| 7 Report ⏸ | approved by the owner; released as v1.4.0; tile and frame round (R18–R21) in v1.4.2 | `CLAUDE.md` › Showcase checks |
+| 7 Report ⏸ | approved by the owner; released as v1.4.0; tile and frame round (R18–R21) in v1.4.2; batch 7 (six demos, all rules unchanged) in v1.5.0 | `CLAUDE.md` › Showcase checks |
 
 ## Done when (per area)
 

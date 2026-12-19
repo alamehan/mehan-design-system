@@ -87,7 +87,7 @@ export function exportW3cDesignTokens(
   return {
     $schema: 'https://tr.designtokens.org/format/',
     $metadata: {
-      generator: '@mehan/dna@1.4.2',
+      generator: '@mehan/dna@1.5.0',
       name: dna.name,
       atmosphere: dna.atmosphere.id,
       accent: A.seed,

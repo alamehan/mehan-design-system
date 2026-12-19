@@ -49,6 +49,12 @@ import {projectSetup} from './demos/projectSetup';
 import {salesAnalytics} from './demos/salesAnalytics';
 import {wallpaperStudio} from './demos/wallpaperStudio';
 import {waterAHouseplant} from './demos/waterAHouseplant';
+import {pancakeRecipe} from './demos/pancakeRecipe';
+import {sneakerDesigner} from './demos/sneakerDesigner';
+import {bakeryRewards} from './demos/bakeryRewards';
+import {carryOnPacker} from './demos/carryOnPacker';
+import {sunsetViewpoints} from './demos/sunsetViewpoints';
+import {checkAColorPair} from './demos/checkAColorPair';
 import {nightScenery, pastelScenery} from './scenery';
 import type {GalleryCollection, GalleryDemo, GalleryDemoDefinition} from './types';
 
@@ -73,9 +79,12 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   adjustSmartBlinds,
   ambientMixer,
   assignMeetingActions,
+  bakeryRewards,
   balanceHomeEnergy,
   bookACabin,
+  carryOnPacker,
   changeABoardingSeat,
+  checkAColorPair,
   checkAWallet,
   chooseADelivery,
   completeAChecklist,
@@ -85,6 +94,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   logADailyHabit,
   mixAGradient,
   orderACoffee,
+  pancakeRecipe,
   pendantLight,
   pickAnAppAccent,
   planACarCharge,
@@ -100,7 +110,9 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   setNotificationChannels,
   shapeAnEasingCurve,
   shuffleAPalette,
+  sneakerDesigner,
   starTrail,
+  sunsetViewpoints,
   testATypeface,
   trackWeeklyRuns,
   voteInAPoll,
