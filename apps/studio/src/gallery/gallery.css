@@ -2427,7 +2427,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  height: 172px;
+  /* Leaves the booking sheet room for the larger type of every Studio mood. */
+  height: 166px;
   overflow: hidden;
   padding: var(--mh-full-inset-y) var(--mh-full-inset-x);
   background-position: 40% 55%;
@@ -3047,4 +3048,644 @@
 
 .mh-demo-contrast-swatches {
   gap: 10px;
+}
+
+/* read-an-analog-clock: a wall clock with its pendulum, beside the question. */
+.mh-demo-sheet.mh-demo-clock {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.mh-demo-clock-wall {
+  position: relative;
+  height: 172px;
+}
+
+.mh-demo-clock-art {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 132px;
+  height: 141px;
+}
+
+.mh-demo-clock-rim-1 {
+  stop-color: #ef6a57;
+}
+
+.mh-demo-clock-rim-2 {
+  stop-color: #a9302a;
+}
+
+.mh-demo-clock-bezel,
+.mh-demo-clock-cap {
+  fill: #2b2f3a;
+}
+
+.mh-demo-clock-face-1 {
+  stop-color: #ffffff;
+}
+
+.mh-demo-clock-face-2 {
+  stop-color: #ece5d6;
+}
+
+.mh-demo-clock-shadow {
+  stop-color: #5a3a2a;
+}
+
+.mh-demo-clock-tick {
+  stroke: #2b2f3a;
+  stroke-linecap: round;
+}
+
+.mh-demo-clock-number {
+  fill: #2b2f3a;
+  font-family: var(--font-family-body);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.mh-demo-clock-hand {
+  fill: #2b2f3a;
+  transition: transform 260ms ease-out;
+}
+
+[data-theme='dark'] .mh-demo-clock-rim-1 {
+  stop-color: #c4523f;
+}
+
+[data-theme='dark'] .mh-demo-clock-rim-2 {
+  stop-color: #6c211d;
+}
+
+[data-theme='dark'] .mh-demo-clock-face-1 {
+  stop-color: #ece4d2;
+}
+
+[data-theme='dark'] .mh-demo-clock-face-2 {
+  stop-color: #c7bba2;
+}
+
+[data-theme='dark'] .mh-demo-clock-shadow {
+  stop-color: #000;
+}
+
+/* A small brass pendulum that swings out from behind the clock. */
+.mh-demo-clock-pendulum {
+  position: absolute;
+  top: 112px;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 42px;
+  border-radius: 2px;
+  background: linear-gradient(#e2bd62, #8a6a24);
+  transform-origin: 50% 0;
+}
+
+.mh-demo-clock-pendulum i {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff0b8, #d9aa42 52%, #7f5b1c);
+  box-shadow: 0 3px 5px rgb(0 0 0 / 0.22);
+}
+
+.mh-demo-clock-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mh-demo-clock-words {
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+/* build-the-same-fraction: two citrus slices, the second shaded by the visitor. */
+.mh-demo-fraction {
+  gap: 12px;
+}
+
+.mh-demo-fraction-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.mh-demo-fraction-fruit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.mh-demo-citrus {
+  display: block;
+  width: 98px;
+  height: 106px;
+}
+
+.mh-demo-citrus-orange {
+  --mh-peel-1: #f9a640;
+  --mh-peel-2: #e2691a;
+  --mh-flesh-1: #ffd27e;
+  --mh-flesh-2: #f78b2c;
+  --mh-pith: #fff0d4;
+}
+
+.mh-demo-citrus-lemon {
+  --mh-peel-1: #ffe774;
+  --mh-peel-2: #efbb17;
+  --mh-flesh-1: #fff6b4;
+  --mh-flesh-2: #f6d23c;
+  --mh-pith: #fffbe6;
+}
+
+.mh-demo-citrus-lime {
+  --mh-peel-1: #93d65c;
+  --mh-peel-2: #4b9a2a;
+  --mh-flesh-1: #e2f8a6;
+  --mh-flesh-2: #9ed557;
+  --mh-pith: #f4ffe2;
+}
+
+.mh-demo-citrus-grapefruit {
+  --mh-peel-1: #ffb38c;
+  --mh-peel-2: #e8694a;
+  --mh-flesh-1: #ffc0b0;
+  --mh-flesh-2: #ef5f56;
+  --mh-pith: #fff1ea;
+}
+
+.mh-demo-citrus-peel-1 {
+  stop-color: var(--mh-peel-1);
+}
+
+.mh-demo-citrus-peel-2 {
+  stop-color: var(--mh-peel-2);
+}
+
+.mh-demo-citrus-flesh-1 {
+  stop-color: var(--mh-flesh-1);
+}
+
+.mh-demo-citrus-flesh-2 {
+  stop-color: var(--mh-flesh-2);
+}
+
+.mh-demo-citrus-pith {
+  fill: var(--mh-pith);
+}
+
+.mh-demo-citrus-pore {
+  fill: #fff;
+  opacity: 0.4;
+}
+
+.mh-demo-citrus-vesicle {
+  fill: #fff;
+  opacity: 0.38;
+}
+
+.mh-demo-citrus-shadow {
+  fill: #4a3220;
+  opacity: 0.14;
+}
+
+/* Unshaded wedges stay pale; shaded ones are full of juice. */
+.mh-demo-citrus-wedge {
+  opacity: 0.26;
+  transition: opacity 200ms ease-out;
+}
+
+.mh-demo-citrus-wedge.is-lit {
+  opacity: 1;
+}
+
+[data-theme='dark'] .mh-demo-citrus-pith {
+  fill: color-mix(in oklab, var(--mh-pith) 82%, #3a2a20);
+}
+
+[data-theme='dark'] .mh-demo-citrus-shadow {
+  fill: #000;
+  opacity: 0.3;
+}
+
+[data-theme='dark'] .mh-demo-citrus-wedge {
+  opacity: 0.2;
+}
+
+[data-theme='dark'] .mh-demo-citrus-wedge.is-lit {
+  opacity: 0.92;
+}
+
+/* A sprig of mint on the first slice, swaying a little. */
+.mh-demo-fraction-mint {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 22px);
+  width: 26px;
+  height: 22px;
+  transform-origin: 20% 90%;
+}
+
+.mh-demo-fraction-mint i {
+  position: absolute;
+  bottom: 0;
+  left: 2px;
+  width: 15px;
+  height: 22px;
+  border-radius: 100% 0;
+  background: linear-gradient(135deg, #8fdc7a, #2f8f46);
+  box-shadow: inset -1px -1px 0 rgb(0 0 0 / 0.12);
+  transform: rotate(-22deg);
+  transform-origin: 50% 100%;
+}
+
+.mh-demo-fraction-mint i + i {
+  left: 9px;
+  width: 13px;
+  height: 18px;
+  background: linear-gradient(135deg, #a5e68c, #3a9c50);
+  transform: rotate(38deg);
+}
+
+.mh-demo-fraction-sign {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text-secondary);
+}
+
+.mh-demo-fraction-sign.is-same {
+  color: var(--color-text-primary);
+}
+
+.mh-demo-fraction-controls {
+  gap: 8px;
+}
+
+.mh-demo-fraction-spacer {
+  flex: 1 1 auto;
+}
+
+/* split-a-beam-of-light: the bench reaches three tile edges, the controls sit beside it. */
+.mh-demo-sheet.mh-demo-prism {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+}
+
+[data-frame='full'] .mh-demo-sheet.mh-demo-prism {
+  padding: 0;
+  justify-content: flex-start;
+}
+
+.mh-demo-prism-scene {
+  position: relative;
+  overflow: hidden;
+}
+
+.mh-demo-prism-art {
+  display: block;
+  width: 252px;
+  height: 300px;
+}
+
+.mh-demo-prism-room-1 {
+  stop-color: #3d4556;
+}
+
+.mh-demo-prism-room-2 {
+  stop-color: #252a35;
+}
+
+.mh-demo-prism-bench-1 {
+  stop-color: #4b5367;
+}
+
+.mh-demo-prism-bench-2 {
+  stop-color: #2d323e;
+}
+
+.mh-demo-prism-shelf {
+  fill: #6b5442;
+}
+
+.mh-demo-prism-lip {
+  fill: #6d7489;
+}
+
+[data-theme='dark'] .mh-demo-prism-shelf {
+  fill: #3e3129;
+}
+
+[data-theme='dark'] .mh-demo-prism-lip {
+  fill: #3a3f4d;
+}
+
+.mh-demo-prism-screen {
+  fill: #eef1f6;
+}
+
+.mh-demo-prism-target {
+  stroke: #3a4152;
+}
+
+.mh-demo-prism-target-dot {
+  fill: #3a4152;
+}
+
+.mh-demo-prism-target.is-hit {
+  stroke: #17924f;
+}
+
+.mh-demo-prism-target-dot.is-hit {
+  fill: #17924f;
+}
+
+[data-theme='dark'] .mh-demo-prism-room-1 {
+  stop-color: #1e2230;
+}
+
+[data-theme='dark'] .mh-demo-prism-room-2 {
+  stop-color: #10131a;
+}
+
+[data-theme='dark'] .mh-demo-prism-bench-1 {
+  stop-color: #2a2f3c;
+}
+
+[data-theme='dark'] .mh-demo-prism-bench-2 {
+  stop-color: #171a21;
+}
+
+[data-theme='dark'] .mh-demo-prism-screen {
+  fill: #c9cfda;
+}
+
+/* A short packet of light running from the lamp to the prism. */
+.mh-demo-prism-track {
+  position: absolute;
+  top: 140px;
+  left: 44px;
+  width: 51px;
+  height: 4px;
+  overflow: hidden;
+}
+
+.mh-demo-prism-packet {
+  display: block;
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+}
+
+.mh-demo-prism-aim {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mh-demo-prism-swatches {
+  gap: 10px;
+}
+
+.mh-demo-prism-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  padding: var(--mh-full-inset-y) var(--mh-full-inset-x) var(--mh-full-inset-y) 18px;
+}
+
+/* see-a-table-join: two source lists, a gutter and the joined rows. */
+.mh-demo-join {
+  gap: 12px;
+}
+
+.mh-demo-join-body {
+  display: grid;
+  grid-template-columns: 118px 24px minmax(0, 1fr);
+  align-items: start;
+}
+
+.mh-demo-join-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mh-demo-join-source {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mh-demo-join-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+  transition: opacity 200ms ease-out;
+}
+
+.mh-demo-join-line.is-dropped {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+/* The key of the first author travels from its row to the joined table. */
+.mh-demo-join-gutter {
+  position: relative;
+  height: 2px;
+  margin-top: 36px;
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--color-text-secondary) 50%, transparent) 0 3px, transparent 3px 6px);
+}
+
+.mh-demo-join-key {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-data-categorical-blue);
+}
+
+.mh-demo-join-output {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* inspect-a-build-waterfall: a night CI screen with a step timeline. */
+.mh-demo-build {
+  gap: 12px;
+}
+
+.mh-demo-build-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 138px;
+  align-items: center;
+  gap: 14px;
+}
+
+.mh-demo-build-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mh-demo-build-lane {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  height: 16px;
+}
+
+.mh-demo-build-track {
+  position: relative;
+  height: 9px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--color-text-primary) 7%, transparent);
+}
+
+.mh-demo-build-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  opacity: 0.5;
+  transition:
+    left 300ms ease-out,
+    width 300ms ease-out;
+}
+
+.mh-demo-build-bar.is-critical {
+  opacity: 1;
+}
+
+.mh-demo-build-install {
+  background: var(--color-data-categorical-teal);
+}
+
+.mh-demo-build-lint {
+  background: var(--color-data-categorical-purple);
+}
+
+.mh-demo-build-types {
+  background: var(--color-data-categorical-indigo);
+}
+
+.mh-demo-build-compile {
+  background: var(--color-data-categorical-blue);
+}
+
+.mh-demo-build-test {
+  background: var(--color-data-categorical-green);
+}
+
+.mh-demo-build-bundle {
+  background: var(--color-data-categorical-orange);
+}
+
+.mh-demo-build-bar.is-cached {
+  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.4) 0 2px, transparent 2px 5px);
+}
+
+/* A scan line sweeping the long compile step. */
+.mh-demo-build-scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -10px;
+  width: 10px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85));
+}
+
+.mh-demo-build-axis {
+  height: 14px;
+}
+
+.mh-demo-build-ticks {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* follow-a-design-token: a token chain and a preview that reads the alias. */
+.mh-demo-token {
+  gap: 12px;
+}
+
+.mh-demo-token-chain {
+  display: flex;
+  align-items: center;
+}
+
+.mh-demo-token-link {
+  position: relative;
+  flex: 1 1 18px;
+  min-width: 14px;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-text-secondary) 45%, transparent);
+}
+
+.mh-demo-token-glint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 2px;
+  background: var(--color-text-primary);
+}
+
+.mh-demo-token-swatches {
+  gap: 8px;
+}
+
+.mh-demo-token-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.mh-demo-token-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-element, 10px);
+  background: color-mix(in oklab, var(--color-text-primary) 4%, transparent);
+}
+
+.mh-demo-token-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: calc(var(--radius-element, 10px) + 4px);
+}
+
+.mh-demo-token-item.is-linked {
+  outline: 1.5px dashed var(--color-accent);
 }

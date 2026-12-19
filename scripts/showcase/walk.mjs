@@ -211,6 +211,9 @@ for (const [id, name, limit, walk] of demosOnly ? [] : FUNCTIONS) {
 // R14 + R16 over every demo.
 const run = await fresh('demos');
 const {page} = run;
+// Each demo is judged on its state, not its motion: with the quiet loops stopped, a running
+// loop can never make the same state draw differently from one picture to the next.
+await page.emulateMedia({reducedMotion: 'reduce'});
 /** The stage once it has stopped changing: two screenshots in a row agree, or after two seconds. */
 async function settled() {
   let prev = null;

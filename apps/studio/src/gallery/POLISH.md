@@ -12,7 +12,7 @@ Run with the `final-polish` skill. This file holds the Showcase's decisions; the
 | 4 Fix | done | § Findings, column Status |
 | 5 Guard | done | `tests/unit/gallery-polish.test.ts`; each assertion seen failing once with its rule broken |
 | 6 Verify | done | `pnpm verify` passed; audit and walkthrough rerun clean |
-| 7 Report ⏸ | approved by the owner; released as v1.4.0; tile and frame round (R18–R21) in v1.4.2; batch 7 (six demos, all rules unchanged) in v1.5.0 | `CLAUDE.md` › Showcase checks |
+| 7 Report ⏸ | approved by the owner; released as v1.4.0; tile and frame round (R18–R21) in v1.4.2; batch 7 (six demos, all rules unchanged) in v1.5.0; batch 8 (six demos, R22 round logged below) in v1.6.0 | `CLAUDE.md` › Showcase checks |
 
 ## Done when (per area)
 
@@ -162,3 +162,19 @@ The owner's review found the first build unfinished although every gate passed; 
 | F24 | R22 | carry-on-packer | packed items were colored boxes | confuses | a sweater, shoes, wash bag, book, jacket and camera case, in a suitcase with handle, zip and corner guards | fixed |
 | F25 | R22 | bakery-rewards | flat strip with crude stamps; "Redeem 0 stamps" with nothing chosen | cosmetic | scalloped card, inked croissant stamps, punched holes; "Choose a reward" | fixed |
 | F26 | R22 | pancake-recipe | a ridged stack; the title wrapped and the badge was cut | cosmetic | fluffy layers with syrup, butter, berries and a measuring cup; a one-word title | fixed |
+
+### Batch 8 polish round (v1.6.0)
+
+The first R22 round run before the owner's review, on the six new demos photographed at 2x in both languages and themes.
+
+| # | Rule | Surface | Finding | Severity | Fix | Status |
+|---|---|---|---|---|---|---|
+| F27 | R22 | follow-a-design-token | reassigning the alias left the button and switch blue: the kit paints primary fills from its gradient, not the accent alone | blocks | the preview scopes the accent and its gradient and shadow, so the real components change while the gallery theme stays | fixed |
+| F28 | R19 | read-an-analog-clock, build-the-same-fraction | plate cards 17 units from the tile edge | confuses | a counter badge beside the title; the fraction control on one line | fixed |
+| F29 | R19 | inspect-a-build-waterfall | two metric cards pushed the title and axis within 14 units of the edge | confuses | one metric card beside the timeline, its caption giving the one-by-one total | fixed |
+| F30 | R22 | split-a-beam-of-light | an empty wall and a flat prism; the color list overflowed the tile | confuses | pegboard, a shelf of glassware, a bench lip and ruler, a prism with depth; the color choice became swatches | fixed |
+| F31 | R22 | read-an-analog-clock | a hard grey shadow polygon; glare over 11 and 12 | cosmetic | a soft round shadow; the glare kept on the rim | fixed |
+| F32 | R22 | build-the-same-fraction | pulp drawn as diagonal streaks; a floating blob of peel | cosmetic | vesicles fanning out from the core in each wedge; a mint sprig on the rim | fixed |
+| F33 | R22 | see-a-table-join | ID tokens cut to "A.." in the joined table | cosmetic | a wider ID column | fixed |
+| F34 | R19 | book-a-cabin | in the Velvet Crimson mood (14.5 px type, serif titles) the booking sheet ran 4 units past the tile; found once the new demos moved it into view during the mood check | confuses | a cover 6 units shorter, so the sheet fits every mood | fixed |
+| F35 | R14 | star-trail, first demo the walk opens | Reset was reported as failing: running loops made the same state draw its text slightly differently between two pictures | confuses | `pnpm showcase:walk` judges each demo with reduced motion, so it compares state, not motion | fixed |

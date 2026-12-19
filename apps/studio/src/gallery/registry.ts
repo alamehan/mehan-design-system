@@ -55,6 +55,12 @@ import {bakeryRewards} from './demos/bakeryRewards';
 import {carryOnPacker} from './demos/carryOnPacker';
 import {sunsetViewpoints} from './demos/sunsetViewpoints';
 import {checkAColorPair} from './demos/checkAColorPair';
+import {readAnAnalogClock} from './demos/readAnAnalogClock';
+import {buildTheSameFraction} from './demos/buildTheSameFraction';
+import {splitABeamOfLight} from './demos/splitABeamOfLight';
+import {seeATableJoin} from './demos/seeATableJoin';
+import {inspectABuildWaterfall} from './demos/inspectABuildWaterfall';
+import {followADesignToken} from './demos/followADesignToken';
 import {nightScenery, pastelScenery} from './scenery';
 import type {GalleryCollection, GalleryDemo, GalleryDemoDefinition} from './types';
 
@@ -82,12 +88,15 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   bakeryRewards,
   balanceHomeEnergy,
   bookACabin,
+  buildTheSameFraction,
   carryOnPacker,
   changeABoardingSeat,
   checkAColorPair,
   checkAWallet,
   chooseADelivery,
   completeAChecklist,
+  followADesignToken,
+  inspectABuildWaterfall,
   inspectSpending,
   inviteATeammate,
   leaveApprovals,
@@ -102,15 +111,18 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   positionACover,
   programADrumLoop,
   projectSetup,
+  readAnAnalogClock,
   reviewCloudStorage,
   runAFocusTimer,
   salesAnalytics,
   scheduleAnAppointment,
+  seeATableJoin,
   setARoomTemperature,
   setNotificationChannels,
   shapeAnEasingCurve,
   shuffleAPalette,
   sneakerDesigner,
+  splitABeamOfLight,
   starTrail,
   sunsetViewpoints,
   testATypeface,
