@@ -113,10 +113,11 @@ describe('Showcase polish gate', () => {
     expect(unused).toEqual([]);
   });
 
-  it('R1 · keeps the audit and walkthrough tools in the repository', () => {
+  it('R1 · keeps the audit, walkthrough and polish shot tools in the repository', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')) as {scripts: Record<string, string>};
     expect(pkg.scripts['showcase:audit']).toBe('node scripts/showcase/audit.mjs');
     expect(pkg.scripts['showcase:walk']).toBe('node scripts/showcase/walk.mjs');
+    expect(pkg.scripts['showcase:shot']).toBe('node scripts/showcase/shot.mjs');
     expect(fs.readFileSync(path.join(repoRoot, '.gitignore'), 'utf8')).toMatch(/^\.showcase-audit\/$/m);
   });
 });

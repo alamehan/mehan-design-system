@@ -112,6 +112,7 @@ The owner's terms. Retired words must not appear in the product, the code commen
 | R19 | UI | Every approved or built demo declares `frame`: `plate` (one component, card on the backdrop) or `full` (a whole screen or its own background, edge to edge); never in between. In both, no text or control sits within 24 canvas units of a tile edge | A card or a label almost touching the tile edge looks cramped and unfinished | unit test: `frame` required from `approved` on; e2e over every demo at 1366 and 1024 px: plate margin ≥ 24 units on every side, text and controls ≥ 24 units from every edge, full screens reach every edge with no empty strip | pictures, photos and scenery reach the edge |
 | R20 | UI | Full-tile screens are 20–35 percent of built demos and never sit side by side in a row | Variety without losing the calm backdrops | unit test: share bounds; `arrangeDemos` hard rule and `arrangementViolations` | — |
 | R21 | UI | The hover label never covers a plate card's content; on a full screen it sits on a soft scrim | The label names the demo; it must not hide it | e2e: label top below the lowest drawn content of every plate card at 1366 and 1024 px | full screens (scrim) |
+| R22 | UI | Every new batch gets at least one polish round before the owner sees it: each demo photographed at 2x in light and dark, before and after its main interaction (`pnpm showcase:shot`), judged against the reference demos, its shortfalls listed and fixed, then photographed again | Batch 7 passed every gate yet looked unfinished: plain-block art, a shoe that did not read as a shoe, a cramped palette | manual, by whoever builds the batch; the round is logged under Findings | — |
 
 ## Findings (latest audit)
 
@@ -148,3 +149,16 @@ Audit of 2026-12-19: 37 demos × light and dark, measured on the live Studio, af
 | F20 | R19 | 11 full screens (owner) | text and controls 11–32 units from the tile edge, tightest in shape-an-easing-curve, wallpaper-studio and book-a-cabin | confuses | shared `--mh-full-inset-y` / `-x` (28 / 32 units); the curve plot is wider and shorter, the timer and energy rows a little tighter; e2e fails below 24 units | fixed |
 
 Probe exceptions already written into the probes: text inside `code` (CSS values, hex codes) is not checked for language or format; an English price (`$4.75`) is not read as a time.
+
+### Batch 7 polish round (v1.5.0)
+
+The owner's review found the first build unfinished although every gate passed; this round started R22.
+
+| # | Rule | Surface | Finding | Severity | Fix | Status |
+|---|---|---|---|---|---|---|
+| F21 | R22 | sneaker-designer | the shoe read as a slipper; the heel view as a helmet | confuses | a running shoe with collar, tongue, eyelets, crossing laces, overlays, foam midsole and treaded outsole; a real heel view | fixed |
+| F22 | R22 | sunset-viewpoints | plain rectangles for a city; clouds over the title; a sun reflection while the sun was hidden | confuses | layered skyline with haze, lit windows, varied crowns, rim light and water; clouds clear of the title; reflection only in view | fixed |
+| F23 | R22 | check-a-color-pair | the palette was cramped and unlabeled | confuses | labeled Text and Background rows with room between swatches; the ratio moved beside the badge | fixed |
+| F24 | R22 | carry-on-packer | packed items were colored boxes | confuses | a sweater, shoes, wash bag, book, jacket and camera case, in a suitcase with handle, zip and corner guards | fixed |
+| F25 | R22 | bakery-rewards | flat strip with crude stamps; "Redeem 0 stamps" with nothing chosen | cosmetic | scalloped card, inked croissant stamps, punched holes; "Choose a reward" | fixed |
+| F26 | R22 | pancake-recipe | a ridged stack; the title wrapped and the badge was cut | cosmetic | fluffy layers with syrup, butter, berries and a measuring cup; a one-word title | fixed |

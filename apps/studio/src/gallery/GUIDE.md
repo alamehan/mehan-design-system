@@ -8,6 +8,18 @@ The Showcase is the band of live example screens at the top of the Studio Overvi
 2. **Check.** Run `pnpm gallery:ideas`. It rejects duplicates and prints each open card's nearest neighbors, so a near-copy shows up before anything is built.
 3. **Approve.** The owner chooses which ideas go ahead. Mark them `approved`, list their catalog `components` and choose their `frame` (see [Plate or full](#plate-or-full)).
 4. **Build.** Create `demos/<camelCaseId>.tsx` exporting one `GalleryDemoDefinition` whose `id` equals the card id, add it to `GALLERY_DEMO_MODULES` in [`registry.ts`](./registry.ts), then mark the card `built`. The band derives the backdrop, order and rhythm from the card; never order demos by hand.
+5. **Polish pass.** Before the owner sees a new batch, give it at least one round of your own (see [Polish pass](#polish-pass)). Then show the owner, and iterate on their review.
+
+## Polish pass
+
+A demo that passes every gate can still look unfinished. Every new batch therefore gets at least one polish round before the owner sees it:
+
+1. Photograph each new demo with `pnpm showcase:shot <id> [control ...]`: light and dark at 2x, before and after its main interaction.
+2. Put each picture beside the reference demos and judge it as a visitor would: `leave-approvals` (layered city art), `ambient-mixer` (Rain in Jakarta) and `book-a-cabin` (photo).
+3. Write down what falls short: art that is plain blocks or does not read as its subject, flat color where the references use gradients, depth and small details, cramped controls, text that wraps or collides with art, a dark mode that glows.
+4. Fix all of it, photograph again, and repeat until nothing on the list is left.
+
+The art bar is the references, not "it renders": an `art` card draws its subject so it is recognizable at a glance, with light and shade, depth layers and a few small details, and a dusk look in dark mode. When vector art cannot reach the bar (a photograph, a real place), use a small WebP picture instead.
 
 ## What the gate enforces
 
