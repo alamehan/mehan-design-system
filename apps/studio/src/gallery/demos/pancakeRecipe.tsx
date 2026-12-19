@@ -32,38 +32,77 @@ function amountLabel(cups: number, unit: Unit, isId: boolean): string {
   return `${friendlyAmount(cups * TABLESPOONS_PER_CUP)} ${isId ? 'sdm' : 'tbsp'}`;
 }
 
-/** The stack of pancakes, butter and a pool of syrup (illustration colors). */
+/** A stack of fluffy pancakes on a plate, with butter, syrup, berries and a measuring cup. */
 function Stack() {
-  const cake = `pancake-cake-${useId().replace(/:/g, '')}`;
-  const syrup = `pancake-syrup-${useId().replace(/:/g, '')}`;
+  const k = useId().replace(/:/g, '');
+  const crust = `pancake-crust-${k}`;
+  const syrup = `pancake-syrup-${k}`;
+  const plate = `pancake-plate-${k}`;
+  const cup = `pancake-cup-${k}`;
   return (
-    <svg viewBox="0 0 160 150" aria-hidden="true">
+    <svg viewBox="0 0 180 150" aria-hidden="true">
       <defs>
-        <linearGradient id={cake} x1="0" x2="0" y1="0" y2="1">
-          <stop stopColor="#f6c56f" />
-          <stop offset=".55" stopColor="#e39a45" />
-          <stop offset="1" stopColor="#b86a2b" />
+        <linearGradient id={crust} x1="0" x2="0" y1="0" y2="1">
+          <stop stopColor="#d98b3e" />
+          <stop offset=".3" stopColor="#f6cf8a" />
+          <stop offset=".62" stopColor="#f2c178" />
+          <stop offset="1" stopColor="#c7752f" />
         </linearGradient>
         <linearGradient id={syrup} x1="0" x2="0" y1="0" y2="1">
-          <stop stopColor="#c76b1f" />
-          <stop offset="1" stopColor="#8e3f12" />
+          <stop stopColor="#b2581a" />
+          <stop offset="1" stopColor="#7a330f" />
+        </linearGradient>
+        <radialGradient id={plate} cx=".5" cy=".4">
+          <stop stopColor="#ffffff" />
+          <stop offset=".75" stopColor="#eef1f4" />
+          <stop offset="1" stopColor="#cfd6de" />
+        </radialGradient>
+        <linearGradient id={cup} x1="0" x2="1">
+          <stop stopColor="#9aa7b4" />
+          <stop offset=".4" stopColor="#eef2f6" />
+          <stop offset="1" stopColor="#8c98a6" />
         </linearGradient>
       </defs>
-      <ellipse cx="80" cy="134" rx="66" ry="10" fill="#5b3418" opacity=".14" />
-      <ellipse cx="80" cy="124" rx="70" ry="13" fill="#eef0f2" />
-      <ellipse cx="80" cy="122" rx="62" ry="9" fill="#d9dde2" />
-      {[0, 1, 2, 3, 4].map(i => (
-        <g key={i} transform={`translate(0 ${-i * 15})`}>
-          <path d="M22 112Q22 102 80 100Q138 102 138 112Q138 122 80 124Q22 122 22 112Z" fill={`url(#${cake})`} />
-          <path d="M26 108Q80 98 134 108" fill="none" stroke="#fbe0a6" strokeWidth="2" opacity=".6" />
-        </g>
-      ))}
+      <ellipse cx="88" cy="140" rx="76" ry="7" fill="#3b2414" opacity=".14" />
+      {/* Measuring cup behind the stack. */}
+      <path d="M134 86H166L163 122Q162 128 150 128Q138 128 137 122Z" fill={`url(#${cup})`} />
+      <ellipse cx="150" cy="86" rx="16" ry="4.5" fill="#dfe5eb" />
+      <path d="M166 92Q178 92 176 100Q174 106 164 106" fill="none" stroke="#9aa7b4" strokeWidth="3.5" />
+      <path d="M140 100h7M140 108h10M140 116h7" stroke="#6d7a88" strokeWidth="1.2" />
+      <ellipse cx="82" cy="128" rx="72" ry="13" fill={`url(#${plate})`} />
+      <ellipse cx="82" cy="126" rx="56" ry="8" fill="#e4e9ee" />
+      {[0, 1, 2, 3, 4].map(i => {
+        const y = 116 - i * 13;
+        const nudge = [0, 2, -2, 1, -1][i];
+        return (
+          <g key={i} transform={`translate(${nudge} 0)`}>
+            <rect x="26" y={y - 7} width="112" height="15" rx="7.5" fill={`url(#${crust})`} />
+            <path d={`M33 ${y + 6}Q82 ${y + 10} 131 ${y + 6}`} fill="none" stroke="#8f4a1c" strokeWidth="1.2" opacity=".35" />
+          </g>
+        );
+      })}
+      <ellipse cx="82" cy="59" rx="55" ry="8" fill="#c27632" />
+      {/* Syrup over the top, running down in two drips. */}
       <path
-        d="M30 50Q30 40 80 39Q130 40 130 50Q130 56 118 57Q116 70 111 70Q106 70 105 58Q90 60 74 59Q72 76 66 76Q60 76 59 58Q40 57 34 55Q30 54 30 50Z"
+        d="M34 58Q34 46 82 45Q130 46 130 58Q130 64 120 65Q119 80 113 80Q107 80 106 66Q92 68 76 67Q75 88 68 88Q61 88 60 66Q44 64 38 62Q34 61 34 58Z"
         fill={`url(#${syrup})`}
       />
-      <rect x="68" y="30" width="24" height="14" rx="3" fill="#fde9a0" />
-      <rect x="68" y="30" width="24" height="5" rx="2.5" fill="#fff5cc" />
+      <path d="M46 54Q70 48 100 50" fill="none" stroke="#f3a861" strokeWidth="2" strokeLinecap="round" opacity=".7" />
+      <ellipse cx="67" cy="80" rx="2" ry="3" fill="#f3a861" opacity=".6" />
+      {/* Melting butter and berries. */}
+      <path d="M70 40L94 40L96 50Q83 54 68 50Z" fill="#ffe28a" />
+      <path d="M70 40L94 40L92 35H72Z" fill="#fff3c4" />
+      {[
+        [104, 50],
+        [112, 54],
+        [52, 52],
+      ].map(([x, y]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="4.6" fill="#3b4a8c" />
+          <circle cx={x - 1.4} cy={y - 1.6} r="1.2" fill="#c6cdf2" />
+        </g>
+      ))}
+      <path d="M58 44Q50 34 60 30Q64 38 58 44Z" fill="#4f9d5a" />
     </svg>
   );
 }

@@ -2617,14 +2617,14 @@
 
 .mh-demo-pancake-body {
   display: grid;
-  grid-template-columns: 38% minmax(0, 1fr);
+  grid-template-columns: 42% minmax(0, 1fr);
   align-items: center;
   gap: 14px;
 }
 
 .mh-demo-pancake-art {
   position: relative;
-  height: 118px;
+  height: 126px;
 }
 
 .mh-demo-pancake-art svg {
@@ -2636,8 +2636,8 @@
 /* A bead of syrup that runs down the side of the stack. */
 .mh-demo-pancake-drop {
   position: absolute;
-  top: 40%;
-  left: 37%;
+  top: 52%;
+  left: 36%;
   width: 6px;
   height: 8px;
   border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
@@ -2688,7 +2688,7 @@
 .mh-demo-sneaker-tip {
   position: absolute;
   inset: 0;
-  transform-origin: 39% 32%;
+  transform-origin: 33% 28%;
 }
 
 .mh-demo-sneaker-colors {
@@ -2705,16 +2705,49 @@
 }
 
 .mh-demo-bakery-card {
+  --mh-bakery-paper: #f1dfbf;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 4px;
-  padding: 8px 10px;
-  border-radius: var(--radius-element, 10px);
-  background: repeating-linear-gradient(90deg, transparent 0 18px, rgb(160 110 60 / 0.06) 18px 19px), #f3e2c4;
+  padding: 12px 12px 10px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 0, transparent 4px, var(--mh-bakery-paper) 4.5px) 0 0 / 12px 8px repeat-x,
+    radial-gradient(circle at 50% 100%, transparent 4px, var(--mh-bakery-paper) 4.5px) 0 100% / 12px 8px repeat-x,
+    linear-gradient(var(--mh-bakery-paper), var(--mh-bakery-paper)) 0 7px / 100% calc(100% - 14px) no-repeat;
+  filter: drop-shadow(0 2px 2px rgb(80 50 20 / 0.12));
 }
 
 [data-theme='dark'] .mh-demo-bakery-card {
-  background: repeating-linear-gradient(90deg, transparent 0 18px, rgb(255 220 170 / 0.05) 18px 19px), #4a3a2a;
+  --mh-bakery-paper: #5a452f;
+}
+
+.mh-demo-bakery-ink {
+  color: #c2452b;
+}
+
+.mh-demo-bakery-ink-line {
+  stroke: #a9824f;
+}
+
+.mh-demo-bakery-ink-text {
+  fill: #a9824f;
+}
+
+.mh-demo-bakery-hole {
+  fill: var(--color-background-card, #fff);
+}
+
+[data-theme='dark'] .mh-demo-bakery-ink {
+  color: #ff8a6a;
+}
+
+[data-theme='dark'] .mh-demo-bakery-ink-line {
+  stroke: #c9a273;
+}
+
+[data-theme='dark'] .mh-demo-bakery-ink-text {
+  fill: #c9a273;
 }
 
 .mh-demo-bakery-spot {
@@ -2731,7 +2764,7 @@
 /* The rubber stamp that hovers over the empty spot. */
 .mh-demo-bakery-stamp {
   position: absolute;
-  inset: -45% 0 45%;
+  inset: -62% 4% 50%;
 }
 
 .mh-demo-bakery-rewards {
@@ -2776,6 +2809,32 @@
   fill: #b7ab98;
 }
 
+.mh-demo-case-handle {
+  fill: none;
+  stroke: #2c4e66;
+  stroke-width: 5;
+}
+
+.mh-demo-case-corner {
+  fill: #2c4e66;
+}
+
+.mh-demo-case-zip {
+  fill: none;
+  stroke: #c9d6df;
+  stroke-width: 2;
+  stroke-dasharray: 2 2;
+  opacity: 0.8;
+}
+
+[data-theme='dark'] .mh-demo-case-handle {
+  stroke: #1d3a4f;
+}
+
+[data-theme='dark'] .mh-demo-case-corner {
+  fill: #1d3a4f;
+}
+
 .mh-demo-case-strap {
   fill: none;
   stroke: #2f5670;
@@ -2787,10 +2846,10 @@
 /* A loose luggage strap that settles against the lining. */
 .mh-demo-pack-strap {
   position: absolute;
-  top: 6%;
-  right: 3%;
+  top: 30%;
+  right: -1%;
   width: 6px;
-  height: 46%;
+  height: 34%;
   border-radius: 3px;
   background: #2f5670;
   opacity: 0.55;
@@ -2813,6 +2872,7 @@
   --mh-sunset-sky-1: #ffe6c4;
   --mh-sunset-sky-2: #ffb98f;
   --mh-sunset-sky-3: #f2876f;
+  --mh-sunset-cloud: #fff3e6;
   gap: 0;
   overflow: hidden;
 }
@@ -2821,6 +2881,7 @@
   --mh-sunset-sky-1: #2b2552;
   --mh-sunset-sky-2: #6a3a6e;
   --mh-sunset-sky-3: #b4565a;
+  --mh-sunset-cloud: #e9a3b8;
 }
 
 .mh-demo-sunset-sky {
@@ -2838,24 +2899,66 @@
 }
 
 .mh-demo-sunset-far {
-  fill: #b8657a;
-  opacity: 0.55;
+  fill: #c97a8c;
+  opacity: 0.5;
+}
+
+.mh-demo-sunset-mid {
+  fill: #8a4f6e;
+  opacity: 0.85;
 }
 
 .mh-demo-sunset-near {
-  fill: #4b2f4f;
+  fill: #3f2747;
 }
 
-.mh-demo-sunset-ground {
-  fill: #3a243f;
+.mh-demo-sunset-window {
+  fill: #ffd796;
+  opacity: 0.55;
+}
+
+.mh-demo-sunset-rim {
+  fill: #ffc27a;
+  opacity: 0.75;
+}
+
+.mh-demo-sunset-water {
+  fill: #5a3654;
+}
+
+.mh-demo-sunset-birds {
+  stroke: #5a3654;
+}
+
+.mh-demo-sunset-ripple {
+  stroke: #fff;
+  stroke-opacity: 0.18;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+[data-theme='dark'] .mh-demo-sunset-far {
+  fill: #7a4a72;
+}
+
+[data-theme='dark'] .mh-demo-sunset-mid {
+  fill: #3e2a55;
 }
 
 [data-theme='dark'] .mh-demo-sunset-near {
-  fill: #1d1530;
+  fill: #1b1430;
 }
 
-[data-theme='dark'] .mh-demo-sunset-ground {
-  fill: #160f25;
+[data-theme='dark'] .mh-demo-sunset-window {
+  opacity: 0.85;
+}
+
+[data-theme='dark'] .mh-demo-sunset-water {
+  fill: #20173a;
+}
+
+[data-theme='dark'] .mh-demo-sunset-birds {
+  stroke: #f2c6d8;
 }
 
 /* The edge of a high cloud crossing the sky, one tile width per cycle. */
@@ -2890,14 +2993,14 @@
 
 /* check-a-color-pair */
 .mh-demo-contrast {
-  gap: 12px;
+  gap: 14px;
 }
 
 .mh-demo-contrast-body {
   display: grid;
-  grid-template-columns: 44% minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
+  gap: 22px;
 }
 
 .mh-demo-contrast-specimen {
@@ -2916,8 +3019,8 @@
 .mh-demo-contrast-sample {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
+  gap: 4px;
+  padding: 14px 16px;
   border-radius: var(--radius-element, 10px);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-border) 80%, transparent);
   font-size: 13px;
@@ -2925,14 +3028,23 @@
 }
 
 .mh-demo-contrast-glyph {
-  font-size: 34px;
-  line-height: 1.05;
+  font-size: 38px;
+  line-height: 1;
   font-weight: 700;
 }
 
 .mh-demo-contrast-pickers {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+  gap: 12px;
+}
+
+.mh-demo-contrast-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mh-demo-contrast-swatches {
+  gap: 10px;
 }

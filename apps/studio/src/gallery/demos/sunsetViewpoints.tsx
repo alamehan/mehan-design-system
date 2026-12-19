@@ -22,25 +22,34 @@ const ARC = [
 /** Foreground towers per viewpoint, as [left, width, top] in the 440 × 170 scene. */
 const SKYLINES: Record<Viewpoint, ReadonlyArray<readonly [number, number, number]>> = {
   harbor: [
-    [18, 46, 118],
-    [150, 40, 84],
-    [196, 30, 112],
-    [292, 54, 96],
-    [370, 40, 124],
+    [8, 34, 120],
+    [48, 22, 100],
+    [86, 40, 128],
+    [150, 36, 84],
+    [196, 26, 110],
+    [296, 48, 92],
+    [352, 22, 116],
+    [384, 50, 124],
   ],
   'old-town': [
-    [10, 70, 128],
-    [94, 44, 120],
-    [212, 34, 70],
-    [252, 60, 126],
-    [340, 44, 104],
+    [0, 52, 130],
+    [60, 30, 116],
+    [100, 44, 132],
+    [206, 36, 68],
+    [250, 30, 122],
+    [296, 52, 128],
+    [352, 26, 100],
+    [392, 48, 126],
   ],
   hill: [
-    [40, 60, 136],
-    [118, 30, 132],
-    [238, 46, 92],
-    [300, 34, 138],
-    [352, 70, 130],
+    [20, 44, 138],
+    [74, 24, 126],
+    [112, 40, 134],
+    [236, 40, 90],
+    [282, 30, 136],
+    [322, 40, 128],
+    [368, 24, 112],
+    [398, 42, 134],
   ],
 };
 
@@ -90,10 +99,52 @@ function clock(minute: number, isId: boolean) {
   return `${hh}${isId ? '.' : ':'}${mm}`;
 }
 
+type Crown = 'flat' | 'step' | 'dome' | 'slant' | 'spire';
+
+/** How each foreground tower ends at its top, by position in its skyline. */
+const CROWNS: readonly Crown[] = ['step', 'spire', 'flat', 'dome', 'slant'];
+
+/** A tower's body, its crown kept inside its box so what you see is what blocks the sun. */
+function towerPath(left: number, width: number, top: number, crown: Crown) {
+  const r = left + width;
+  const b = 170;
+  switch (crown) {
+    case 'step':
+      return `M${left} ${b}V${top + 14}H${left + 6}V${top + 6}H${left + 12}V${top}H${r - 12}V${top + 6}H${r - 6}V${top + 14}H${r}V${b}Z`;
+    case 'dome':
+      return `M${left} ${b}V${top + width / 2}A${width / 2} ${width / 2} 0 0 1 ${r} ${top + width / 2}V${b}Z`;
+    case 'slant':
+      return `M${left} ${b}V${top}L${r} ${top + 16}V${b}Z`;
+    default:
+      return `M${left} ${b}V${top}H${r}V${b}Z`;
+  }
+}
+
+/** A hazy far skyline and a middle one, the same from every viewpoint. */
+const FAR_SKYLINE =
+  'M0 170V128H14V120H26V128H40V112H48V104H56V112H62V126H80V116H96V108H104V96H108V108H116V124H134V114H150V122H168V106H176V98H186V106H192V120H214V110H226V118H244V100H250V90H254V100H260V118H280V112H296V122H316V108H332V114H346V102H358V96H364V102H372V120H392V112H410V124H424V116H440V170Z';
+const MID_TOWERS: ReadonlyArray<readonly [number, number, number]> = [
+  [4, 30, 132],
+  [44, 22, 124],
+  [104, 26, 128],
+  [162, 20, 120],
+  [222, 34, 130],
+  [262, 18, 118],
+  [318, 26, 126],
+  [404, 32, 128],
+];
+
 function Scene({view, minute}: {view: Viewpoint; minute: number}) {
-  const sky = `sunset-sky-${useId().replace(/:/g, '')}`;
-  const glow = `sunset-glow-${useId().replace(/:/g, '')}`;
+  const k = useId().replace(/:/g, '');
+  const sky = `sunset-sky-${k}`;
+  const glow = `sunset-glow-${k}`;
+  const horizon = `sunset-horizon-${k}`;
+  const lit = `sunset-lit-${k}`;
+  const litFar = `sunset-litfar-${k}`;
+  const cloud = `sunset-cloud-${k}`;
   const sun = sunAt(minute);
+  const isUp = sun.y + SUN_RADIUS * 0.4 < HORIZON;
+  const isSeen = isClear(view, minute);
   return (
     <svg viewBox="0 0 440 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
@@ -103,26 +154,103 @@ function Scene({view, minute}: {view: Viewpoint; minute: number}) {
           <stop offset="1" style={{stopColor: 'var(--mh-sunset-sky-3)'}} />
         </linearGradient>
         <radialGradient id={glow}>
-          <stop stopColor="#fff2b8" />
-          <stop offset=".45" stopColor="#ffb35c" stopOpacity=".7" />
+          <stop stopColor="#fff6cf" />
+          <stop offset=".3" stopColor="#ffd27a" stopOpacity=".85" />
           <stop offset="1" stopColor="#ff8a4c" stopOpacity="0" />
         </radialGradient>
+        <radialGradient id={horizon} cx=".5" cy="1" r=".9">
+          <stop stopColor="#ffd38a" stopOpacity=".75" />
+          <stop offset="1" stopColor="#ffd38a" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={cloud} x1="0" x2="1">
+          <stop stopColor="#fff" stopOpacity="0" />
+          <stop offset=".3" style={{stopColor: 'var(--mh-sunset-cloud)'}} stopOpacity=".85" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <pattern id={lit} width="7" height="9" patternUnits="userSpaceOnUse">
+          <rect x="1.5" y="2" width="2.4" height="3.4" rx=".5" className="mh-demo-sunset-window" />
+          <rect x="5" y="6.5" width="1.4" height="1.8" className="mh-demo-sunset-window" opacity=".45" />
+        </pattern>
+        <pattern id={litFar} width="6" height="7" patternUnits="userSpaceOnUse">
+          <rect x="1" y="1.5" width="1.6" height="2" className="mh-demo-sunset-window" opacity=".55" />
+        </pattern>
       </defs>
       <rect width="440" height="170" fill={`url(#${sky})`} />
-      <path d={`M${ARC[0].join(' ')}Q${ARC[1].join(' ')} ${ARC[2].join(' ')}`} fill="none" stroke="#fff" strokeWidth="1.2" strokeDasharray="2 5" opacity=".45" />
-      <circle cx={sun.x} cy={sun.y} r={SUN_RADIUS * 3} fill={`url(#${glow})`} />
-      <circle cx={sun.x} cy={sun.y} r={SUN_RADIUS} fill="#ffe08a" />
+      <ellipse cx={sun.x} cy={HORIZON} rx="260" ry="70" fill={`url(#${horizon})`} />
       <path
-        d="M0 170V140H30V132H58V142H96V128H120V138H170V126H200V136H250V130H280V140H330V128H360V138H400V132H440V170Z"
-        className="mh-demo-sunset-far"
+        d={`M${ARC[0].join(' ')}Q${ARC[1].join(' ')} ${ARC[2].join(' ')}`}
+        fill="none"
+        stroke="#fff"
+        strokeWidth="1.1"
+        strokeDasharray="1.5 5"
+        strokeLinecap="round"
+        opacity=".55"
       />
-      {SKYLINES[view].map(([left, width, top]) => (
-        <g key={`${left}-${top}`} className="mh-demo-sunset-near">
-          <rect x={left} y={top} width={width} height={170 - top} />
-          <rect x={left + width / 2 - 1} y={top - 10} width="2" height="10" />
+      <circle cx={sun.x} cy={sun.y} r={SUN_RADIUS * 3.4} fill={`url(#${glow})`} />
+      <circle cx={sun.x} cy={sun.y} r={SUN_RADIUS} fill="#fff1b8" />
+      <circle cx={sun.x} cy={sun.y} r={SUN_RADIUS - 3} fill="#ffe28a" />
+      <path d="M240 14Q340 6 470 16Q380 22 290 22Z" fill={`url(#${cloud})`} opacity=".85" />
+      <path d="M250 96Q330 90 420 96Q350 100 280 100Z" fill={`url(#${cloud})`} opacity=".5" />
+      <path d="M-30 104Q40 98 120 104Q60 108 0 108Z" fill={`url(#${cloud})`} opacity=".45" />
+      <g className="mh-demo-sunset-birds" fill="none" strokeLinecap="round" strokeWidth="1.3">
+        <path d="M300 54q3-3 6 0q3-3 6 0" />
+        <path d="M316 46q2-2 4 0q2-2 4 0" />
+        <path d="M290 62q2-2 4 0q2-2 4 0" />
+      </g>
+      <path d={FAR_SKYLINE} className="mh-demo-sunset-far" />
+      <path d={FAR_SKYLINE} fill={`url(#${litFar})`} opacity=".5" />
+      {MID_TOWERS.map(([left, width, top]) => (
+        <g key={left}>
+          <rect x={left} y={top} width={width} height={170 - top} className="mh-demo-sunset-mid" />
+          <rect x={left + 3} y={top + 4} width={width - 6} height={166 - top} fill={`url(#${litFar})`} />
         </g>
       ))}
-      <rect y={HORIZON} width="440" height={170 - HORIZON} className="mh-demo-sunset-ground" />
+      {SKYLINES[view].map(([left, width, top], i) => {
+        const crown = CROWNS[i % CROWNS.length];
+        const rimLeft = left + width / 2 > sun.x;
+        return (
+          <g key={`${left}-${top}`}>
+            <path d={towerPath(left, width, top, crown)} className="mh-demo-sunset-near" />
+            {crown === 'spire' && <rect x={left + width / 2 - 1} y={top - 16} width="2" height="16" className="mh-demo-sunset-near" />}
+            {crown === 'spire' && <circle cx={left + width / 2} cy={top - 17} r="1.6" fill="#ff6b5a" />}
+            {crown === 'flat' && <rect x={left + 6} y={top - 5} width={width / 3} height="5" className="mh-demo-sunset-near" />}
+            <rect
+              x={left + 4}
+              y={top + (crown === 'dome' ? width / 2 : 18)}
+              width={width - 8}
+              height={HORIZON - top}
+              fill={`url(#${lit})`}
+            />
+            {isUp && (
+              <rect
+                x={rimLeft ? left : left + width - 2}
+                y={top + (crown === 'dome' ? width / 2 : crown === 'step' ? 14 : 0)}
+                width="2"
+                height={HORIZON - top}
+                className="mh-demo-sunset-rim"
+              />
+            )}
+          </g>
+        );
+      })}
+      <rect y={HORIZON} width="440" height={170 - HORIZON} className="mh-demo-sunset-water" />
+      {[0, 1, 2].map(i => (
+        <path key={i} d={`M${30 + i * 150} ${HORIZON + 6 + i * 5}h${40 - i * 8}`} className="mh-demo-sunset-ripple" />
+      ))}
+      {isSeen &&
+        [0, 1, 2, 3, 4].map(i => (
+          <rect
+            key={i}
+            x={sun.x - (18 - i * 3)}
+            y={HORIZON + 3 + i * 4}
+            width={36 - i * 6}
+            height="1.6"
+            rx=".8"
+            fill="#ffe08a"
+            opacity={0.8 - i * 0.12}
+          />
+        ))}
+      <path d={`M0 ${HORIZON}H440`} stroke="#ffd38a" strokeOpacity=".35" strokeWidth="1" />
     </svg>
   );
 }

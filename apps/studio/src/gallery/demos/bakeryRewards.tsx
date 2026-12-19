@@ -25,22 +25,35 @@ interface RewardState {
 
 const costOf = (ids: readonly string[]) => REWARDS.filter(r => ids.includes(r.id)).reduce((sum, r) => sum + r.cost, 0);
 
-/** One stamp spot: a croissant when stamped, punched through when redeemed, dashed when empty. */
-function Spot({kind}: {kind: 'stamp' | 'punched' | 'empty'}) {
+/** A slight, fixed tilt per spot, so the stamps look pressed by hand. */
+const TILT = [-8, 5, -3, 9, -6, 3, -10, 0];
+
+/** One spot: an inked croissant when stamped, a hole when redeemed, a dashed ring when empty. */
+function Spot({kind, index}: {kind: 'stamp' | 'punched' | 'empty'; index: number}) {
   return (
-    <svg viewBox="0 0 36 36" aria-hidden="true">
-      {kind === 'empty' && <circle cx="18" cy="18" r="14" fill="none" stroke="#b08a5a" strokeWidth="1.6" strokeDasharray="3 3" />}
-      {kind === 'stamp' && (
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      {kind === 'empty' && (
         <g>
-          <circle cx="18" cy="18" r="15" fill="#c2532f" opacity=".14" />
-          <path d="M7 22Q9 11 18 10Q27 11 29 22Q24 19 18 19Q12 19 7 22Z" fill="#c2532f" />
-          <path d="M13 12L15 19M18 10V19M23 12L21 19" stroke="#f6e3c7" strokeWidth="1.4" strokeLinecap="round" />
+          <circle cx="20" cy="20" r="15" fill="none" className="mh-demo-bakery-ink-line" strokeWidth="1.4" strokeDasharray="2.5 3" />
+          <text x="20" y="24.5" textAnchor="middle" fontSize="12" fontWeight="700" className="mh-demo-bakery-ink-text">
+            {index + 1}
+          </text>
+        </g>
+      )}
+      {kind === 'stamp' && (
+        <g transform={`rotate(${TILT[index]} 20 20)`} className="mh-demo-bakery-ink">
+          <circle cx="20" cy="20" r="16" fill="none" strokeWidth="1.6" stroke="currentColor" opacity=".8" />
+          <path d="M7 25Q9 12 20 11Q31 12 33 25Q29 21 26 22Q23 18 20 18Q17 18 14 22Q11 21 7 25Z" fill="currentColor" />
+          <path d="M14 14L16 20M20 11.5V18M26 14L24 20" stroke="#f6e7cf" strokeWidth="1.3" strokeLinecap="round" opacity=".9" />
+          <circle cx="11" cy="27" r=".8" fill="currentColor" opacity=".6" />
+          <circle cx="30" cy="12" r=".6" fill="currentColor" opacity=".5" />
         </g>
       )}
       {kind === 'punched' && (
         <g>
-          <circle cx="18" cy="18" r="11" fill="#4a3320" opacity=".85" />
-          <circle cx="18" cy="18" r="11" fill="none" stroke="#7a5a3a" strokeWidth="1.5" />
+          <circle cx="20" cy="20" r="11" className="mh-demo-bakery-hole" />
+          <path d="M11 17A11 11 0 0 1 29 15" fill="none" stroke="#000" strokeOpacity=".35" strokeWidth="2.4" />
+          <circle cx="20" cy="20" r="11" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="1" />
         </g>
       )}
     </svg>
@@ -80,12 +93,15 @@ function BakeryRewardsDemo({lang}: GalleryDemoProps) {
         >
           {Array.from({length: SPOTS}, (_, i) => (
             <span key={i} className="mh-demo-bakery-spot">
-              <Spot kind={i >= COLLECTED ? 'empty' : i < spent ? 'punched' : 'stamp'} />
+              <Spot index={i} kind={i >= COLLECTED ? 'empty' : i < spent ? 'punched' : 'stamp'} />
               {i === COLLECTED && (
                 <span className="mh-demo-bakery-stamp" data-gallery-loop="stamp">
-                  <svg viewBox="0 0 36 36" aria-hidden="true">
-                    <rect x="14" y="2" width="8" height="14" rx="4" fill="#8a5a33" />
-                    <rect x="8" y="15" width="20" height="7" rx="2" fill="#c2532f" />
+                  <svg viewBox="0 0 36 40" aria-hidden="true">
+                    <circle cx="18" cy="6" r="5.5" fill="#a8693d" />
+                    <circle cx="16.5" cy="4.5" r="1.6" fill="#e2b48a" />
+                    <path d="M15 10H21L22 22H14Z" fill="#8a5a33" />
+                    <rect x="8" y="21" width="20" height="5" rx="1.5" fill="#5c3a22" />
+                    <rect x="9" y="26" width="18" height="4" rx="1" fill="#c2532f" />
                   </svg>
                 </span>
               )}

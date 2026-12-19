@@ -74,10 +74,15 @@ function CheckAColorPairDemo({lang}: GalleryDemoProps) {
           <Heading level={2} accessibilityLevel={3} weight="bold">
             {isId ? 'Cek kontras' : 'Contrast check'}
           </Heading>
-          <Badge
-            variant={passes ? 'success' : 'warning'}
-            label={passes ? (isId ? 'Lolos AA' : 'Passes AA') : isId ? 'Gagal AA' : 'Fails AA'}
-          />
+          <div className="mh-demo-row">
+            <Text weight="bold" hasTabularNumbers>
+              {ratioText}
+            </Text>
+            <Badge
+              variant={passes ? 'success' : 'warning'}
+              label={passes ? (isId ? 'Lolos AA' : 'Passes AA') : isId ? 'Gagal AA' : 'Fails AA'}
+            />
+          </div>
         </div>
         <div className="mh-demo-contrast-body">
           <div className="mh-demo-contrast-specimen">
@@ -95,32 +100,39 @@ function CheckAColorPairDemo({lang}: GalleryDemoProps) {
             </div>
           </div>
           <div className="mh-demo-contrast-pickers">
-            <Text size="lg" weight="bold" hasTabularNumbers>
-              {ratioText}
-            </Text>
-            <div className="mh-demo-row" role="group" aria-label={isId ? 'Warna teks' : 'Text color'}>
-              {TEXT_COLORS.map((c, i) => (
-                <ColorSwatch
-                  key={c.color}
-                  color={c.color}
-                  label={c.label[lang]}
-                  size="sm"
-                  isSelected={state.shade === null && state.text === i}
-                  onSelect={() => setState(s => ({...s, text: i, shade: null}))}
-                />
-              ))}
+            <div className="mh-demo-contrast-group">
+              <Text size="sm" color="secondary">
+                {isId ? 'Teks' : 'Text'}
+              </Text>
+              <div className="mh-demo-row mh-demo-contrast-swatches" role="group" aria-label={isId ? 'Warna teks' : 'Text color'}>
+                {TEXT_COLORS.map((c, i) => (
+                  <ColorSwatch
+                    key={c.color}
+                    color={c.color}
+                    label={c.label[lang]}
+                    size="sm"
+                    isSelected={state.shade === null && state.text === i}
+                    onSelect={() => setState(s => ({...s, text: i, shade: null}))}
+                  />
+                ))}
+              </div>
             </div>
-            <div className="mh-demo-row" role="group" aria-label={isId ? 'Warna latar' : 'Background color'}>
-              {BACKGROUNDS.map((c, i) => (
-                <ColorSwatch
-                  key={c.color}
-                  color={c.color}
-                  label={c.label[lang]}
-                  size="sm"
-                  isSelected={state.background === i}
-                  onSelect={() => setState(s => ({...s, background: i, shade: null}))}
-                />
-              ))}
+            <div className="mh-demo-contrast-group">
+              <Text size="sm" color="secondary">
+                {isId ? 'Latar' : 'Background'}
+              </Text>
+              <div className="mh-demo-row mh-demo-contrast-swatches" role="group" aria-label={isId ? 'Warna latar' : 'Background color'}>
+                {BACKGROUNDS.map((c, i) => (
+                  <ColorSwatch
+                    key={c.color}
+                    color={c.color}
+                    label={c.label[lang]}
+                    size="sm"
+                    isSelected={state.background === i}
+                    onSelect={() => setState(s => ({...s, background: i, shade: null}))}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
