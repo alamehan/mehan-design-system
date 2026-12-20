@@ -36,18 +36,20 @@ const EYELETS: ReadonlyArray<readonly [number, number]> = [
 ];
 
 /** The plinth the shoe stands on. */
-function Plinth() {
+function Plinth({c}: {c: Colorway}) {
   const top = `sneaker-plinth-${useId().replace(/:/g, '')}`;
   return (
     <svg className="mh-demo-sneaker-plinth" viewBox="22 26 366 164" aria-hidden="true">
       <defs>
         <linearGradient id={top} x1="0" x2="1">
-          <stop stopColor="#ffd76a" />
-          <stop offset=".55" stopColor="#ffe9a8" />
-          <stop offset="1" stopColor="#ffcf52" />
+          <stop stopColor={c.accent} />
+          <stop offset=".45" stopColor={c.sole} />
+          <stop offset="1" stopColor={c.accent} />
         </linearGradient>
       </defs>
-      <path d="M42 166Q42 182 200 184Q358 182 358 166V160H42Z" fill="#e7a92e" />
+      <ellipse cx="210" cy="176" rx="174" ry="12" fill="#36182c" opacity=".18" />
+      <path d="M42 166Q42 182 200 184Q358 182 358 166V160H42Z" fill={c.accent} />
+      <path d="M42 166Q42 182 200 184Q358 182 358 166V160H42Z" fill="#2d1822" opacity=".32" />
       <ellipse cx="200" cy="160" rx="158" ry="14" fill={`url(#${top})`} />
       <ellipse cx="200" cy="160" rx="132" ry="9" fill="#fff4cc" opacity=".55" />
     </svg>
@@ -64,7 +66,8 @@ function SideView({c}: {c: Colorway}) {
     <svg viewBox="22 26 366 164" aria-hidden="true">
       <defs>
         <pattern id={mesh} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
-          <circle cx="2.5" cy="2.5" r=".9" fill="#000" opacity=".13" />
+          <ellipse cx="2.5" cy="2.5" rx="1" ry="1.5" fill="#121129" opacity=".24" />
+          <path d="M0 0H5" stroke="#fff" strokeOpacity=".38" />
         </pattern>
         <linearGradient id={shade} x1="0" x2="0" y1="0" y2="1">
           <stop stopColor="#fff" stopOpacity=".38" />
@@ -88,11 +91,14 @@ function SideView({c}: {c: Colorway}) {
       <path d="M150 136Q156 108 182 92Q196 84 210 90L236 106Q214 112 206 136Z" fill={c.accent} />
       <path d="M300 118Q330 112 356 122Q372 128 374 140L306 140Q312 128 300 118Z" fill={c.accent} opacity=".85" />
       <path d="M42 136Q34 104 42 82M150 136Q156 108 182 92Q196 84 210 90L236 106M300 118Q330 112 356 122" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1" strokeDasharray="3 3" transform="translate(4 2)" />
+      <path d="M57 78Q60 96 75 108T91 133M204 134Q209 116 227 107M310 121Q317 127 312 136" fill="none" stroke="#5d3726" strokeOpacity=".42" strokeWidth="1.4" strokeDasharray="3 2" />
+      <path d="M97 131L108 105 123 96 114 117 138 103 131 120 111 132Z" fill={c.accent} />
       <path d={UPPER} fill={`url(#${shade})`} />
+      <path d="M43 128Q188 135 294 134T373 133L375 140Q164 151 42 136Z" fill="#271e33" opacity=".23" />
       {/* Eyestay with eyelets, then the laces crossing it. */}
       <path d="M134 66Q196 80 248 104L240 114Q190 92 128 76Z" fill={c.accent} />
       {EYELETS.map(([x, y]) => (
-        <circle key={x} cx={x} cy={y} r="2.6" fill="#f7f4ec" stroke="#000" strokeOpacity=".25" />
+        <circle key={x} cx={x} cy={y} r="3.7" fill="#493a32" stroke="#000" strokeOpacity=".25" />
       ))}
       {EYELETS.slice(0, -1).map(([x, y], i) => (
         <path
@@ -108,6 +114,8 @@ function SideView({c}: {c: Colorway}) {
       {/* Midsole foam, thicker at the heel, and a treaded outsole with toe spring. */}
       <path d="M38 134Q120 140 214 142Q300 144 374 136Q382 140 380 148Q376 154 364 156L60 158Q40 158 38 148Z" fill={c.sole} />
       <path d="M38 134Q120 140 214 142Q300 144 374 136Q382 140 380 148Q376 154 364 156L60 158Q40 158 38 148Z" fill={`url(#${foam})`} />
+      <path d="M42 136Q183 147 281 143L374 138" fill="none" stroke="#fff" strokeWidth="2" opacity=".72" />
+      <path d="M48 140L92 143 86 151 54 149Z" fill={c.accent} opacity=".72" />
       <path d="M56 146Q150 150 250 149Q320 148 366 144" fill="none" stroke="#000" strokeOpacity=".14" strokeWidth="1.6" />
       <path d="M46 156L364 155Q376 154 380 148L382 152Q380 160 366 162L60 163Q44 163 42 158Z" fill="#2b2b30" />
       {Array.from({length: 22}, (_, i) => (
@@ -149,9 +157,13 @@ function HeelView({c}: {c: Colorway}) {
       <path d="M166 98Q200 116 234 98" fill="none" stroke="#fff" strokeOpacity=".55" strokeDasharray="3 3" transform="translate(0 4)" />
       <rect x="191" y="34" width="18" height="34" rx="6" fill={c.accent} />
       <rect x="196" y="40" width="8" height="12" rx="3" fill="#fff" opacity=".75" />
+      <path d="M174 77L180 136M226 77L220 136" stroke="#352621" strokeDasharray="3 2" strokeOpacity=".5" />
+      <path d="M191 101L196 88 204 83 199 94 212 87 208 96 198 102Z" fill={c.accent} />
       <path d="M166 140Q156 96 162 62Q166 44 200 42Q234 44 238 62Q244 96 234 140Z" fill={`url(#${shade})`} />
       <path d="M154 138H246Q256 138 256 148Q254 156 244 157H156Q146 156 144 148Q144 138 154 138Z" fill={c.sole} />
       <path d="M152 156H248Q256 156 256 160Q254 164 246 164H154Q146 164 144 160Q144 156 152 156Z" fill="#2b2b30" />
+      <path d="M153 161H247" stroke="#a3a3af" strokeWidth="4" strokeDasharray="2 9" opacity=".6" />
+      <path d="M158 140H243" stroke="#fff" strokeOpacity=".78" strokeWidth="2" />
       <path d="M150 148H250" stroke="#000" strokeOpacity=".14" strokeWidth="1.6" />
     </svg>
   );
@@ -196,7 +208,7 @@ function SneakerDesignerDemo({lang}: GalleryDemoProps) {
           role="img"
           aria-label={`Trail Runner 02, ${c.label[lang]}, ${viewLabel}`}
         >
-          <Plinth />
+          <Plinth c={c} />
           {state.view === 'side' ? <SideView c={c} /> : <HeelView c={c} />}
           {state.view === 'side' && (
             <span className="mh-demo-sneaker-tip" data-gallery-loop="lace-tip">

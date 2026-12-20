@@ -132,7 +132,7 @@ function StarTrailDemo({lang}: GalleryDemoProps) {
               variant="primary"
               size="sm"
               width="100%"
-              label={isId ? 'Sambung bintang' : 'Link a star'}
+              label={isId ? 'Sambung' : 'Link a star'}
               icon={<Sparkles size={14} />}
               isDisabled={isComplete}
               onClick={() => setState(s => ({linked: Math.min(LINKS, s.linked + 1), hint: false}))}
@@ -141,8 +141,8 @@ function StarTrailDemo({lang}: GalleryDemoProps) {
               variant="ghost"
               size="sm"
               width="100%"
-              label={state.hint ? (isId ? 'Sembunyikan petunjuk' : 'Hide hint') : isId ? 'Petunjuk' : 'Hint'}
-              icon={<Lightbulb size={14} />}
+              label={state.hint ? (isId ? 'Tutup petunjuk' : 'Hide hint') : isId ? 'Petunjuk' : 'Hint'}
+              icon={state.hint ? undefined : <Lightbulb size={14} />}
               isDisabled={isComplete}
               onClick={() => setState(s => ({...s, hint: !s.hint}))}
             />

@@ -36,45 +36,100 @@ function formatMoney(minor: number, lang: StudioLang) {
     : new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'}).format(minor / 100);
 }
 
-function Receipt({qty, hasDiscount}: {qty: number; hasDiscount: boolean}) {
-  const k = useId().replace(/:/g, '');
-  const paper = `offer-paper-${k}`;
-  const bottom = 92 + qty * 11 + (hasDiscount ? 12 : 0);
-  // Torn bottom edge: small teeth from right to left.
-  const teeth = Array.from({length: 13}, (_, i) => `L${114 - i * 8 - 4} ${bottom + 5} L${114 - (i + 1) * 8} ${bottom}`).join(' ');
-  const shape = `M10 24 H114 V${bottom} ${teeth} Z`;
+/** The front pouch stays in focus as the rest of the order stacks up behind it. */
+function FarmStand({qty, savings, lang}: {qty: number; savings: number; lang: StudioLang}) {
+  const id = useId().replace(/:/g, '');
+  const stacks = [[0, 0], [30, -9], [-27, -13], [8, -23], [-42, -30], [40, -32]];
   return (
-    <svg className="mh-demo-offer-art" viewBox="0 0 124 210" aria-hidden="true">
-      <defs>
-        <linearGradient id={paper} x1="0" x2="0" y1="0" y2="1">
-          <stop className="mh-demo-offer-paper-1" />
-          <stop offset="1" className="mh-demo-offer-paper-2" />
-        </linearGradient>
-      </defs>
-      {/* The printer mouth the receipt comes out of. */}
-      <rect x="2" y="8" width="120" height="22" rx="7" className="mh-demo-offer-printer" />
-      <rect x="10" y="22" width="104" height="4" rx="2" className="mh-demo-offer-slot" />
-      <path d={shape} transform="translate(2 3)" className="mh-demo-offer-shadow" />
-      <path d={shape} fill={`url(#${paper})`} />
-      {/* Header: a market stall mark and two lines of print. */}
-      <circle cx="62" cy="42" r="7" className="mh-demo-offer-mark" />
-      <path d="M58 42 q4 -6 8 0" className="mh-demo-offer-mark-ink" />
-      <rect x="40" y="54" width="44" height="3" rx="1.5" className="mh-demo-offer-ink" />
-      <rect x="48" y="61" width="28" height="2.4" rx="1.2" className="mh-demo-offer-ink-soft" />
-      <path d="M18 72 H106" className="mh-demo-offer-rule" />
-      {Array.from({length: qty}, (_, i) => (
-        <g key={i}>
-          <rect x="18" y={80 + i * 11} width={36 + ((i * 7) % 14)} height="3" rx="1.5" className="mh-demo-offer-ink" />
-          <rect x="86" y={80 + i * 11} width="20" height="3" rx="1.5" className="mh-demo-offer-ink" />
+    <div className="mh-demo-offer-stand" aria-hidden="true">
+      <svg viewBox="0 0 154 248" className="mh-demo-offer-landscape">
+        <defs>
+          <linearGradient id={`${id}-sky`} x2="0" y2="1">
+            <stop className="mh-demo-offer-zenith" />
+            <stop offset=".44" className="mh-demo-offer-horizon" />
+          </linearGradient>
+          <linearGradient id={`${id}-kraft`} x1=".1" y1="0" x2=".9" y2=".4">
+            <stop stopColor="#ffdfa2" />
+            <stop offset=".4" stopColor="#eeb76a" />
+            <stop offset=".92" stopColor="#cd8141" />
+            <stop offset="1" stopColor="#ae5622" />
+          </linearGradient>
+          <linearGradient id={`${id}-wood`} x1="0" y1="0" x2=".5" y2="1">
+            <stop stopColor="#f9b663" />
+            <stop offset="1" stopColor="#a2452d" />
+          </linearGradient>
+          <g id={`${id}-bag`}>
+            <path d="M-37 -61H39L38 -44L48 -25L52 60L41 65L-47 64L-42 -32L-36 -44Z" fill="#893b1b" />
+            <path d="M-37 -61H39L38 -44L34 -34L38 65H-47L-42 -32L-36 -44Z" fill={`url(#${id}-kraft)`} />
+            <path d="M-36 -45L-39 -36L37 -43Z" fill="#9e531f" />
+            <path d="M-36 -58H38M-36 -54H38M-39 -31L-43 42M-40 60H29" stroke="#fff0b8" opacity=".65" strokeWidth="1.6" />
+            <path d="M38 -44L47 -25L40 -17L34 -34M38 64L43 45L51 60" fill="#ba682e" />
+            <rect x="-36" y="-25" width="65" height="73" rx="3" fill="#13483e" />
+            <circle cx="-4" cy="2" r="21" fill="#fff0c6" />
+            <circle cx="3" cy="-5" r="8" fill="#ff7b33" />
+            <path d="M-25 5L-12 -8L5 9L12 1L20 11V24H-25Z" fill="#5da173" />
+            <path d="M-28 10Q-16 15 4 7L23 4V26H-28Z" fill="#13483e" />
+            <path d="M-20 15Q-4 17 12 10M-15 19Q-3 22 10 15" stroke="#ffca70" fill="none" />
+            <text x="-4" y="38" textAnchor="middle" fill="#ffedba" fontSize="12" fontWeight="800" letterSpacing="2">BUKIT</text>
+          </g>
+          <g id={`${id}-leaf`}>
+            <path d="M0 0Q-17 -30 1 -54Q23 -28 0 0" fill="#185541" />
+            <path d="M0 0Q23 -28 1 -54L0 0" fill="#367d48" />
+            <path d="M0 0L1 -48M0 -16L8 -32M0 -26L-6 -35" fill="none" stroke="#aada6e" />
+          </g>
+          <g id={`${id}-bean`}>
+            <ellipse rx="9" ry="5.5" fill="#522516" />
+            <path d="M-8 0C-2 -3 3 3 8 0" fill="none" stroke="#d08b56" />
+            <path d="M-6 -2L-2 -4" stroke="#a66332" strokeWidth="1.5" strokeLinecap="round" />
+          </g>
+        </defs>
+        <rect width="154" height="248" fill={`url(#${id}-sky)`} />
+        <circle cx="51" cy="43" r="34" fill="#ffdea2" opacity=".25" />
+        <circle cx="51" cy="43" r="23" fill="#fff5bf" />
+        <path d="M0 66L32 50L59 64L96 34L154 71V148H0Z" fill="#9a747f" />
+        <path d="M96 34L87 55L95 52L72 79L59 64Z" fill="#ffc184" />
+        <path d="M0 81Q50 41 96 78L154 57V190H0Z" fill="#548575" />
+        <path d="M0 76Q62 120 154 66V190H0Z" fill="#245952" />
+        <path d="M0 86Q72 128 154 78M0 95Q68 141 154 88" stroke="#bccc67" strokeWidth="3" fill="none" />
+        <path d="M7 155Q41 202 154 113V192H0V146" fill="#153d37" />
+        <g transform="translate(148 72)">
+          {[-73, -40, -5, 27].map(a => <use key={a} href={`#${id}-leaf`} transform={`rotate(${a})`} />)}
+          {[[-18, -16], [-6, -21], [-8, -10], [3, -14]].map(([x, y]) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <circle r="6" fill="#a32219" />
+              <circle r="5" cx="-1" cy="-1" fill="#f64226" />
+              <circle r="1.5" cx="-3" cy="-3" fill="#ffd28e" />
+            </g>
+          ))}
         </g>
-      ))}
-      {hasDiscount && (
-        <g>
-          <rect x="18" y={80 + qty * 11} width="30" height="3" rx="1.5" className="mh-demo-offer-saving" />
-          <rect x="84" y={80 + qty * 11} width="22" height="3" rx="1.5" className="mh-demo-offer-saving" />
-        </g>
-      )}
-    </svg>
+        <rect y="184" width="154" height="64" fill={`url(#${id}-wood)`} />
+        <path d="M0 202L154 191M0 236L154 215M13 240L150 221" stroke="#793721" opacity=".5" />
+        <ellipse cx="85" cy="199" rx="65" ry="13" fill="#522111" opacity=".48" />
+        {stacks.slice(0, qty).reverse().map(([x, y]) => (
+          <use
+            key={x}
+            href={`#${id}-bag`}
+            className="mh-demo-offer-bag"
+            transform={`translate(${72 + x} ${137 + y}) scale(${x === 0 ? 1 : .88})`}
+          />
+        ))}
+        <use href={`#${id}-leaf`} transform="translate(-5 209) rotate(37)" />
+        <use href={`#${id}-leaf`} transform="translate(-8 206) rotate(86) scale(.9)" />
+        {[[38, 218, 13], [59, 210, -38], [81, 226, 46], [107, 211, -29], [122, 204, 63], [135, 221, 10]].map(([x, y, angle]) => (
+          <use key={x} href={`#${id}-bean`} transform={`translate(${x} ${y}) rotate(${angle})`} />
+        ))}
+      </svg>
+      <div className="mh-demo-offer-coupon" data-gallery-loop="coupon">
+        <svg viewBox="0 0 108 53">
+          <path d="M10 1L12 30L33 1" fill="none" stroke="#f9efcd" strokeWidth="1.6" />
+          <path d="M1 30L15 15H104Q107 15 107 18V47Q107 50 104 50H15L1 36Z" fill={savings ? '#ffd256' : '#ffefcf'} />
+          <circle cx="12" cy="32" r="4" fill="#69351c" />
+          <text x="60" y="38" textAnchor="middle" fontSize="15" fontWeight="800" fill="#352014">
+            {savings ? `−${formatMoney(savings, lang)}` : lang === 'id' ? 'Harga awal' : 'Full price'}
+          </text>
+        </svg>
+      </div>
+    </div>
   );
 }
 
@@ -87,7 +142,8 @@ function ApplyAMarketOfferDemo({lang}: GalleryDemoProps) {
   const describe = (offer: Offer) => {
     const r = offerSavings(offer, state.qty, lang);
     if (r.savings === 0) return `Min. ${money(p.minimum)}`;
-    return isId ? `Hemat ${money(r.savings)}${r.isCapped ? ' (maks)' : ''}` : `Save ${money(r.savings)}${r.isCapped ? ' (max)' : ''}`;
+    if (r.isCapped) return isId ? `Maks. ${money(p.cap)}` : `Max. ${money(p.cap)}`;
+    return isId ? `Hemat ${money(r.savings)}` : `Save ${money(r.savings)}`;
   };
   const message =
     chosen.savings === 0
@@ -96,7 +152,7 @@ function ApplyAMarketOfferDemo({lang}: GalleryDemoProps) {
         : `Basket ${money(chosen.subtotal)}, ${money(p.minimum - chosen.subtotal)} to go.`
       : chosen.isCapped
         ? isId
-          ? `Kena batas ${money(p.cap)}. Bayar ${money(chosen.subtotal - chosen.savings)}.`
+          ? `Maks. ${money(p.cap)}. Bayar ${money(chosen.subtotal - chosen.savings)}.`
           : `Capped at ${money(p.cap)}. Pay ${money(chosen.subtotal - chosen.savings)}.`
         : isId
           ? `Hemat ${money(chosen.savings)}. Bayar ${money(chosen.subtotal - chosen.savings)}.`
@@ -104,19 +160,14 @@ function ApplyAMarketOfferDemo({lang}: GalleryDemoProps) {
 
   return (
     <div className="mh-demo mh-demo-center">
-      <DemoCard className="mh-demo-sheet mh-demo-offer">
-        <div className="mh-demo-offer-receipt">
-          <Receipt qty={state.qty} hasDiscount={chosen.savings > 0} />
-          <span className="mh-demo-offer-coupon" data-gallery-loop="coupon" aria-hidden="true">
-            <i>%</i>
-          </span>
-        </div>
+      <DemoCard className="mh-demo-sheet mh-demo-offer" padding={0}>
+        <FarmStand qty={state.qty} savings={chosen.savings} lang={lang} />
         <div className="mh-demo-offer-side">
           <Heading level={2} accessibilityLevel={3} weight="bold">
             {isId ? 'Pakai kupon' : 'Apply an offer'}
           </Heading>
           <div className="mh-demo-row mh-demo-offer-qty">
-            <Text size="sm">{isId ? 'Kopi bubuk 250 g' : 'Ground coffee 250 g'}</Text>
+            <Text size="sm">{isId ? 'Kopi bubuk 250 g' : 'Coffee · 250 g'}</Text>
             <NumberInput
               label={isId ? 'Jumlah' : 'Quantity'}
               isLabelHidden
@@ -126,7 +177,7 @@ function ApplyAMarketOfferDemo({lang}: GalleryDemoProps) {
               step={1}
               width={84}
               value={state.qty}
-              onChange={value => setState(s => ({...s, qty: Math.max(1, Math.min(MAX_QTY, value ?? 1))}))}
+              onChange={value => setState(s => ({...s, qty: Math.max(1, Math.min(MAX_QTY, Math.round(value ?? 1)))}))}
             />
           </div>
           <ChoiceTiles
@@ -137,11 +188,13 @@ function ApplyAMarketOfferDemo({lang}: GalleryDemoProps) {
             value={state.offer}
             onChange={value => setState(s => ({...s, offer: value as Offer}))}
             options={[
-              {value: 'fixed', label: isId ? `Potong ${money(p.fixed)}` : `${money(p.fixed)} off`, description: describe('fixed')},
+              {value: 'fixed', label: isId ? money(p.fixed) : `${money(p.fixed)} off`, description: describe('fixed')},
               {value: 'percent', label: isId ? `Diskon ${p.percent}%` : `${p.percent}% off`, description: describe('percent')},
             ]}
           />
-          <InlineMessage status={chosen.savings === 0 ? 'warning' : 'success'} message={message} />
+          <div aria-live="polite">
+            <InlineMessage status={chosen.savings === 0 ? 'warning' : 'success'} message={message} />
+          </div>
         </div>
       </DemoCard>
     </div>
@@ -163,7 +216,7 @@ export const applyAMarketOffer: GalleryDemoDefinition = {
       target: 'coupon',
       duration: 3000,
       easing: 'ease-in-out',
-      keyframes: [{transform: 'rotate(0deg)'}, {transform: 'rotate(-7deg)'}, {transform: 'rotate(0deg)'}],
+      keyframes: [{transform: 'rotate(-8deg)'}, {transform: 'rotate(-4deg)'}, {transform: 'rotate(-8deg)'}],
     },
   ],
   Demo: ApplyAMarketOfferDemo,

@@ -62,6 +62,7 @@ function ClockFace({minute}: {minute: number}) {
       </defs>
       {/* The soft shadow the clock throws on the wall. */}
       <circle cx={CENTER + 5} cy={CENTER + 7} r="66" fill={`url(#${shadow})`} />
+      <circle cx={CENTER} cy={CENTER + 3} r="60" fill="#762f2a" />
       <circle cx={CENTER} cy={CENTER} r="60" fill={`url(#${rim})`} />
       <circle cx={CENTER} cy={CENTER} r="60" fill="none" stroke="#fff" strokeOpacity=".28" strokeWidth="1" />
       <circle cx={CENTER} cy={CENTER} r="52" className="mh-demo-clock-bezel" />
@@ -99,14 +100,11 @@ function ClockFace({minute}: {minute: number}) {
       {/* Light on the glass, kept to the rim so the numbers stay clear. */}
       <path d={`M${CENTER - 41} ${CENTER - 20}A46 46 0 0 1 ${CENTER - 16} ${CENTER - 43}`} fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="2.4" strokeLinecap="round" />
       <g className="mh-demo-clock-hand" style={hand(angles.hour)}>
-        <path d={`M${CENTER - 3.2} ${CENTER + 6}L${CENTER - 2.4} ${CENTER - 22}Q${CENTER} ${CENTER - 27} ${CENTER + 2.4} ${CENTER - 22}L${CENTER + 3.2} ${CENTER + 6}Z`} />
+        <path d="M67 76L68 52Q70 48 72 52L73 76Z" />
       </g>
       <g className="mh-demo-clock-hand" style={hand(angles.minute)}>
-        <path d={`M${CENTER - 2.2} ${CENTER + 9}L${CENTER - 1.4} ${CENTER - 38}Q${CENTER} ${CENTER - 42} ${CENTER + 1.4} ${CENTER - 38}L${CENTER + 2.2} ${CENTER + 9}Z`} />
-      </g>
-      <g style={hand(222)}>
-        <line x1={CENTER} y1={CENTER + 12} x2={CENTER} y2={CENTER - 44} stroke="#e0483e" strokeWidth="1" strokeLinecap="round" />
-        <circle cx={CENTER} cy={CENTER + 9} r="2.4" fill="#e0483e" />
+        <path d="M68 78L69 44Q70 42 71 44L72 78Z" />
+        <path d="M67 32L70 23L73 32Z" />
       </g>
       <circle cx={CENTER} cy={CENTER} r="4.4" className="mh-demo-clock-cap" />
       <circle cx={CENTER} cy={CENTER} r="1.7" fill="#f1c45b" />
@@ -129,13 +127,33 @@ function ReadAnAnalogClockDemo({lang}: GalleryDemoProps) {
           ? `Itu pukul ${time}. Coba lagi.`
           : `That shows ${time}. Try again.`
         : isId
-          ? 'Jarum jam ikut bergeser.'
+          ? 'Jarum pendek ikut bergerak.'
           : 'The hour hand follows along.';
 
   return (
     <div className="mh-demo mh-demo-center">
-      <DemoCard className="mh-demo-sheet mh-demo-clock">
+      <DemoCard className="mh-demo-sheet mh-demo-clock" padding={0}>
         <div className="mh-demo-clock-wall">
+          <svg className="mh-demo-clock-study" viewBox="0 0 154 248" preserveAspectRatio="none" aria-hidden="true">
+            <path fill="#fff5c6" opacity=".24" d="M-12 11L130 0 21 166H-12ZM150 0H188L29 248H-11Z" />
+            <path fill="#71463e" opacity=".18" d="M0 181H154V248H0Z" />
+            <path fill="#f6b477" d="M0 232H154V236H0Z" />
+            <path fill="#94543b" d="M0 236H154V248H0Z" />
+            <ellipse cx="82" cy="232" rx="66" ry="3" fill="#431f2b" opacity=".3" />
+            <g strokeWidth="1.5">
+              <path fill="#264969" d="M-6 189H8V232H-6Z" />
+              <path fill="#d8583a" d="M8 177H22V232H8Z" />
+              <path fill="#e6a330" d="M22 185H36V232H22Z" />
+              <path fill="#206666" d="M38 191L51 188 61 229 48 232Z" />
+              <path d="M10 184H20M10 187H20M10 224H20M25 219H33M25 222H33M42 197L51 195M48 223L57 221" stroke="#ffeab4" />
+            </g>
+            <path d="M129 209Q133 187 111 176M130 205Q126 181 142 163M132 209Q140 191 155 185" stroke="#286656" strokeWidth="2" fill="none" />
+            <path d="M129 195Q106 193 105 170Q128 174 129 195M135 199Q142 179 160 179Q154 200 135 199" fill="#267658" />
+            <path d="M131 185Q124 166 144 156Q149 177 131 185M129 202Q112 205 107 193Q121 188 129 202" fill="#78a839" />
+            <path d="M113 205H147L142 229Q130 235 118 229Z" fill="#b44928" />
+            <path d="M114 209H136L133 230H119Z" fill="#eb8051" />
+            <rect x="111" y="202" width="38" height="8" rx="3" fill="#faab74" />
+          </svg>
           <ClockFace minute={state.minute} />
           <span className="mh-demo-clock-pendulum" data-gallery-loop="pendulum" aria-hidden="true">
             <i />

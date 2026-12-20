@@ -143,6 +143,7 @@ function Scene({view, minute}: {view: Viewpoint; minute: number}) {
   const litFar = `sunset-litfar-${k}`;
   const cloud = `sunset-cloud-${k}`;
   const sun = sunAt(minute);
+  const dusk = Math.max(0, (minute - 25) / (MINUTES - 25));
   const isUp = sun.y + SUN_RADIUS * 0.4 < HORIZON;
   const isSeen = isClear(view, minute);
   return (
@@ -167,6 +168,16 @@ function Scene({view, minute}: {view: Viewpoint; minute: number}) {
           <stop offset=".3" style={{stopColor: 'var(--mh-sunset-cloud)'}} stopOpacity=".85" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
+        <linearGradient id={`${k}-bay`} x2="0" y2="1">
+          <stop stopColor="#ff9569" />
+          <stop offset=".45" stopColor="#cf6080" />
+          <stop offset="1" stopColor="#523c7d" />
+        </linearGradient>
+        <linearGradient id={`${k}-dusk`} x2="0" y2="1">
+          <stop stopColor="#4e3170" stopOpacity="0" />
+          <stop offset=".5" stopColor="#583478" />
+          <stop offset="1" stopColor="#35235d" />
+        </linearGradient>
         <pattern id={lit} width="7" height="9" patternUnits="userSpaceOnUse">
           <rect x="1.5" y="2" width="2.4" height="3.4" rx=".5" className="mh-demo-sunset-window" />
           <rect x="5" y="6.5" width="1.4" height="1.8" className="mh-demo-sunset-window" opacity=".45" />
@@ -176,6 +187,8 @@ function Scene({view, minute}: {view: Viewpoint; minute: number}) {
         </pattern>
       </defs>
       <rect width="440" height="170" fill={`url(#${sky})`} />
+      <rect width="440" height="170" fill={`url(#${k}-dusk)`} opacity={dusk * .85} />
+      <path d="M0 77Q32 76 53 84L89 87 0 90ZM440 55Q391 65 376 76L307 84 440 80Z" fill="#fff4bc" opacity=".32" />
       <ellipse cx={sun.x} cy={HORIZON} rx="260" ry="70" fill={`url(#${horizon})`} />
       <path
         d={`M${ARC[0].join(' ')}Q${ARC[1].join(' ')} ${ARC[2].join(' ')}`}
@@ -186,17 +199,18 @@ function Scene({view, minute}: {view: Viewpoint; minute: number}) {
         strokeLinecap="round"
         opacity=".55"
       />
-      <circle cx={sun.x} cy={sun.y} r={SUN_RADIUS * 3.4} fill={`url(#${glow})`} />
+      <circle cx={sun.x} cy={sun.y} r={SUN_RADIUS * 6.4} fill={`url(#${glow})`} />
       <circle cx={sun.x} cy={sun.y} r={SUN_RADIUS} fill="#fff1b8" />
-      <circle cx={sun.x} cy={sun.y} r={SUN_RADIUS - 3} fill="#ffe28a" />
+      <circle cx={sun.x} cy={sun.y} r={SUN_RADIUS - 3} fill="#fffef0" />
       <path d="M240 14Q340 6 470 16Q380 22 290 22Z" fill={`url(#${cloud})`} opacity=".85" />
       <path d="M250 96Q330 90 420 96Q350 100 280 100Z" fill={`url(#${cloud})`} opacity=".5" />
       <path d="M-30 104Q40 98 120 104Q60 108 0 108Z" fill={`url(#${cloud})`} opacity=".45" />
-      <g className="mh-demo-sunset-birds" fill="none" strokeLinecap="round" strokeWidth="1.3">
+      <g className="mh-demo-sunset-birds" transform="translate(-18 8)" fill="none" strokeLinecap="round" strokeWidth="1.3">
         <path d="M300 54q3-3 6 0q3-3 6 0" />
         <path d="M316 46q2-2 4 0q2-2 4 0" />
         <path d="M290 62q2-2 4 0q2-2 4 0" />
       </g>
+      <path d="M0 96L42 104 64 100 147 122 232 133 310 115 364 104 377 106 418 89 440 92V150H0Z" fill="#8e4872" opacity=".32" />
       <path d={FAR_SKYLINE} className="mh-demo-sunset-far" />
       <path d={FAR_SKYLINE} fill={`url(#${litFar})`} opacity=".5" />
       {MID_TOWERS.map(([left, width, top]) => (
@@ -221,6 +235,14 @@ function Scene({view, minute}: {view: Viewpoint; minute: number}) {
               height={HORIZON - top}
               fill={`url(#${lit})`}
             />
+            <path d={towerPath(left, width, top, crown)} fill={`url(#${k}-bay)`} opacity=".13" />
+            {view === 'old-town' && i === 3 && (
+              <g transform={`translate(${left + width / 2} ${top + 17})`}>
+                <circle r="11" fill="#513151" stroke="#d9986c" />
+                <circle r="8" fill="#ffe698" />
+                <path d="M-5 -1L0 0V-6" stroke="#452341" strokeWidth="2" fill="none" />
+              </g>
+            )}
             {isUp && (
               <rect
                 x={rimLeft ? left : left + width - 2}
@@ -234,22 +256,29 @@ function Scene({view, minute}: {view: Viewpoint; minute: number}) {
         );
       })}
       <rect y={HORIZON} width="440" height={170 - HORIZON} className="mh-demo-sunset-water" />
-      {[0, 1, 2].map(i => (
-        <path key={i} d={`M${30 + i * 150} ${HORIZON + 6 + i * 5}h${40 - i * 8}`} className="mh-demo-sunset-ripple" />
+      <rect y={HORIZON} width="440" height="22" fill={`url(#${k}-bay)`} opacity={.72 - dusk * .5} />
+      {SKYLINES[view].map(([x, w]) => (
+        <path key={x} d={`M${x} 148h${w}l-3 4 5 2 -6 5 4 11h-${w}l4 -8 -5 -4 3 -4Z`} className="mh-demo-sunset-near" opacity=".54" />
       ))}
-      {isSeen &&
-        [0, 1, 2, 3, 4].map(i => (
-          <rect
-            key={i}
-            x={sun.x - (18 - i * 3)}
-            y={HORIZON + 3 + i * 4}
-            width={36 - i * 6}
-            height="1.6"
-            rx=".8"
-            fill="#ffe08a"
-            opacity={0.8 - i * 0.12}
-          />
+      {Array.from({length: 38}, (_, i) => (
+        <path key={i} d={`M${i * 79 % 440} ${150 + (i * 7) % 20}h${4 + (i * 13) % 22}`} className="mh-demo-sunset-ripple" />
+      ))}
+      <g opacity={isSeen ? 1 : .28 * (1 - dusk)}>
+        <ellipse cx={sun.x} cy="148" rx="72" ry="29" fill={`url(#${glow})`} opacity=".7" />
+        {Array.from({length: 11}, (_, i) => (
+          <rect key={i} x={sun.x - 22 + i + 4 * Math.sin(i * 5)} y={149 + i * 2}
+            width={44 - i * 2.5} height="1.3" rx=".65" fill="#fff8bd" opacity={1 - i * .06} />
         ))}
+      </g>
+      {view === 'harbor' && (
+        <g transform="translate(117 157)">
+          <path d="M-16 -2H14L9 2H-10Z" fill="#281d41" />
+          <path d="M-1 -4V-29L-13 -4Z" fill="#fff4cc" />
+          <path d="M1 -4V-24Q10 -13 11 -4Z" fill="#fca468" />
+          <path d="M-18 4H8M-8 7H4" stroke="#ffce9c" />
+        </g>
+      )}
+      {view === 'hill' && <path d="M0 122Q53 140 115 154T290 162Q370 154 440 116V170H0Z" className="mh-demo-sunset-near" />}
       <path d={`M0 ${HORIZON}H440`} stroke="#ffd38a" strokeOpacity=".35" strokeWidth="1" />
     </svg>
   );
@@ -264,6 +293,12 @@ function SunsetViewpointsDemo({lang}: GalleryDemoProps) {
   const isId = lang === 'id';
   const [state, setState] = useDemoState<SunsetState>(() => ({view: 'harbor', minute: 24}));
   const clear = isClear(state.view, state.minute);
+  const sunY = sunAt(state.minute).y;
+  const blocked = sunY - SUN_RADIUS >= HORIZON
+    ? (isId ? 'Sudah terbenam' : 'Sun has set')
+    : sunY + SUN_RADIUS > HORIZON
+      ? (isId ? 'Mulai terbenam' : 'Sun setting')
+      : (isId ? 'Tertutup gedung' : 'Behind towers');
   const span = clearStretch(state.view);
   const spanText = span
     ? isId
@@ -292,7 +327,7 @@ function SunsetViewpointsDemo({lang}: GalleryDemoProps) {
             </div>
             <Badge
               variant={clear ? 'success' : 'neutral'}
-              label={clear ? (isId ? 'Matahari terlihat' : 'Sun in view') : isId ? 'Tertutup gedung' : 'Behind towers'}
+              label={clear ? (isId ? 'Matahari terlihat' : 'Sun in view') : blocked}
             />
           </div>
         </div>
@@ -309,15 +344,19 @@ function SunsetViewpointsDemo({lang}: GalleryDemoProps) {
               <RadioListItem key={v.id} value={v.id} label={v.label[lang]} />
             ))}
           </RadioList>
-          <Slider
-            label={isId ? 'Waktu' : 'Time'}
-            min={0}
-            max={MINUTES}
-            valueDisplay="text"
-            formatValue={value => clock(value, isId)}
-            value={state.minute}
-            onChange={(value: number) => setState(s => ({...s, minute: value}))}
-          />
+          <div className="mh-demo-sunset-time">
+            <Text weight="bold">{isId ? 'Waktu' : 'Time'}</Text>
+            <Slider
+              label={isId ? 'Waktu' : 'Time'}
+              isLabelHidden
+              min={0}
+              max={MINUTES}
+              valueDisplay="text"
+              formatValue={value => clock(value, isId)}
+              value={state.minute}
+              onChange={(value: number) => setState(s => ({...s, minute: value}))}
+            />
+          </div>
         </div>
       </DemoCard>
     </div>

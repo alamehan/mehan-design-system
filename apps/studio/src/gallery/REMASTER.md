@@ -96,25 +96,27 @@ When every row is `done`:
 
 ## Status
 
-Overall: **not started.** Order: weakest first. "Today" is an honest one-line review of the current demo.
+Overall: **Finished locally for v1.8.0.** The owner reviewed the 18 demos and requested one release commit on `main`. Publication and the GitHub Pages check are manual.
+
+The table records each demo's starting point and the direction of the remaster.
 
 | # | Demo (`id`) | Batch | Today | Direction | Status | Commit |
 |---|---|---|---|---|---|---|
-| 1 | `follow-a-design-token` | 8 | Pure interface: chips, a dashed line and two buttons; nothing to look at | | todo | |
-| 2 | `see-a-table-join` | 8 | Two small tables and a badge; reads like a spreadsheet, no hero | | todo | |
-| 3 | `check-a-color-pair` | 7 | A swatch box and dots; no scene where the contrast matters | | todo | |
-| 4 | `split-a-dinner-bill` | 9 | A list with tiny portraits; no table, food or moment | | todo | |
-| 5 | `bakery-rewards` | 7 | A row of tiny stamp icons on a strip; generic loyalty card | | todo | |
-| 6 | `apply-a-market-offer` | 9 | A small flat receipt beside a form | | todo | |
-| 7 | `inspect-a-build-waterfall` | 8 | A competent dark chart, but generic and small type | | todo | |
-| 8 | `choose-a-metro-transfer` | 9 | A schematic map with tiny labels; the city is not there | | todo | |
-| 9 | `weigh-a-refill` | 9 | A clear scale, but the shop around it is missing and the panel is dense | | todo | |
-| 10 | `pancake-recipe` | 7 | A small pancake stack beside a list; the breakfast table is missing | | todo | |
-| 11 | `carry-on-packer` | 7 | A flat suitcase diagram with cartoon items | | todo | |
-| 12 | `sunset-viewpoints` | 7 | A flat skyline; the light of sunset does not reach the scene | | todo | |
-| 13 | `read-an-analog-clock` | 8 | A good clock floating on its own; no wall, room or light | | todo | |
-| 14 | `build-the-same-fraction` | 8 | Good oranges, plain controls below them | | todo | |
-| 15 | `sneaker-designer` | 7 | The shoe reads, but lacks studio light, material and a floor | | todo | |
-| 16 | `split-a-beam-of-light` | 8 | A strong lab scene; refine the light and the side panel | | todo | |
-| 17 | `inspect-a-trail-profile` | 9 | Good layered hills; push the scenery and the panel further | | todo | |
-| 18 | `pick-a-ferry-crossing` | 9 | A good night harbor; the timetable beside it is dense | | todo | |
+| 1 | `follow-a-design-token` | 8 | Pure interface: chips, a dashed line and two buttons; nothing to look at | Sunrise over Dieng. Changing the accent dyes a balloon's silk and the live controls. | done | v1.8.0 release commit |
+| 2 | `see-a-table-join` | 8 | Two small tables and a badge; reads like a spreadsheet, no hero | A sunlit reading nook with book spines keyed by author. Left join brings out Wulan's reader card. | done | v1.8.0 release commit |
+| 3 | `check-a-color-pair` | 7 | A swatch box and dots; no scene where the contrast matters | A florist's hanging sign under a striped awning. Strengthening the ink makes the opening time readable. | done | v1.8.0 release commit |
+| 4 | `split-a-dinner-bill` | 9 | A list with tiny portraits; no table, food or moment | A family dinner on a sunlit teak table. Match the glasses of iced orange to the diners sharing them. | done | v1.8.0 release commit |
+| 5 | `bakery-rewards` | 7 | A row of tiny stamp icons on a strip; generic loyalty card | A croissant and a latte in morning light at Crumb Club. Punch the pastry stamps on a paper ticket when a reward is claimed. | done | v1.8.0 release commit |
+| 6 | `apply-a-market-offer` | 9 | A small flat receipt beside a form | Coffee pouches at a hillside farm stall. A swinging tag shows actual savings as quantity and offer change in the sunset light. | done | v1.8.0 release commit |
+| 7 | `inspect-a-build-waterfall` | 8 | A competent dark chart, but generic and small type | Orbit CI at liftoff. A cached build clears the glowing cloud bank sooner, moving the rocket and shortening the waterfall. | done | v1.8.0 release commit |
+| 8 | `choose-a-metro-transfer` | 9 | A schematic map with tiny labels; the city is not there | A seaside metro runs from the morning market through a park to the pier. Show the interchange lift or stairs and trace the chosen route. | done | v1.8.0 release commit |
+| 9 | `weigh-a-refill` | 9 | A clear scale, but the shop around it is missing and the panel is dense | Sunlight falls across jars of oats at a granola shop. Tare the empty jar and watch the scale and the label respond as the jar fills. | done | v1.8.0 release commit |
+| 10 | `pancake-recipe` | 7 | A small pancake stack beside a list; the breakfast table is missing | A lakeside breakfast with a maple syrup drip. The stack grows with each serving and the measuring cup swaps for a spoon. | done | v1.8.0 release commit |
+| 11 | `carry-on-packer` | 7 | A flat suitcase diagram with cartoon items | Pack for a coastal getaway on a sunlit wooden deck. A luggage tag sways and a striped marker isolates the exact overlap until the jacket fits. | done | v1.8.0 release commit |
+| 12 | `sunset-viewpoints` | 7 | A flat skyline; the light of sunset does not reach the scene | A luminous waterfront at golden hour with lit windows, a moving path of reflected sunlight and a skyline unique to each lookout. | done | v1.8.0 release commit |
+| 13 | `read-an-analog-clock` | 8 | A good clock floating on its own; no wall, room or light | A brass pendulum swings above classroom books in a shaft of afternoon light. Move the minute hand to solve a spoken time. | done | v1.8.0 release commit |
+| 14 | `build-the-same-fraction` | 8 | Good oranges, plain controls below them | Compare fresh citrus on a wooden board in morning light. Adding wedges fills the second fruit until the two portions match. | done | v1.8.0 release commit |
+| 15 | `sneaker-designer` | 7 | The shoe reads, but lacks studio light, material and a floor | A sunlit product studio with a stepped podium. Change the shoe and its podium together and turn it to inspect the stitched heel. | done | v1.8.0 release commit |
+| 16 | `split-a-beam-of-light` | 8 | A strong lab scene; refine the light and the side panel | An optics bench with a mounted glass prism. Follow the chosen ray, reflected light and the target as the prism turns. | done | v1.8.0 release commit |
+| 17 | `inspect-a-trail-profile` | 9 | Good layered hills; push the scenery and the panel further | Scrub along a forest ridge at sunrise. A pennant follows the position over the treetops and the trail leads past a mountain refuge. | done | v1.8.0 release commit |
+| 18 | `pick-a-ferry-crossing` | 9 | A good night harbor; the timetable beside it is dense | A ferry leaves a village pier as the sky changes with departure. Read arrival on the harbor and compare return times in a shorter list. | done | v1.8.0 release commit |

@@ -89,6 +89,21 @@ function Bench({aim, angle}: PrismState) {
             <stop key={stop.color} offset={stop.offset} stopColor={stop.color} />
           ))}
         </linearGradient>
+        <radialGradient id={`${k}-white`}>
+          <stop stopColor="#fffde6" stopOpacity=".88" />
+          <stop offset="1" stopColor="#fff3d3" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${k}-bloom`}>
+          <stop stopColor="#fff" stopOpacity=".9" />
+          <stop offset=".18" stopColor={SPECTRUM[band]} stopOpacity=".66" />
+          <stop offset="1" stopColor={SPECTRUM[band]} stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${k}-steel`}>
+          <stop stopColor="#272a3f" />
+          <stop offset=".28" stopColor="#9da9c2" />
+          <stop offset=".5" stopColor="#505576" />
+          <stop offset="1" stopColor="#151528" />
+        </linearGradient>
       </defs>
       <rect width="252" height="300" fill={`url(#${room})`} />
       <rect width="252" height="214" fill={`url(#${pegs})`} />
@@ -97,7 +112,7 @@ function Bench({aim, angle}: PrismState) {
       <rect x="-4" y="62" width="118" height="5" rx="1.5" className="mh-demo-prism-shelf" />
       <path d="M14 67v10h4v-6h8v-4Z M92 67v10h4v-6h8v-4Z" className="mh-demo-prism-shelf" />
       <path d="M22 62l6-14v-10h6v10l6 14Z" fill="#9be7e0" opacity=".28" />
-      <path d="M23.6 58.4l2.6-6h15.6l2.6 6Z" fill="#2ec4b6" opacity=".55" />
+      <path d="M23.6 58.4l2.6-6h9.6l2.6 6Z" fill="#2ec4b6" opacity=".55" />
       <path d="M22 62l6-14v-10h6v10l6 14Z" fill="none" stroke="#e8f6ff" strokeOpacity=".55" strokeWidth="1" />
       <rect x="48" y="44" width="16" height="18" rx="1.5" fill="#d8ccff" opacity=".22" stroke="#e8f6ff" strokeOpacity=".5" strokeWidth="1" />
       <rect x="49" y="52" width="14" height="9.4" rx="1" fill="#a85bff" opacity=".45" />
@@ -113,7 +128,16 @@ function Bench({aim, angle}: PrismState) {
           <rect key={i} x={30 + i * 7.5} y="246" width=".9" height={i % 2 ? 3 : 5} fill="#5a4620" opacity=".7" />
         ))}
       </g>
-      <ellipse cx="198" cy="230" rx="30" ry="3.5" fill={`url(#${rainbow})`} opacity=".28" />
+      <ellipse cx="195" cy="231" rx="48" ry="8" fill={`url(#${rainbow})`} opacity=".34" />
+      <ellipse cx="194" cy="231" rx="72" ry="24" fill={`url(#${k}-bloom)`} opacity=".36" />
+      <path d="M12 267L67 264M137 276L178 272M176 259L226 257" stroke="#fff" opacity=".12" />
+      <rect x="87" y="207" width="66" height="10" rx="5" fill={`url(#${k}-steel)`} />
+      <circle cx="118" cy="142" r="47" fill="#13243d" fillOpacity=".5" stroke={`url(#${k}-steel)`} strokeWidth="5" />
+      <path d="M114 212V188H126V212" fill={`url(#${k}-steel)`} />
+      {Array.from({length: 25}, (_, i) => (
+        <path key={i} d={i % 4 === 0 ? 'M118 92V98' : 'M118 92V95'}
+          transform={`rotate(${i * 5 + 120} 118 142)`} stroke="#dbe3f8" opacity=".64" />
+      ))}
       {/* Light source: a slit lamp with cooling fins, on a stand. */}
       <path d="M6 214q4-30 18-56" fill="none" stroke="#1d2027" strokeWidth="2" />
       <rect x="12" y="158" width="8" height="56" fill="#2f333c" />
@@ -140,14 +164,20 @@ function Bench({aim, angle}: PrismState) {
           key={color}
           d={`M${EXIT.x} ${EXIT.y}L${SCREEN_X} ${ends[i] - 2.4}L${SCREEN_X} ${ends[i] + 2.4}Z`}
           fill={color}
-          opacity={i === band ? 0.98 : 0.62}
+          opacity={i === band ? 1 : 0.74}
         />
       ))}
+      <path d={`M${EXIT.x} ${EXIT.y}L${SCREEN_X} ${ends[band]}`} stroke={SPECTRUM[band]} strokeWidth="9" opacity=".28" />
+      <path d={`M${EXIT.x} ${EXIT.y}L${SCREEN_X} ${ends[band]}`} stroke="#fff" strokeWidth="1" opacity=".78" />
+      <circle cx={EXIT.x} cy={EXIT.y} r="23" fill={`url(#${k}-bloom)`} />
+      <circle cx="45" cy="142" r="22" fill={`url(#${k}-white)`} opacity=".35" />
       {/* The prism, a glass block turned about its center. */}
       <g style={{transform: `rotate(${angle}deg)`, transformOrigin: '118px 142px', transition: 'transform 200ms ease-out'}}>
         <path d="M127 93L165 157H89Z" fill="#cfe9ff" opacity=".12" stroke="#eaf7ff" strokeOpacity=".35" strokeWidth="1" />
         <path d="M118 100L127 93M156 164L165 157M80 164L89 157" stroke="#eaf7ff" strokeOpacity=".4" strokeWidth="1" />
         <path d="M118 100L156 164H80Z" fill={`url(#${glass})`} stroke="#eaf7ff" strokeOpacity=".8" strokeWidth="1.4" strokeLinejoin="round" />
+        <path d="M118 100L127 93 165 157 156 164Z" fill="#ccf3ff" opacity=".26" />
+        <path d="M107 128L115 114 147 156 133 154Z" fill="#ffffff" opacity=".15" />
         <path d="M118 100L156 164" stroke="#fff" strokeOpacity=".95" strokeWidth="1.1" />
         <path d="M111 116L97 140" stroke="#fff" strokeOpacity=".5" strokeWidth="2.6" strokeLinecap="round" />
         <path d="M84 162H152" stroke="#000" strokeOpacity=".22" strokeWidth="3" />
@@ -160,6 +190,7 @@ function Bench({aim, angle}: PrismState) {
       {ends.map((y, i) => (
         <rect key={i} x={SCREEN_X - 2} y={y - 2.4} width="20" height="4.8" fill={SPECTRUM[i]} opacity={i === band ? 0.98 : 0.55} />
       ))}
+      <path d={`M232 ${ends[band]}l7 -5v10Z`} fill={SPECTRUM[band]} stroke="white" strokeWidth=".8" />
       <circle cx={SCREEN_X + 10} cy={TARGET_Y} r="7" fill="none" className={hit ? 'mh-demo-prism-target is-hit' : 'mh-demo-prism-target'} strokeWidth="1.6" />
       <circle cx={SCREEN_X + 10} cy={TARGET_Y} r="1.6" className={hit ? 'mh-demo-prism-target-dot is-hit' : 'mh-demo-prism-target-dot'} />
       {[
@@ -178,7 +209,8 @@ function Bench({aim, angle}: PrismState) {
 function SplitABeamOfLightDemo({lang}: GalleryDemoProps) {
   const isId = lang === 'id';
   const [state, setState] = useDemoState<PrismState>(() => ({aim: 'red', angle: 3}));
-  const band = AIMS.find(a => a.id === state.aim)!.band;
+  const target = AIMS.find(a => a.id === state.aim)!;
+  const band = target.band;
   const hit = isOnTarget(band, state.angle);
 
   return (
@@ -210,7 +242,7 @@ function SplitABeamOfLightDemo({lang}: GalleryDemoProps) {
           </div>
           <div className="mh-demo-prism-aim">
             <Text size="sm" weight="bold">
-              {isId ? 'Arahkan warna' : 'Aim a color'}
+              {isId ? 'Bidik' : 'Aim for'} {target.label[lang].toLowerCase()}
             </Text>
             <div className="mh-demo-row mh-demo-prism-swatches" role="radiogroup" aria-label={isId ? 'Warna yang dibidik' : 'Color to aim'}>
               {AIMS.map(a => (

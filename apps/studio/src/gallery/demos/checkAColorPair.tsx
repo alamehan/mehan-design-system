@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useId} from 'react';
 import {Badge, Button, Heading, Text} from '@astryxdesign/core';
 import {ColorSwatch} from '@mehan/astryx';
 import {Contrast} from 'lucide-react';
@@ -58,6 +58,89 @@ interface PairState {
   shade: string | null;
 }
 
+/** The sign stays outside the lighting layer so its pixels match the measured pair. */
+function FlowerShop({isId, text, background}: {isId: boolean; text: string; background: string}) {
+  const glass = useId();
+  const canvas = useId();
+  const pot = useId();
+  const bloom = useId();
+  const hours = isId ? 'Buka 08.00' : 'Open at 08:00';
+  const shop = isId ? 'Toko Lili' : 'Lily Florist';
+  return (
+    <div className="mh-demo-contrast-shop" role="img" aria-label={`${shop}, ${hours}`}>
+      <svg viewBox="0 0 178 248" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={glass} x2=".2" y2="1">
+            <stop stopColor="#163245" />
+            <stop offset=".68" stopColor="#549894" />
+            <stop offset="1" stopColor="#254532" />
+          </linearGradient>
+          <linearGradient id={canvas} x2="0" y2="1">
+            <stop stopColor="#733023" stopOpacity=".2" />
+            <stop offset=".55" stopColor="#ffeca3" stopOpacity=".22" />
+            <stop offset=".72" stopColor="#ffffff" stopOpacity=".08" />
+            <stop offset=".78" stopColor="#410924" stopOpacity=".32" />
+            <stop offset="1" stopColor="#653023" stopOpacity=".13" />
+          </linearGradient>
+          <linearGradient id={pot}>
+            <stop stopColor="#bb5737" />
+            <stop offset=".26" stopColor="#ff9a60" />
+            <stop offset=".85" stopColor="#ba4a32" />
+            <stop offset="1" stopColor="#7e302a" />
+          </linearGradient>
+          <g id={bloom}>
+            {[0, 60, 120, 180, 240, 300].map(deg => (
+              <ellipse key={deg} transform={`rotate(${deg})`} cy="-6" rx="4.2" ry="6.2" />
+            ))}
+            <circle r="4" fill="#ffc344" />
+            <circle cx="-1" cy="-1" r="2" fill="#ffe789" />
+          </g>
+        </defs>
+        <rect width="178" height="248" fill="#ffcc8f" />
+        <path d="M6 20h166v186H6z" fill={`url(#${glass})`} stroke="#214438" strokeWidth="9" />
+        <path d="M11 124 94 41h38L11 162M11 173 142 42h8L11 181M79 203l88-88v20l-68 68" fill="#c3f7ee" opacity=".2" />
+        <path d="M89 45v152M10 149h158" stroke="#23433b" strokeWidth="7" />
+        <path d="M0 198h178v50H0" fill="#e49e64" />
+        <path d="M0 205h178v8H0" fill="#924837" />
+        <path d="M0 212h178v40H0" fill="#225349" />
+        <path d="M0 219h178" stroke="#608369" strokeWidth="2" />
+        <path d="M0 28h178v30L0 80" fill="#071622" opacity=".34" />
+        {Array.from({length: 9}, (_, i) => (
+          <g key={i} transform={`translate(${i * 20 - 1} 0)`}>
+            <path d="M0 0h20v42a10 10 0 0 1-20 0Z" fill={i % 2 ? '#fff4cb' : '#ec5248'} />
+            <path d="M0 0h20v42a10 10 0 0 1-20 0Z" fill={`url(#${canvas})`} />
+          </g>
+        ))}
+        {[[27, 204, 1], [148, 204, 1.25], [91, 235, 1.18]].map(([x, y, scale], i) => (
+          <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>
+            <ellipse cy="2" rx="29" ry="4" fill="#251230" opacity=".32" />
+            <path d="M0-22Q-35-28-37-56q26 3 31 20-10-21 2-38 14 15 8 34 12-26 36-20Q30-26 0-22" fill="#214e39" />
+            <path d="M0-17q-32-6-41-25 31-1 43 18 3-19 34-23Q29-26 0-17" fill="#78a93f" />
+            <path d="M0-24l-16-30m16 30 18-29M0-24v-34" stroke="#a6b752" strokeWidth="2" />
+            {[-18, 15, -3].map((dx, j) => (
+              <use key={dx} href={`#${bloom}`} x={dx} y={[-51, -45, -59][j]} fill={['#ff6b6a', '#fff3c7', '#f88aab'][(i + j) % 3]} />
+            ))}
+            <path d="M-21-29h42L16 0h-32Z" fill={`url(#${pot})`} />
+            <path d="M-19-19h38m-37 4h36" stroke="#ffcd95" strokeWidth="1.5" opacity=".76" />
+            <path d="M-20-28h40" stroke="#813c2e" strokeWidth="5" />
+            <rect x="-24" y="-35" width="48" height="8" rx="2" fill={`url(#${pot})`} />
+          </g>
+        ))}
+      </svg>
+      <div className="mh-demo-contrast-sign" data-gallery-loop="swing" aria-hidden="true">
+        <svg viewBox="0 0 144 34">
+          <path d="M17 34 72 2l55 32" fill="none" stroke="#e7b65a" strokeWidth="2" />
+          <circle cx="72" cy="3" r="3" fill="#ffe6aa" />
+        </svg>
+        <div style={{background, color: text}}>
+          <strong>{shop}</strong>
+          {hours}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CheckAColorPairDemo({lang}: GalleryDemoProps) {
   const isId = lang === 'id';
   const [state, setState] = useDemoState<PairState>(() => ({text: 0, background: 0, shade: null}));
@@ -69,12 +152,13 @@ function CheckAColorPairDemo({lang}: GalleryDemoProps) {
 
   return (
     <div className="mh-demo mh-demo-center">
-      <DemoCard className="mh-demo-sheet mh-demo-contrast">
-        <div className="mh-demo-row mh-demo-between">
+      <DemoCard className="mh-demo-sheet mh-demo-contrast" padding={0}>
+        <FlowerShop isId={isId} text={text} background={background} />
+        <div className="mh-demo-contrast-panel">
           <Heading level={2} accessibilityLevel={3} weight="bold">
-            {isId ? 'Cek kontras' : 'Contrast check'}
+            {isId ? 'Kontras' : 'Contrast'}
           </Heading>
-          <div className="mh-demo-row">
+          <div className="mh-demo-row mh-demo-between" aria-live="polite">
             <Text weight="bold" hasTabularNumbers>
               {ratioText}
             </Text>
@@ -82,22 +166,6 @@ function CheckAColorPairDemo({lang}: GalleryDemoProps) {
               variant={passes ? 'success' : 'warning'}
               label={passes ? (isId ? 'Lolos AA' : 'Passes AA') : isId ? 'Gagal AA' : 'Fails AA'}
             />
-          </div>
-        </div>
-        <div className="mh-demo-contrast-body">
-          <div className="mh-demo-contrast-specimen">
-            <span className="mh-demo-contrast-ring" data-gallery-loop="focus" aria-hidden="true" />
-            <div
-              className="mh-demo-contrast-sample"
-              style={{background, color: text}}
-              role="img"
-              aria-label={isId ? `Contoh teks, kontras ${ratioText}` : `Text sample, contrast ${ratioText}`}
-            >
-              <span className="mh-demo-contrast-glyph" aria-hidden="true">
-                Aa
-              </span>
-              <span aria-hidden="true">{isId ? 'Baca baris ini' : 'Read this line'}</span>
-            </div>
           </div>
           <div className="mh-demo-contrast-pickers">
             <div className="mh-demo-contrast-group">
@@ -108,10 +176,10 @@ function CheckAColorPairDemo({lang}: GalleryDemoProps) {
                 {TEXT_COLORS.map((c, i) => (
                   <ColorSwatch
                     key={c.color}
-                    color={c.color}
-                    label={c.label[lang]}
+                    color={state.text === i ? text : c.color}
+                    label={state.text === i && state.shade ? `${c.label[lang]} ${text}` : c.label[lang]}
                     size="sm"
-                    isSelected={state.shade === null && state.text === i}
+                    isSelected={state.text === i}
                     onSelect={() => setState(s => ({...s, text: i, shade: null}))}
                   />
                 ))}
@@ -135,16 +203,18 @@ function CheckAColorPairDemo({lang}: GalleryDemoProps) {
               </div>
             </div>
           </div>
+          <Button
+            variant={state.shade ? 'secondary' : 'primary'}
+            size="sm"
+            width="100%"
+            label={state.shade
+              ? isId ? 'Pulihkan warna' : 'Restore color'
+              : isId ? 'Perkuat kontras' : 'Boost contrast'}
+            icon={<Contrast size={14} />}
+            isDisabled={passes && !state.shade}
+            onClick={() => setState(s => ({...s, shade: s.shade ? null : strongerShade(text, background)}))}
+          />
         </div>
-        <Button
-          variant="primary"
-          size="sm"
-          width="100%"
-          label={isId ? 'Pakai warna lebih kuat' : 'Use a stronger shade'}
-          icon={<Contrast size={14} />}
-          isDisabled={passes}
-          onClick={() => setState(s => ({...s, shade: strongerShade(text, background)}))}
-        />
       </DemoCard>
     </div>
   );
@@ -162,13 +232,13 @@ export const checkAColorPair: GalleryDemoDefinition = {
   components: ['color-swatch', 'badge', 'button', 'card'],
   loops: [
     {
-      target: 'focus',
-      duration: 3400,
+      target: 'swing',
+      duration: 5300,
       easing: 'ease-in-out',
       keyframes: [
-        {transform: 'scale(1)', opacity: 0.55},
-        {transform: 'scale(1.035)', opacity: 1},
-        {transform: 'scale(1)', opacity: 0.55},
+        {transform: 'rotate(-1.8deg)'},
+        {transform: 'rotate(1.8deg)'},
+        {transform: 'rotate(-1.8deg)'},
       ],
     },
   ],

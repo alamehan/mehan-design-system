@@ -81,7 +81,9 @@ function CitrusWheel({fruit, wedges, shaded}: {fruit: Fruit; wedges: number; sha
           <stop offset="1" className="mh-demo-citrus-peel-2" />
         </linearGradient>
       </defs>
-      <ellipse cx="53" cy="99" rx="36" ry="5.5" className="mh-demo-citrus-shadow" />
+      <circle cx="53" cy="57" r="46" className="mh-demo-citrus-shadow" />
+      <circle cx="50" cy="54" r="46" fill={`url(#${peel})`} />
+      <circle cx="50" cy="54" r="46" fill="#753515" opacity=".24" />
       <circle cx="50" cy="50" r="46" fill={`url(#${peel})`} />
       {Array.from({length: 22}, (_, i) => {
         const a = i * 1.71;
@@ -90,8 +92,8 @@ function CitrusWheel({fruit, wedges, shaded}: {fruit: Fruit; wedges: number; sha
       <circle cx="50" cy="50" r="40.5" className="mh-demo-citrus-pith" />
       {Array.from({length: wedges}, (_, i) => (
         <g key={i} className={i < shaded ? 'mh-demo-citrus-wedge is-lit' : 'mh-demo-citrus-wedge'}>
-          <path d={wedge(i)} fill={`url(#${flesh})`} />
-          {vesicles(i)}
+          <path d={wedge(i)} fill={i < shaded ? `url(#${flesh})` : '#ab826a'} />
+          {i < shaded && vesicles(i)}
         </g>
       ))}
       <circle cx="50" cy="50" r="3.4" className="mh-demo-citrus-pith" />
@@ -110,7 +112,7 @@ function BuildTheSameFractionDemo({lang}: GalleryDemoProps) {
 
   return (
     <div className="mh-demo mh-demo-center">
-      <DemoCard className="mh-demo-sheet mh-demo-fraction">
+      <DemoCard className="mh-demo-sheet mh-demo-fraction" padding={0}>
         <div className="mh-demo-row mh-demo-between">
           <Heading level={2} accessibilityLevel={3} weight="bold">
             {isId ? 'Samakan pecahan' : 'Match the fraction'}
@@ -121,6 +123,20 @@ function BuildTheSameFractionDemo({lang}: GalleryDemoProps) {
           />
         </div>
         <div className="mh-demo-fraction-board">
+          <svg className="mh-demo-fraction-wood" viewBox="0 0 388 114" preserveAspectRatio="none" aria-hidden="true">
+            {Array.from({length: 16}, (_, i) => (
+              <path key={i} d={`M0 ${i * 8}q70 -8 164 0t224 0`} fill="none" stroke="#743522" strokeWidth={i % 5 === 0 ? 2 : .75} opacity=".16" />
+            ))}
+            <path d="M0 0H67L32 114H0ZM78 0H88L53 114H43Z" fill="#fffcce" opacity=".26" />
+            <g transform="translate(354 86) rotate(-36)">
+              <path d="M0 1Q-45 5 -38 -26Q-3 -30 0 1" fill="#256745" />
+              <path d="M0 1Q12 -26 34 -20Q27 7 0 1" fill="#519941" />
+              <path d="M-30 -20L0 1 25 -14" fill="none" stroke="#a4cb78" />
+            </g>
+            {[14, 26, 41, 344, 360].map((x, i) => (
+              <circle key={x} cx={x} cy={24 + (i * 23) % 66} r={2 + i % 3} fill="#fff5d5" fillOpacity=".52" stroke="#85451d" strokeOpacity=".22" />
+            ))}
+          </svg>
           <div className="mh-demo-fraction-fruit">
             <CitrusWheel fruit={pair.first} wedges={pair.of} shaded={pair.shaded} />
             <span className="mh-demo-fraction-mint" data-gallery-loop="mint" aria-hidden="true">
@@ -155,7 +171,7 @@ function BuildTheSameFractionDemo({lang}: GalleryDemoProps) {
             step={1}
             width={92}
             value={state.shaded}
-            onChange={value => setState(s => ({...s, shaded: Math.max(0, Math.min(PAIRS[s.pair].wedges, value ?? 0))}))}
+            onChange={value => setState(s => ({...s, shaded: Math.max(0, Math.min(PAIRS[s.pair].wedges, Math.round(value ?? 0)))}))}
           />
           <Text size="sm" color="secondary">
             {isId ? 'juring' : 'wedges'}

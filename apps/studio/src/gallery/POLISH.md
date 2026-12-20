@@ -194,3 +194,49 @@ Two R22 rounds before the owner's review, on the six new demos photographed at 2
 | F42 | R12 | weigh-a-refill | the scoop read "0g" | cosmetic | a space before the unit | fixed |
 | F43 | R19 | weigh-a-refill | the frame gate found the card 22 units from the top and bottom of the tile | confuses | a smaller scale drawing and tighter rows | fixed |
 | F44 | R14 | weave-a-tile-pattern | once in three walks Reset was reported as failing: a one-pixel seam between two tiles came and went, because a tile's one-unit overlap pointed the wrong way once the tile was turned | cosmetic | each tile's background reaches one unit past every edge, so turned neighbors still overlap | fixed |
+
+### Remaster polish round
+
+The full audit showed no overflow, number format issues, failed steps or console errors. The walkthrough passed for every gallery function and demo, including reset. The R9 cross-language report retains proper names, granola, build and SQL terminology, and literal design token identifiers. These refer to the same people, products, operations and values in both languages. The audit rules are unchanged.
+
+| # | Rule | Surface | Finding | Fix |
+|---|---|---|---|---|
+| F45 | R22 | follow-a-design-token | The dependency chain had no design to preview. | A balloon over Dieng shares the accent with the controls. Turning sync off holds its fabric color for comparison. |
+| F46 | R7 | follow-a-design-token | The Indonesian switch wrapped and the save label was clipped. | Shortened the switch label and removed the redundant check icon. |
+| F47 | R14 | follow-a-design-token | Save did nothing. | Saving marks the local preview saved. Editing a color or changing sync returns it to draft. |
+| F48 | R22 | see-a-table-join | Duplicate lists obscured the missing match. | The spines pair titles with author IDs. Wulan's library card appears with her null row under left join. |
+| F49 | R7 | see-a-table-join | Touch mode widened the table by 24 units and clipped the last caption. | Sized the three columns explicitly, used text IDs and gave the unmatched author the space of the fourth row. |
+| F50 | R22 | see-a-table-join | Changing joins moved the controls and the dim window still looked like daytime. | Anchored the controls and gave the window a moonlit sky. |
+| F51 | R22 | check-a-color-pair | The specimen gave no reason to read the text. | A hanging florist sign shows opening hours. The storefront dims at dusk while the tested colors stay exact. |
+| F52 | R14 | check-a-color-pair | Strengthening the ink cleared the selected swatch and left a disabled action. | Show the adjusted shade on the selected swatch and offer Restore color. |
+| F53 | R21 | check-a-color-pair | The hover label overlapped the storefront at 1024 px. | Inset the illustration inside the card and align the sign with the shorter awning. |
+| F54 | R22 | split-a-dinner-bill | The item list lacked a dinner scene and the third glass disappeared off the table. | Arrange the rice, satay and a cluster of drinks above the check, one glass per person sharing the juice. |
+| F55 | R21 | split-a-dinner-bill | Taller touch controls clipped the total. | Reclaim the space between sections on coarse pointers while keeping the full frame insets. |
+| F56 | R22 | bakery-rewards | The single row of stamps had little bakery character. | Pair a pastry ticket with a glazed croissant and a latte, dimming the breakfast counter at dusk. |
+| F57 | R21 | bakery-rewards | The handle covered the fourth stamp, the pastry tip was cropped and white punches blended into the ticket. | Tilt the stamp off the paper, rotate the pastry into view and tint punched holes like the counter. |
+| F58 | R22 | apply-a-market-offer | The receipt gave little sense of what was being bought or saved. | Stack Bukit coffee pouches at a farm stand and show the actual discount on a swinging price tag. |
+| F59 | R7 | apply-a-market-offer | The unit wrapped by itself on touch screens and the cap pushed the summary down. | Shorten the English product label and show the cap in place of the savings label. Inset the scene to clear the hover caption. |
+| F60 | R22 | inspect-a-build-waterfall | A small chart lacked a visual focus and step durations. | Launch a rocket through the clouds as the cache shortens the build. Widen the timeline and list each duration. |
+| F61 | R7 | inspect-a-build-waterfall | A star touched the savings badge at touch sizes. | Move it below the readout and extend the scan across the wider compile bar. |
+| F62 | R22 | choose-a-metro-transfer | Small stops and floating blocks hid the destination. | Draw a market, park and harbor across the card. Show stairs or an elevator at the interchange. |
+| F63 | R7 | choose-a-metro-transfer | The boat sat behind a name and the train obscured its first stop. | Move the sailboat offshore and keep the train between the station and the line A marker. Add letters to the active lines. |
+| F64 | R22 | weigh-a-refill | The isolated scale omitted the unit price and the shop setting. | Frame it with grain dispensers, mint and sunlight. Show the price per 100 g and put the live weight on the jar. |
+| F65 | R7 | weigh-a-refill | Touch controls pushed the payment below the frame. | Stack the slider above compact summaries for jar weight, net weight and amount due. Inset the thumb at both endpoints. |
+| F66 | R22 | pancake-recipe | The picture always showed five pancakes and a cup. | Scale the actual stack with servings, frame it against a lake and swap utensils with the measure. Lift the handle away from the edge. |
+| F67 | R14 | pancake-recipe | Rounding to eighths made one serving of sugar read four times too high. | Keep sixteenths and thirty-seconds exact so each cup quantity equals its tablespoon equivalent. |
+| F68 | R22 | carry-on-packer | The flat suitcase obscured which spaces conflicted. | Set a quilted case on a pool deck, give each object a distinct material and hatch only the shared cells. |
+| F69 | R7 | carry-on-packer | The Indonesian title wrapped and pushed Undo off the phone card. | Give the text more space on touch screens. Shorten the instruction and keep the footer in view. |
+| F70 | R22 | sunset-viewpoints | The skyline and the water never changed color with the hour. | Follow the sun with the light on the bay, add a sail, clock tower and hillside, and distinguish sunset from an obstruction. |
+| F71 | R7 | sunset-viewpoints | The sun crossed the time range on touch screens. | Place the time label beside the slider to give the sky more height and shade the text at dusk. |
+| F72 | R22 | read-an-analog-clock | The clock floated on a white card. | Hang it over a shelf of books with warm sunlight and a brass pendulum. |
+| F73 | R7 | read-an-analog-clock | A decorative second hand competed with the minute hand, which obscured each numeral. | Remove the third hand, shorten the hour hand and put a red pointer beyond the numbers. |
+| F74 | R22 | build-the-same-fraction | The fruit floated and pale wedges looked nearly filled. | Set the citrus on a sunlit board with rind shadows. Reserve juice and highlights for filled wedges. |
+| F75 | R14 | build-the-same-fraction | Partial wedge counts could disagree with the number of bright wedges. | Use whole wedges and keep the reduced fraction visible for every matching pair. |
+| F76 | R7 | read-an-analog-clock | At 1024 px the hover caption touched the classroom shelf in the clock demo. | Raise the books and leave an unobstructed wood fascia below them. |
+| F77 | R22 | sneaker-designer | The sample shoe looked pasted onto the controls and the heel lacked detail. | Add studio shadows, a matching podium, mesh, stitching, an engraved tread and a shared geometric mark. |
+| F78 | R22 | split-a-beam-of-light | The prism floated and its chosen ray was difficult to trace. | Set the glass in a graduated mount, keep the lamp white and mark the selected ray at its landing point. Fix the fluid outside the flask. |
+| F79 | R7 | inspect-a-trail-profile | The profile shrank when a four-digit elevation wrapped its unit. | Move meters into the metric label and reserve space at the ends for the position marker. |
+| F80 | R22 | inspect-a-trail-profile | The ridge obscured the landscape and a malformed path hid the pennant. | Add forest layers, a refuge and a position flag that turns toward the track at the summit. |
+| F81 | R22 | pick-a-ferry-crossing | The same pre-dawn scene appeared for all departures. | Change the sky, reflections and lighthouse beam with the sailing. Add a village and railings to the harbor. |
+| F82 | R7 | pick-a-ferry-crossing | The arrival competed with the return count and the list repeated the same long phrases. | Place arrival and minimum stay on the shaded sky. Pair each return time with its stay and a concise explanation. |
+| F83 | R7 | star-trail | The Indonesian link and hide-hint labels could end in an ellipsis in the fixed-width controls. | Shorten both labels and keep the lightbulb only on the action that reveals the hint. |

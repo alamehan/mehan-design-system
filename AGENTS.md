@@ -2,8 +2,6 @@
 
 > **Applies to:** Claude Code ([`CLAUDE.md`](./CLAUDE.md)), Antigravity / Gemini, OpenAI Codex, Cursor, Windsurf, and any AI coding agent either **(Mode A)** building a downstream product with Mehan Design System or **(Mode B)** maintaining `mehan-design-system` itself.
 
-> **Active handoff · Showcase remaster.** When the owner types "lanjut" (continue) without naming another task, open [`apps/studio/src/gallery/REMASTER.md`](./apps/studio/src/gallery/REMASTER.md), read it whole, and continue from the first row of its Status table that is not `done`. Remove this note when that file says the remaster is finished.
-
 ---
 
 ## Mode A · Consumer Compliance Contract (Building Apps *With* Mehan Design System)
