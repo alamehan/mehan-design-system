@@ -40,7 +40,8 @@ function weave(seed: number) {
 function QuiltTile({tile, colors}: {tile: ReturnType<typeof weave>[number]; colors: readonly string[]}) {
   return (
     <g transform={`rotate(${tile.turn} 50 50)`}>
-      <rect width="101" height="101" fill={colors[tile.base]} />
+      {/* One unit past every edge, whatever the turn, so neighbors overlap and no hairline seam shows. */}
+      <rect x="-1" y="-1" width="102" height="102" fill={colors[tile.base]} />
       <path d={tile.shape} fill={colors[tile.accent]} />
     </g>
   );

@@ -61,6 +61,12 @@ import {splitABeamOfLight} from './demos/splitABeamOfLight';
 import {seeATableJoin} from './demos/seeATableJoin';
 import {inspectABuildWaterfall} from './demos/inspectABuildWaterfall';
 import {followADesignToken} from './demos/followADesignToken';
+import {weighARefill} from './demos/weighARefill';
+import {splitADinnerBill} from './demos/splitADinnerBill';
+import {applyAMarketOffer} from './demos/applyAMarketOffer';
+import {inspectATrailProfile} from './demos/inspectATrailProfile';
+import {pickAFerryCrossing} from './demos/pickAFerryCrossing';
+import {chooseAMetroTransfer} from './demos/chooseAMetroTransfer';
 import {nightScenery, pastelScenery} from './scenery';
 import type {GalleryCollection, GalleryDemo, GalleryDemoDefinition} from './types';
 
@@ -84,6 +90,7 @@ export const COLLECTION_QUOTA = 10;
 export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   adjustSmartBlinds,
   ambientMixer,
+  applyAMarketOffer,
   assignMeetingActions,
   bakeryRewards,
   balanceHomeEnergy,
@@ -94,9 +101,11 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   checkAColorPair,
   checkAWallet,
   chooseADelivery,
+  chooseAMetroTransfer,
   completeAChecklist,
   followADesignToken,
   inspectABuildWaterfall,
+  inspectATrailProfile,
   inspectSpending,
   inviteATeammate,
   leaveApprovals,
@@ -105,6 +114,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   orderACoffee,
   pancakeRecipe,
   pendantLight,
+  pickAFerryCrossing,
   pickAnAppAccent,
   planACarCharge,
   playAMiniSynth,
@@ -123,6 +133,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   shuffleAPalette,
   sneakerDesigner,
   splitABeamOfLight,
+  splitADinnerBill,
   starTrail,
   sunsetViewpoints,
   testATypeface,
@@ -131,6 +142,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   wallpaperStudio,
   waterAHouseplant,
   weaveATilePattern,
+  weighARefill,
 ];
 
 /** Resolves a demo against its concept card (backdrop, tone, lead, hue, frame). */

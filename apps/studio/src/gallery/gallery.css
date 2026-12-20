@@ -3689,3 +3689,779 @@
 .mh-demo-token-item.is-linked {
   outline: 1.5px dashed var(--color-accent);
 }
+
+/* weigh-a-refill: a shop scale with a glass jar, beside the weights and the price. */
+.mh-demo-sheet.mh-demo-refill {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.mh-demo-refill-scale {
+  position: relative;
+  width: 110px;
+}
+
+.mh-demo-refill-art {
+  display: block;
+  width: 110px;
+  height: 184px;
+}
+
+.mh-demo-refill-body-1 {
+  stop-color: #f08a6c;
+}
+
+.mh-demo-refill-body-2 {
+  stop-color: #e2654a;
+}
+
+.mh-demo-refill-body-3 {
+  stop-color: #b8442f;
+}
+
+.mh-demo-refill-shadow {
+  fill: #5c3b22;
+  opacity: 0.16;
+}
+
+.mh-demo-refill-bezel {
+  fill: #f6efe2;
+}
+
+.mh-demo-refill-face {
+  fill: #fffdf7;
+  stroke: #d9cfbd;
+  stroke-width: 1;
+}
+
+.mh-demo-refill-tick {
+  stroke: #3a3530;
+  stroke-linecap: round;
+}
+
+.mh-demo-refill-number,
+.mh-demo-refill-unit {
+  fill: #3a3530;
+  font-family: var(--font-family-body);
+  font-size: 6.5px;
+  font-weight: 800;
+}
+
+.mh-demo-refill-unit {
+  font-size: 7px;
+  opacity: 0.6;
+}
+
+.mh-demo-refill-stem {
+  fill: #9aa3ad;
+}
+
+.mh-demo-refill-pan {
+  fill: #b9c1ca;
+}
+
+.mh-demo-refill-pan-top {
+  fill: #e4e8ec;
+}
+
+.mh-demo-refill-glass {
+  fill: #dff1ee;
+  fill-opacity: 0.55;
+  stroke: #9fc9c2;
+  stroke-width: 1.2;
+}
+
+.mh-demo-refill-granola {
+  fill: #c98a3f;
+  transition: d 260ms ease-out;
+}
+
+.mh-demo-refill-oat {
+  fill: #f1d49a;
+}
+
+.mh-demo-refill-nut {
+  fill: #7c4a21;
+}
+
+.mh-demo-refill-lid {
+  fill: #b88a58;
+}
+
+.mh-demo-refill-label {
+  fill: #e9d6b4;
+}
+
+.mh-demo-refill-label-ink {
+  stroke: #7a5a36;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+[data-theme='dark'] .mh-demo-refill-body-1 {
+  stop-color: #c86a50;
+}
+
+[data-theme='dark'] .mh-demo-refill-body-2 {
+  stop-color: #a84a36;
+}
+
+[data-theme='dark'] .mh-demo-refill-body-3 {
+  stop-color: #7a2e21;
+}
+
+[data-theme='dark'] .mh-demo-refill-shadow {
+  fill: #000;
+  opacity: 0.4;
+}
+
+[data-theme='dark'] .mh-demo-refill-glass {
+  fill: #9fc9c2;
+  fill-opacity: 0.22;
+}
+
+/* The needle sits on the dial's center and turns with the reading. */
+.mh-demo-refill-needle {
+  position: absolute;
+  left: calc(110px * 66 / 132 - 1px);
+  top: calc(184px * (150 - 30) / 220);
+  width: 2px;
+  height: calc(184px * 30 / 220);
+  transform-origin: 50% 100%;
+  transition: transform 520ms cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.mh-demo-refill-needle > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.mh-demo-refill-needle i {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: #d83a2e;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+
+.mh-demo-refill-needle i::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: #3a3530;
+}
+
+.mh-demo-refill-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mh-demo-refill-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* split-a-dinner-bill: three dishes, a toggle per diner, and the shares below. */
+.mh-demo-bill {
+  gap: 10px;
+}
+
+.mh-demo-bill-cutlery {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  width: 28px;
+  height: 20px;
+  color: var(--color-text-secondary);
+}
+
+.mh-demo-bill-cutlery svg {
+  width: 28px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mh-demo-bill-glint {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 6px;
+  height: 28px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.9), transparent);
+  transform: translateX(-14px) rotate(20deg);
+}
+
+.mh-demo-bill-dish {
+  gap: 10px;
+}
+
+.mh-demo-bill-seats {
+  gap: 2px;
+}
+
+.mh-demo-bill-shares {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mh-demo-bill-share {
+  gap: 8px;
+  min-width: 0;
+}
+
+.mh-demo-bill-face {
+  display: block;
+  flex: none;
+}
+
+.mh-demo-bill-share > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* apply-a-market-offer: a receipt with a clipped coupon, beside the offers. */
+.mh-demo-sheet.mh-demo-offer {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.mh-demo-offer-receipt {
+  position: relative;
+}
+
+.mh-demo-offer-art {
+  display: block;
+  width: 108px;
+  height: 183px;
+}
+
+.mh-demo-offer-printer {
+  fill: #2f3540;
+}
+
+.mh-demo-offer-slot {
+  fill: #11151c;
+}
+
+.mh-demo-offer-paper-1 {
+  stop-color: #fffdf8;
+}
+
+.mh-demo-offer-paper-2 {
+  stop-color: #f1ebdf;
+}
+
+.mh-demo-offer-shadow {
+  fill: #5a4a2a;
+  opacity: 0.14;
+}
+
+.mh-demo-offer-mark {
+  fill: #f2c14e;
+}
+
+.mh-demo-offer-mark-ink {
+  fill: none;
+  stroke: #6b4a12;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.mh-demo-offer-ink {
+  fill: #4b4a47;
+}
+
+.mh-demo-offer-ink-soft {
+  fill: #a8a49c;
+}
+
+.mh-demo-offer-rule {
+  stroke: #b9b3a7;
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.mh-demo-offer-saving {
+  fill: #2f9a62;
+}
+
+[data-theme='dark'] .mh-demo-offer-paper-1 {
+  stop-color: #ece6da;
+}
+
+[data-theme='dark'] .mh-demo-offer-paper-2 {
+  stop-color: #d3cbbb;
+}
+
+[data-theme='dark'] .mh-demo-offer-shadow {
+  fill: #000;
+  opacity: 0.4;
+}
+
+/* A perforated coupon clipped to the receipt; its free corner lifts. */
+.mh-demo-offer-coupon {
+  position: absolute;
+  top: 54px;
+  right: -12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 26px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 0 50%, transparent 4px, #f7d36a 4.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 4px, #f7d36a 4.5px) right / 51% 100% no-repeat;
+  box-shadow: 0 3px 6px -2px rgb(90 60 10 / 0.35);
+  transform-origin: 0 0;
+}
+
+.mh-demo-offer-coupon i {
+  color: #6b4a12;
+  font-family: var(--font-family-body);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.mh-demo-offer-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mh-demo-offer-qty {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* inspect-a-trail-profile: the elevation profile reaches three tile edges; the controls sit below. */
+.mh-demo-sheet.mh-demo-trail {
+  gap: 0;
+  overflow: hidden;
+}
+
+[data-frame='full'] .mh-demo-sheet.mh-demo-trail {
+  padding: 0;
+  justify-content: flex-start;
+}
+
+.mh-demo-trail-scene {
+  position: relative;
+  overflow: hidden;
+}
+
+.mh-demo-trail-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mh-demo-trail-sky-1 {
+  stop-color: #dcefe4;
+}
+
+.mh-demo-trail-sky-2 {
+  stop-color: #f6f3e6;
+}
+
+.mh-demo-trail-land-1 {
+  stop-color: #5e8f4f;
+}
+
+.mh-demo-trail-land-2 {
+  stop-color: #2f5a35;
+}
+
+.mh-demo-trail-far {
+  fill: #b9d3c3;
+}
+
+.mh-demo-trail-mid {
+  fill: #92b79b;
+}
+
+.mh-demo-trail-sun {
+  fill: #fbe3a6;
+}
+
+.mh-demo-trail-pine {
+  fill: #6f9a77;
+}
+
+[data-theme='dark'] .mh-demo-trail-sun {
+  fill: #e8d9a8;
+  opacity: 0.75;
+}
+
+[data-theme='dark'] .mh-demo-trail-pine {
+  fill: #3a5a44;
+}
+
+.mh-demo-trail-line {
+  fill: none;
+  stroke: #24452a;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.mh-demo-trail-steep {
+  fill: none;
+  stroke: #f0a63a;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.mh-demo-trail-tick {
+  stroke: #fff;
+  stroke-opacity: 0.6;
+  stroke-width: 1.2;
+}
+
+.mh-demo-trail-cursor {
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+
+.mh-demo-trail-dot {
+  fill: #fff;
+  stroke: #24452a;
+  stroke-width: 2.4;
+  transition: cx 200ms ease-out, cy 200ms ease-out;
+}
+
+.mh-demo-trail-map {
+  fill: #fbf8ef;
+  stroke: #24452a;
+  stroke-opacity: 0.18;
+}
+
+.mh-demo-trail-contour {
+  fill: none;
+  stroke: #9cbca4;
+  stroke-width: 0.8;
+}
+
+.mh-demo-trail-route {
+  fill: none;
+  stroke: #c26a2a;
+  stroke-width: 1.8;
+  stroke-dasharray: 3 2.4;
+  stroke-linecap: round;
+}
+
+.mh-demo-trail-mark {
+  fill: #c26a2a;
+}
+
+.mh-demo-trail-peak {
+  fill: #24452a;
+}
+
+[data-theme='dark'] .mh-demo-trail-sky-1 {
+  stop-color: #1d2f2a;
+}
+
+[data-theme='dark'] .mh-demo-trail-sky-2 {
+  stop-color: #34443a;
+}
+
+[data-theme='dark'] .mh-demo-trail-far {
+  fill: #3e5649;
+}
+
+[data-theme='dark'] .mh-demo-trail-mid {
+  fill: #4b6b54;
+}
+
+[data-theme='dark'] .mh-demo-trail-map {
+  fill: #e9e4d6;
+}
+
+/* A band of mist drifting behind the ridge. */
+.mh-demo-trail-mist {
+  position: absolute;
+  top: 64px;
+  left: 90px;
+  width: 190px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0));
+  filter: blur(1px);
+}
+
+[data-theme='dark'] .mh-demo-trail-mist {
+  opacity: 0.35;
+}
+
+.mh-demo-trail-flag {
+  position: absolute;
+  top: 24px;
+  transform: translateX(-50%);
+}
+
+.mh-demo-trail-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 118px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px var(--mh-full-inset-x) var(--mh-full-inset-y);
+}
+
+.mh-demo-trail-head > :first-child {
+  white-space: nowrap;
+}
+
+.mh-demo-trail-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* pick-a-ferry-crossing: a harbor before dawn reaches three tile edges, the timetable sits beside it. */
+.mh-demo-sheet.mh-demo-ferry {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+}
+
+[data-frame='full'] .mh-demo-sheet.mh-demo-ferry {
+  padding: 0;
+  justify-content: flex-start;
+}
+
+.mh-demo-ferry-scene {
+  position: relative;
+  overflow: hidden;
+}
+
+.mh-demo-ferry-art {
+  display: block;
+  width: 200px;
+  height: 100%;
+  min-height: 272px;
+}
+
+.mh-demo-ferry-boat {
+  position: absolute;
+  top: 192px;
+  left: 92px;
+  width: 76px;
+  transform-origin: 50% 100%;
+}
+
+.mh-demo-ferry-boat svg {
+  display: block;
+  width: 76px;
+  height: 36px;
+}
+
+.mh-demo-ferry-wake {
+  position: absolute;
+  top: 229px;
+  left: 98px;
+  width: 64px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 226 176 / 0.55), rgb(255 226 176 / 0));
+  transform-origin: 50% 0;
+}
+
+.mh-demo-ferry-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding: var(--mh-full-inset-y) var(--mh-full-inset-x) var(--mh-full-inset-y) 18px;
+}
+
+/* choose-a-metro-transfer: a small transit map beside the route choices. */
+.mh-demo-sheet.mh-demo-metro {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.mh-demo-metro-map {
+  position: relative;
+}
+
+.mh-demo-metro-art {
+  display: block;
+  width: 128px;
+  height: 160px;
+}
+
+.mh-demo-metro-ground {
+  fill: color-mix(in oklab, var(--color-background-surface) 70%, #e9efe6);
+}
+
+.mh-demo-metro-block {
+  fill: color-mix(in oklab, var(--color-border) 55%, transparent);
+}
+
+.mh-demo-metro-river {
+  fill: none;
+  stroke: #9fcbe6;
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+
+.mh-demo-metro-seg {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.28;
+  transition: opacity 200ms ease-out;
+}
+
+.mh-demo-metro-seg.is-a {
+  stroke: var(--color-data-categorical-teal);
+}
+
+.mh-demo-metro-seg.is-b {
+  stroke: var(--color-data-categorical-orange);
+}
+
+.mh-demo-metro-seg.is-walk {
+  stroke: var(--color-text-secondary);
+  stroke-width: 2;
+  stroke-dasharray: 2 3;
+}
+
+.mh-demo-metro-seg.is-on {
+  opacity: 1;
+}
+
+.mh-demo-metro-stop {
+  fill: var(--color-background-card);
+  stroke: var(--color-text-primary);
+  stroke-width: 1.6;
+}
+
+.mh-demo-metro-stop.is-end {
+  fill: var(--color-text-primary);
+}
+
+.mh-demo-metro-park {
+  fill: #bfe3b4;
+}
+
+.mh-demo-metro-tree {
+  fill: #6fae62;
+}
+
+.mh-demo-metro-pier {
+  fill: #b98d62;
+}
+
+.mh-demo-metro-name {
+  fill: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: 8.5px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--color-background-card);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.mh-demo-metro-legend circle.is-a {
+  fill: var(--color-data-categorical-teal);
+}
+
+.mh-demo-metro-legend circle.is-b {
+  fill: var(--color-data-categorical-orange);
+}
+
+.mh-demo-metro-legend text {
+  fill: #fff;
+  font-family: var(--font-family-body);
+  font-size: 7px;
+  font-weight: 800;
+}
+
+[data-theme='dark'] .mh-demo-metro-park {
+  fill: #2f5a3a;
+}
+
+[data-theme='dark'] .mh-demo-metro-tree {
+  fill: #4f8a4a;
+}
+
+.mh-demo-metro-halo {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+[data-theme='dark'] .mh-demo-metro-river {
+  stroke: #2d5a78;
+}
+
+/* A train marker on the first stretch of line A, faded at both stations. */
+.mh-demo-metro-track {
+  position: absolute;
+  top: calc(56px * 160 / 200);
+  left: calc(20px * 128 / 160);
+  width: calc(65px * 128 / 160);
+  height: 6px;
+  margin-top: -3px;
+  overflow: hidden;
+  transform: rotate(17.9deg);
+  transform-origin: 0 50%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
+
+.mh-demo-metro-train {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-text-primary);
+}
+
+.mh-demo-metro-summary {
+  gap: 6px;
+}
+
+.mh-demo-metro-minutes {
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.mh-demo-metro-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}

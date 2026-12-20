@@ -12,7 +12,7 @@ Run with the `final-polish` skill. This file holds the Showcase's decisions; the
 | 4 Fix | done | § Findings, column Status |
 | 5 Guard | done | `tests/unit/gallery-polish.test.ts`; each assertion seen failing once with its rule broken |
 | 6 Verify | done | `pnpm verify` passed; audit and walkthrough rerun clean |
-| 7 Report ⏸ | approved by the owner; released as v1.4.0; tile and frame round (R18–R21) in v1.4.2; batch 7 (six demos, all rules unchanged) in v1.5.0; batch 8 (six demos, R22 round logged below) in v1.6.0 | `CLAUDE.md` › Showcase checks |
+| 7 Report ⏸ | approved by the owner; released as v1.4.0; tile and frame round (R18–R21) in v1.4.2; batch 7 (six demos, all rules unchanged) in v1.5.0; batch 8 (six demos, R22 round logged below) in v1.6.0; batch 9 (six demos, R22 round logged below) in v1.7.0 | `CLAUDE.md` › Showcase checks |
 
 ## Done when (per area)
 
@@ -178,3 +178,19 @@ The first R22 round run before the owner's review, on the six new demos photogra
 | F33 | R22 | see-a-table-join | ID tokens cut to "A.." in the joined table | cosmetic | a wider ID column | fixed |
 | F34 | R19 | book-a-cabin | in the Velvet Crimson mood (14.5 px type, serif titles) the booking sheet ran 4 units past the tile; found once the new demos moved it into view during the mood check | confuses | a cover 6 units shorter, so the sheet fits every mood | fixed |
 | F35 | R14 | star-trail, first demo the walk opens | Reset was reported as failing: running loops made the same state draw its text slightly differently between two pictures | confuses | `pnpm showcase:walk` judges each demo with reduced motion, so it compares state, not motion | fixed |
+
+### Batch 9 polish round (v1.7.0)
+
+Two R22 rounds before the owner's review, on the six new demos photographed at 2x in both languages and themes, plus their state after the main interaction.
+
+| # | Rule | Surface | Finding | Severity | Fix | Status |
+|---|---|---|---|---|---|---|
+| F36 | R19 | choose-a-metro-transfer | a destination radio row above three described route radios pushed the card past the top of the tile | blocks | destination as a segmented control, routes as three choice tiles, one summary row of minutes and badges | fixed |
+| F37 | R7 | choose-a-metro-transfer | "Dermaga" ran out of its radio; in Indonesian "Tercepat" and the minutes were cut | confuses | shorter labels ("Cepat", "Tangga"), minutes kept on one line, a narrower map | fixed |
+| F38 | R22 | choose-a-metro-transfer | a bare map: dots without names, no sense of place | cosmetic | the start and destination named, a park with trees, a pier and a line legend | fixed |
+| F39 | R22 | split-a-dinner-bill | the three diners were grey initials, hard to tell apart in the toggles | cosmetic | a small drawn portrait per diner, used in the toggles and the shares | fixed |
+| F40 | R22 | inspect-a-trail-profile | a plain sky and a mist too faint to see; in dark mode the mist glared | cosmetic | a low sun and pines on the ridge; a denser mist, dimmed in dark mode | fixed |
+| F41 | R7 | inspect-a-trail-profile | in English the title wrapped and "Go to climb" was cut | confuses | "Next climb", the title kept on one line, a narrower metric column | fixed |
+| F42 | R12 | weigh-a-refill | the scoop read "0g" | cosmetic | a space before the unit | fixed |
+| F43 | R19 | weigh-a-refill | the frame gate found the card 22 units from the top and bottom of the tile | confuses | a smaller scale drawing and tighter rows | fixed |
+| F44 | R14 | weave-a-tile-pattern | once in three walks Reset was reported as failing: a one-pixel seam between two tiles came and went, because a tile's one-unit overlap pointed the wrong way once the tile was turned | cosmetic | each tile's background reaches one unit past every edge, so turned neighbors still overlap | fixed |
