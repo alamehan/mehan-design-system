@@ -83,6 +83,16 @@ import {reconcileTheShelf} from './demos/reconcileTheShelf';
 import {separateTheInkLayers} from './demos/separateTheInkLayers';
 import {tailorAJacket} from './demos/tailorAJacket';
 import {whereReadersGo} from './demos/whereReadersGo';
+import {bookABikeRepair} from './demos/bookABikeRepair';
+import {collectCityMemories} from './demos/collectCityMemories';
+import {compareOrbitalPeriods} from './demos/compareOrbitalPeriods';
+import {exploreTheLunchRush} from './demos/exploreTheLunchRush';
+import {findAStudioCompanion} from './demos/findAStudioCompanion';
+import {rebuildASailboat} from './demos/rebuildASailboat';
+import {setACleaningZone} from './demos/setACleaningZone';
+import {shelterThePatio} from './demos/shelterThePatio';
+import {trackAChartClimb} from './demos/trackAChartClimb';
+import {unlockAProductionRun} from './demos/unlockAProductionRun';
 import {nightScenery, pastelScenery} from './scenery';
 import type {GalleryCollection, GalleryDemo, GalleryDemoDefinition} from './types';
 
@@ -110,6 +120,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   assignMeetingActions,
   bakeryRewards,
   balanceHomeEnergy,
+  bookABikeRepair,
   bookACabin,
   buildASentence,
   buildAnIsometricRoom,
@@ -120,9 +131,13 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   checkAWallet,
   chooseADelivery,
   chooseAMetroTransfer,
+  collectCityMemories,
+  compareOrbitalPeriods,
   completeAChecklist,
   completeAReflection,
   exploreADataObject,
+  exploreTheLunchRush,
+  findAStudioCompanion,
   foldAFieldGuide,
   followADesignToken,
   inspectABuildWaterfall,
@@ -147,6 +162,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   projectSetup,
   readAnAnalogClock,
   readTheHarborWind,
+  rebuildASailboat,
   reconcileTheShelf,
   resolveATextConflict,
   revealAFossil,
@@ -156,9 +172,11 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   scheduleAnAppointment,
   seeATableJoin,
   separateTheInkLayers,
+  setACleaningZone,
   setARoomTemperature,
   setNotificationChannels,
   shapeAnEasingCurve,
+  shelterThePatio,
   shuffleAPalette,
   sneakerDesigner,
   splitABeamOfLight,
@@ -168,7 +186,9 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   sunsetViewpoints,
   tailorAJacket,
   testATypeface,
+  trackAChartClimb,
   trackWeeklyRuns,
+  unlockAProductionRun,
   voteInAPoll,
   wallpaperStudio,
   waterAHouseplant,

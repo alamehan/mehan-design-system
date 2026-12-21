@@ -258,3 +258,7 @@ Six `plate` demos (`3 play + 3 dev`), bringing the Showcase from 55 to 61 built 
 ### Batch 11 (Packs A & B · 10 demos)
 
 Ten demos (`7 plate + 3 full`: `fold-a-field-guide`, `where-readers-go`, `build-an-isometric-room`, `reconcile-the-shelf`, `complete-a-reflection`, `make-a-festival-pass`, `read-the-harbor-wind`, `separate-the-ink-layers`, `tailor-a-jacket`, `build-a-sentence`), bringing the Showcase from 61 to 71 built demos (`22/71 = 31.0%` full-tile; unused catalog specimens `99 → 92`). Verified across `20` 2x light & dark shots plus `10` Indonesian desktop renders, `8/8` `showcase:audit` combinations (`0` console errors), `10/10` `showcase:walk` interactions, and `9/9` `gallery.spec.ts` E2E checks with `0` visual or geometric findings.
+
+### Batch 12 (Packs C & D · 10 demos)
+
+Ten demos (`7 plate + 3 full`: `find-a-studio-companion`, `track-a-chart-climb`, `set-a-cleaning-zone`, `unlock-a-production-run`, `compare-orbital-periods`, `book-a-bike-repair`, `explore-the-lunch-rush`, `shelter-the-patio`, `collect-city-memories`, `rebuild-a-sailboat`), bringing the Showcase from 71 to 81 built demos (`25/81 = 30.9%` full-tile; unused catalog specimens `92 → 90`). Verified across `20` `EN Light` and `ID Dark` renders, `8/8` `showcase:audit` combinations (`0` console errors), `10/10` `showcase:walk` interactions, and `9/9` `gallery.spec.ts` E2E checks with `0` visual or geometric findings.
