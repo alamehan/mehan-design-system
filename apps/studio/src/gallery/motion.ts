@@ -84,7 +84,9 @@ function drawRulerTicks(ruler: HTMLElement, progress: number) {
     const tick = ticks[i] as HTMLElement;
     const distance = Math.abs(at - i);
     const swell = Math.max(0, 1 - distance / TICK_REACH);
-    tick.style.height = `${Math.round(TICK_MIN + (TICK_MAX - TICK_MIN) * swell)}px`;
+    const scale = (TICK_MIN + (TICK_MAX - TICK_MIN) * swell) / TICK_MAX;
+    const nextTransform = `scaleY(${scale.toFixed(3)})`;
+    if (tick.style.transform !== nextTransform) tick.style.transform = nextTransform;
     tick.classList.toggle('is-current', distance < 0.72);
   }
 }
@@ -95,19 +97,24 @@ function drawRulerTicks(ruler: HTMLElement, progress: number) {
  * window only when a column boundary is crossed, and runs preview loops only
  * on cards that are intersecting. It never re-renders React per frame.
  */
+/** Minimum interval (ms) between React window swaps while actively scrubbing the ruler across many columns. */
+const SCRUB_WINDOW_INTERVAL_MS = 140;
+
 export class GalleryMotionEngine {
   private pos = 0;
   private speed = 0;
   private momentum = 0;
   private glide: Glide | null = null;
   private dragging = false;
+  private scrubbing = false;
   private dragX = 0;
   private dragT = 0;
   private dragVelocity = 0;
   private dragTravel = 0;
   private suppressClick = false;
-  private committedStart = 0;
   private requestedStart = Number.NaN;
+  private lastWindowFlushT = 0;
+  private viewport: HTMLElement | null = null;
   private rows: Array<HTMLElement | null> = [];
   private ruler: HTMLElement | null = null;
   /** Last ruler position drawn, in hundredths; the ticks only change when it does. */
@@ -130,22 +137,25 @@ export class GalleryMotionEngine {
   private loopEntries = new Map<Element, LoopEntry>();
   private pendingLoops = new Map<Element, readonly GalleryLoop[]>();
 
-  constructor(private readonly onWindowChange: (startColumn: number) => void) {}
+  constructor(private readonly onWindowChange: (startColumn: number, urgent?: boolean) => void) {}
 
   // ── Wiring ────────────────────────────────────────────────────────────
 
   attachRow(index: number, el: HTMLElement | null) {
+    if (this.rows[index] === el) return;
     this.rows[index] = el;
-    if (el) this.apply();
+    if (el) this.applyTransformsOnly();
   }
 
   attachRuler(el: HTMLElement | null) {
+    if (this.ruler === el) return;
     this.ruler = el;
     this.rulerStep = -1;
-    if (el) this.apply();
+    if (el) this.applyRulerOnly();
   }
 
   attachViewport(el: HTMLElement | null) {
+    this.viewport = el;
     this.observer?.disconnect();
     this.observer = null;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -224,12 +234,16 @@ export class GalleryMotionEngine {
   reset(position: number) {
     this.glide = null;
     this.momentum = 0;
+    this.scrubbing = false;
     this.pos = position;
-    this.apply();
+    this.requestedStart = Number.NaN;
+    this.apply(true);
   }
 
   setFlags(partial: Partial<GalleryMotionFlags>) {
     const before = this.flags;
+    // Ignore card hover churn while dragging across cards.
+    if (this.dragging && 'hovering' in partial && Object.keys(partial).length === 1) return;
     this.flags = {...before, ...partial};
     if (this.loopsDisabled()) {
       for (const card of this.loopEntries.keys()) this.stopLoops(card);
@@ -251,13 +265,13 @@ export class GalleryMotionEngine {
     this.ensureRunning();
   }
 
-  /** Called by React after it committed the window that starts at `start`. */
-  commitWindow(start: number) {
-    this.committedStart = start;
-    this.apply();
-  }
-
   // ── Input ─────────────────────────────────────────────────────────────
+
+  private setViewportDragging(active: boolean) {
+    if (!this.viewport) return;
+    if (active) this.viewport.dataset.dragging = 'true';
+    else delete this.viewport.dataset.dragging;
+  }
 
   pointerDown(x: number, t: number) {
     this.dragging = true;
@@ -268,6 +282,7 @@ export class GalleryMotionEngine {
     this.dragVelocity = 0;
     this.dragTravel = 0;
     this.suppressClick = false;
+    this.syncLoopPlayback();
   }
 
   pointerMove(x: number, t: number) {
@@ -279,14 +294,21 @@ export class GalleryMotionEngine {
     this.dragVelocity = this.dragVelocity * 0.6 + (-dx / dt) * 0.4;
     this.dragX = x;
     this.dragT = t;
-    if (this.dragTravel > DRAG_THRESHOLD) this.suppressClick = true;
-    this.apply();
+    if (this.dragTravel > DRAG_THRESHOLD && !this.suppressClick) {
+      this.suppressClick = true;
+      this.setViewportDragging(true);
+    }
+    // Coalesce transform + window updates into the display frame instead of firing per raw mouse event.
+    this.ensureRunning();
   }
 
   pointerUp() {
     if (!this.dragging) return;
     this.dragging = false;
+    this.setViewportDragging(false);
     this.momentum = Math.max(-MAX_MOMENTUM, Math.min(MAX_MOMENTUM, this.dragVelocity));
+    this.syncLoopPlayback();
+    this.apply();
     this.ensureRunning();
   }
 
@@ -301,6 +323,7 @@ export class GalleryMotionEngine {
     this.glide = null;
     this.momentum = 0;
     this.pos += dx;
+    this.ensureRunning();
     this.apply();
   }
 
@@ -308,6 +331,7 @@ export class GalleryMotionEngine {
   nudge(columns: number) {
     const base = this.glide ? this.glide.to : this.pos;
     const pitch = this.geometry.pitch;
+    this.scrubbing = false;
     this.glideTo((Math.round(base / pitch) + columns) * pitch);
   }
 
@@ -319,6 +343,7 @@ export class GalleryMotionEngine {
     const right = left + pitch;
     if (left >= 0 && right <= viewportWidth) return;
     const target = left < 0 ? column * pitch : column * pitch + pitch - viewportWidth + inset * 2;
+    this.scrubbing = false;
     this.glideTo(target);
   }
 
@@ -327,16 +352,41 @@ export class GalleryMotionEngine {
     const {pitch, viewportWidth} = this.geometry;
     this.glide = null;
     this.momentum = 0;
+    this.scrubbing = false;
     this.pos = column * pitch + pitch / 2 - viewportWidth / 2;
-    this.apply();
+    this.apply(true);
   }
 
   /** Scrubs within the current cycle; `fraction` is 0–1 across the ruler. */
-  scrubTo(fraction: number) {
+  scrubTo(fraction: number, continuous = false) {
     const pitch = this.geometry.pitch;
     const cycle = this.cycleColumns;
     const lap = Math.floor(this.pos / pitch / cycle);
-    this.glideTo((lap * cycle + fraction * cycle) * pitch, 260);
+    const target = (lap * cycle + fraction * cycle) * pitch;
+    if (continuous) {
+      if (!this.scrubbing) {
+        this.scrubbing = true;
+        this.setViewportDragging(true);
+        this.syncLoopPlayback();
+      }
+      this.glide = null;
+      this.momentum = 0;
+      this.pos = target;
+      this.ensureRunning();
+      return;
+    }
+    this.scrubbing = false;
+    this.glideTo(target, 260);
+  }
+
+  /** Finishes a continuous ruler scrub and flushes the final card window immediately. */
+  endScrub() {
+    if (!this.scrubbing) return;
+    this.scrubbing = false;
+    this.setViewportDragging(false);
+    this.syncLoopPlayback();
+    this.apply(true);
+    this.ensureRunning();
   }
 
   // ── Frame loop ────────────────────────────────────────────────────────
@@ -357,6 +407,7 @@ export class GalleryMotionEngine {
     return (
       this.glide !== null ||
       this.dragging ||
+      this.scrubbing ||
       this.momentum !== 0 ||
       Math.abs(this.speed) > 0.0005 ||
       this.targetSpeed() !== 0
@@ -384,7 +435,7 @@ export class GalleryMotionEngine {
       const p = Math.min(1, (t - this.glide.start) / this.glide.duration);
       this.pos = this.glide.from + (this.glide.to - this.glide.from) * easeOutCubic(p);
       if (p >= 1) this.glide = null;
-    } else if (!this.dragging) {
+    } else if (!this.dragging && !this.scrubbing) {
       if (this.momentum !== 0) {
         this.pos += this.momentum * dt;
         this.momentum *= Math.exp(-dt / 325);
@@ -401,27 +452,38 @@ export class GalleryMotionEngine {
     if (this.isActive()) this.raf = requestAnimationFrame(this.tick);
   };
 
-  /** Writes the row transforms and ruler position; requests a new window when needed. */
-  private apply() {
-    const {pitch, rowOffsets} = this.geometry;
-    const base = this.committedStart * pitch - this.pos;
+  private applyTransformsOnly() {
+    const {rowOffsets} = this.geometry;
     for (let i = 0; i < this.rows.length; i++) {
       const row = this.rows[i];
-      if (row) row.style.transform = `translate3d(${base + (rowOffsets[i] ?? 0)}px,0,0)`;
+      if (row) row.style.transform = `translate3d(${-this.pos + (rowOffsets[i] ?? 0)}px,0,0)`;
     }
-    if (this.ruler) {
-      const progress = mod(this.pos / pitch, this.cycleColumns) / this.cycleColumns;
-      const step = Math.round(progress * 100);
-      if (step !== this.rulerStep) {
-        this.rulerStep = step;
-        drawRulerTicks(this.ruler, progress);
-      }
+  }
+
+  private applyRulerOnly() {
+    if (!this.ruler) return;
+    const progress = mod(this.pos / this.geometry.pitch, this.cycleColumns) / this.cycleColumns;
+    const step = Math.round(progress * 100);
+    if (step !== this.rulerStep) {
+      this.rulerStep = step;
+      drawRulerTicks(this.ruler, progress);
     }
+  }
+
+  /** Writes world-space row transforms and ruler position; requests a new window when needed. */
+  private apply(urgent = false) {
+    this.applyTransformsOnly();
+    this.applyRulerOnly();
     const want = this.desiredStart();
-    if (want !== this.requestedStart) {
-      this.requestedStart = want;
-      this.onWindowChange(want);
+    if (want === this.requestedStart) return;
+    // During continuous ruler scrubbing across 100 demos, coalesce intermediate thrown-away windows.
+    if (!urgent && this.scrubbing) {
+      const now = performance.now();
+      if (now - this.lastWindowFlushT < SCRUB_WINDOW_INTERVAL_MS) return;
+      this.lastWindowFlushT = now;
     }
+    this.requestedStart = want;
+    this.onWindowChange(want, urgent);
   }
 
   // ── Preview loops ─────────────────────────────────────────────────────
@@ -442,7 +504,14 @@ export class GalleryMotionEngine {
 
   private loopsPaused() {
     const f = this.flags;
-    return f.userPaused || f.dialogOpen || !f.documentVisible || !f.bandVisible;
+    return (
+      this.dragging ||
+      this.scrubbing ||
+      f.userPaused ||
+      f.dialogOpen ||
+      !f.documentVisible ||
+      !f.bandVisible
+    );
   }
 
   private startLoops(card: Element) {

@@ -172,12 +172,12 @@ export const GalleryDock = memo(function GalleryDock({
     [engine],
   );
 
-  const scrubFromPointer = (clientX: number) => {
+  const scrubFromPointer = (clientX: number, continuous: boolean) => {
     const el = rulerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0) return;
-    engine.scrubTo(Math.min(1, Math.max(0, (clientX - rect.left) / rect.width)));
+    engine.scrubTo(Math.min(1, Math.max(0, (clientX - rect.left) / rect.width)), continuous);
   };
 
   return (
@@ -225,11 +225,15 @@ export const GalleryDock = memo(function GalleryDock({
           aria-hidden="true"
           onPointerDown={e => {
             e.currentTarget.setPointerCapture(e.pointerId);
-            scrubFromPointer(e.clientX);
+            scrubFromPointer(e.clientX, false);
           }}
           onPointerMove={e => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) scrubFromPointer(e.clientX);
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) scrubFromPointer(e.clientX, true);
           }}
+          onPointerUp={e => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) engine.endScrub();
+          }}
+          onPointerCancel={() => engine.endScrub()}
         >
           {Array.from({length: RULER_TICKS}, (_, i) => (
             <i key={i} className="mh-gallery-tick" />

@@ -1,5 +1,6 @@
 import React, {
   memo,
+  startTransition,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -167,9 +168,22 @@ export const GalleryBand = memo(function GalleryBand({
   const pressRef = useRef<{id: number; x: number; captured: boolean} | null>(null);
   const engineRef = useRef<GalleryMotionEngine | null>(null);
   if (!engineRef.current) {
-    engineRef.current = new GalleryMotionEngine(start => setStartColumn(start));
+    engineRef.current = new GalleryMotionEngine((start, urgent) => {
+      if (urgent) setStartColumn(start);
+      else startTransition(() => setStartColumn(start));
+    });
   }
   const engine = engineRef.current;
+
+  const rowRefs = useMemo(
+    () => [
+      (el: HTMLDivElement | null) => engine.attachRow(0, el),
+      (el: HTMLDivElement | null) => engine.attachRow(1, el),
+    ],
+    [engine],
+  );
+
+  const togglePaused = useCallback(() => setUserPaused(p => !p), []);
 
   useEffect(() => () => engine.destroy(), [engine]);
 
@@ -288,10 +302,6 @@ export const GalleryBand = memo(function GalleryBand({
     setFocusKey(null);
   }, [engine, collection]);
 
-  useLayoutEffect(() => {
-    engine.commitWindow(startColumn);
-  }, [engine, startColumn, geometry]);
-
   // Motion flags that React owns.
   useEffect(() => {
     engine.setFlags({userPaused, reducedMotion, dialogOpen: openDemoId !== null});
@@ -369,6 +379,11 @@ export const GalleryBand = memo(function GalleryBand({
   const primaryKeys = useMemo(() => {
     const keys = new Set<string>();
     if (!geometry) return keys;
+    // Fast path when the collection is larger than the visible window: every card is unique.
+    if (demos.length >= cells.length) {
+      for (const cell of cells) keys.add(cell.key);
+      return keys;
+    }
     const center = engine.position + geometry.width / 2;
     const best = new Map<string, {key: string; distance: number}>();
     for (const cell of cells) {
@@ -381,7 +396,7 @@ export const GalleryBand = memo(function GalleryBand({
     return keys;
     // engine.position is read at window commits, which is when this matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cells, geometry, engine]);
+  }, [cells, demos.length, geometry, engine]);
 
   const orderedPrimaries = useMemo(
     () =>
@@ -516,9 +531,12 @@ export const GalleryBand = memo(function GalleryBand({
     [copy.all, lang],
   );
 
-  const collectionLabel = useCallback(
-    (demo: GalleryDemo) =>
-      GALLERY_COLLECTIONS.find(c => c.id === demo.collection)?.label[lang] ?? '',
+  const collectionLabels = useMemo(
+    () =>
+      Object.fromEntries(GALLERY_COLLECTIONS.map(c => [c.id, c.label[lang]])) as Record<
+        string,
+        string
+      >,
     [lang],
   );
 
@@ -549,7 +567,7 @@ export const GalleryBand = memo(function GalleryBand({
             Array.from({length: geometry.rows}, (_, row) => (
               <div
                 key={row}
-                ref={el => engine.attachRow(row, el)}
+                ref={rowRefs[row]}
                 className="mh-gallery-row"
                 style={{top: rowTop(row), height: geometry.cardHeight}}
               >
@@ -561,10 +579,10 @@ export const GalleryBand = memo(function GalleryBand({
                       demo={cell.demo}
                       lang={lang}
                       scenery={cell.demo.scenery[mode]}
-                      collectionLabel={collectionLabel(cell.demo)}
+                      collectionLabel={collectionLabels[cell.demo.collection] ?? ''}
                       column={cell.column}
                       row={cell.row}
-                      left={cell.slot * geometry.pitch}
+                      left={cell.column * geometry.pitch}
                       width={geometry.cardWidth}
                       height={geometry.cardHeight}
                       scale={geometry.scale}
@@ -589,7 +607,7 @@ export const GalleryBand = memo(function GalleryBand({
           settings={motionSettings}
           onSettingsChange={setMotionSettings}
           reducedMotion={reducedMotion}
-          onTogglePaused={() => setUserPaused(p => !p)}
+          onTogglePaused={togglePaused}
           presets={presets}
           activePresetId={activePresetId}
           onApplyPreset={onApplyPreset}

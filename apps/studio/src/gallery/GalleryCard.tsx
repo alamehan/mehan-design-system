@@ -26,6 +26,31 @@ export interface GalleryCardProps {
 
 export const cellKey = (column: number, row: number) => `${column}:${row}`;
 
+/** Memoized preview subtree so tabIndex updates never re-render the demo or its SVG art. */
+const GalleryDemoPreview = memo(function GalleryDemoPreview({
+  demo,
+  lang,
+  scale,
+}: {
+  demo: GalleryDemo;
+  lang: StudioLang;
+  scale: number;
+}) {
+  const {Demo} = demo;
+  return (
+    <div
+      className="mh-gallery-canvas"
+      style={{transform: `scale(${scale})`}}
+      inert
+      aria-hidden="true"
+    >
+      <DemoRuntimeProvider demoId={demo.id} mode="preview">
+        <Demo mode="preview" lang={lang} />
+      </DemoRuntimeProvider>
+    </div>
+  );
+});
+
 /**
  * One preview card. The scaled demo is inert and hidden from assistive tech;
  * a single overlay button opens the live version.
@@ -48,7 +73,6 @@ export const GalleryCard = memo(function GalleryCard({
   onFocusCell,
 }: GalleryCardProps) {
   const ref = useRef<HTMLElement | null>(null);
-  const {Demo} = demo;
   const title = demo.title[lang];
   const key = cellKey(column, row);
 
@@ -83,16 +107,7 @@ export const GalleryCard = memo(function GalleryCard({
         if (e.pointerType === 'mouse') engine.setFlags({hovering: false});
       }}
     >
-      <div
-        className="mh-gallery-canvas"
-        style={{transform: `scale(${scale})`}}
-        inert
-        aria-hidden="true"
-      >
-        <DemoRuntimeProvider demoId={demo.id} mode="preview">
-          <Demo mode="preview" lang={lang} />
-        </DemoRuntimeProvider>
-      </div>
+      <GalleryDemoPreview demo={demo} lang={lang} scale={scale} />
       <span className="mh-gallery-caption" aria-hidden="true">
         <span className="mh-gallery-caption-title">{title}</span>
         <span className="mh-gallery-caption-meta">{collectionLabel}</span>

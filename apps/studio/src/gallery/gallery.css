@@ -30,6 +30,10 @@
   cursor: grabbing;
 }
 
+.mh-gallery-viewport[data-dragging='true'] .mh-gallery-card {
+  pointer-events: none;
+}
+
 .mh-gallery-row {
   position: absolute;
   left: 0;
@@ -225,11 +229,13 @@
   display: block;
   flex: none;
   width: 2.5px;
-  height: 9px;
+  height: 23px;
   border-radius: 999px;
   background: var(--color-icon-disabled, var(--color-border-emphasized));
   opacity: 0.55;
-  transition: height 100ms linear;
+  transform: scaleY(0.391);
+  transform-origin: center;
+  transition: transform 100ms linear;
 }
 
 .mh-gallery-tick.is-current {
