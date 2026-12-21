@@ -13,4 +13,4 @@ playwright-report/
 Thumbs.db
 __pycache__/
 .showcase-audit/
-.showcase-byoai/
+.ai-offload/

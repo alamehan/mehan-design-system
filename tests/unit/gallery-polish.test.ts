@@ -31,7 +31,7 @@ const galleryTests = ['tests/e2e/gallery.spec.ts', 'tests/unit/gallery-art.test.
   read(path.join(repoRoot, rel)),
 );
 const scripts = walk(path.join(repoRoot, 'scripts/showcase'))
-  .filter(file => /\.(?:mjs|js|ts|py)$/.test(file))
+  .filter(file => /\.(?:mjs|js|ts)$/.test(file))
   .map(read);
 
 /** R3: the one title pattern. */
@@ -115,15 +115,12 @@ describe('Showcase polish gate', () => {
     expect(unused).toEqual([]);
   });
 
-  it('R1 · keeps the audit, walkthrough, polish shot and BYOAI handoff tools in the repository', () => {
+  it('R1 · keeps the audit, walkthrough and polish shot tools in the repository', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')) as {scripts: Record<string, string>};
     expect(pkg.scripts['showcase:audit']).toBe('node scripts/showcase/audit.mjs');
     expect(pkg.scripts['showcase:walk']).toBe('node scripts/showcase/walk.mjs');
     expect(pkg.scripts['showcase:shot']).toBe('node scripts/showcase/shot.mjs');
-    expect(pkg.scripts['showcase:kit']).toBe('node scripts/showcase/kit.mjs');
-    expect(pkg.scripts['showcase:import']).toBe('node scripts/showcase/import.mjs');
     const gitignore = fs.readFileSync(path.join(repoRoot, '.gitignore'), 'utf8');
     expect(gitignore).toMatch(/^\.showcase-audit\/$/m);
-    expect(gitignore).toMatch(/^\.showcase-byoai\/$/m);
   });
 });
