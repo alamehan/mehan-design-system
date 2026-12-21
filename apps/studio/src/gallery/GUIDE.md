@@ -1,6 +1,6 @@
 # Showcase guide
 
-The Showcase is the band of live example screens at the top of the Studio Overview. It is planned as ten collections of up to ten demos each. Every demo starts as a concept card in [`concepts.ts`](./concepts.ts), the single source of truth that the concept gate checks.
+The Showcase is the band of live example screens at the top of the Studio Overview. It is organized into ten themed collections (initially ten planned concepts per collection, expandable up to `COLLECTION_QUOTA` in [`registry.ts`](./registry.ts)). Every demo starts as a concept card in [`concepts.ts`](./concepts.ts), the single source of truth that the concept gate checks.
 
 ## From idea to demo
 
@@ -85,5 +85,6 @@ Then run `pnpm gallery:ideas`, `pnpm exec vitest run tests/unit/gallery-art.test
 
 [`POLISH.md`](./POLISH.md) holds the Showcase's rubric, its words in both languages and the latest findings. Its rules that can be read from the source are guarded by `tests/unit/gallery-polish.test.ts`. The rest are checked on the built page, after `pnpm studio`:
 
-- `pnpm showcase:audit` photographs every demo before and after its main interaction, in both languages, both themes and at 1366 and 375 px, runs the probes and writes a contact sheet to `.showcase-audit/index.html`. Read every picture.
-- `pnpm showcase:walk` walks every Showcase function from a fresh load with real clicks and a click limit, then every demo: its main interaction must change the screen, Reset demo must restore it, and no sound may keep playing. A new demo needs its main interaction in `scripts/showcase/steps.mjs`.
+- `pnpm showcase:audit` photographs every demo before and after its main interaction, in both languages, both themes and at 1366 and 375 px, runs the probes and writes a contact sheet to `.showcase-audit/index.html` (`--only id-light-1366` filters one combination; `--demos id1,id2` filters specific demos). Read every picture.
+- `pnpm showcase:walk` walks every Showcase function from a fresh load with real clicks and a click limit, then every demo: its main interaction must change the screen, Reset demo must restore it, and no sound may keep playing (`--only id1,id2` walks only specific demos). A new demo needs its main interaction in `scripts/showcase/steps.mjs`.
+- `pnpm showcase:kit` (`-- --full-repo` for a sanitized Clean Full-Repo ZIP) and `pnpm showcase:import` power external BYOAI authoring (`.showcase-byoai/`, ignored by Git): `showcase:kit` bundles the live open slots (`Pack A..H`), `101+` expansion recipes (`Exp-A..H`), `_OFFLOAD/` GPS manifest & extra preview shims, `GUIDE.md` & `POLISH.md`, real `mehan-portable.css` tokens, `2 plate + 2 full` references, high-fidelity `440 × 300` Canvas preview harness (with `full` + `plate` R19/R21 gate sensor), Step 0 Sandbox Preflight, and 23-rule JS/Python validators (`mehan-showcase-byoai-kit.zip` + optional `mehan-showcase-full-repo-kit.zip`); `showcase:import` checks `baseCommit` drift, validates and mounts `.tsx`/`.jsx`/`.md`/`.json`/`.zip` capsules from `.showcase-byoai/inbox/` atomically (printing a copy-ready Auto Repair Prompt on any failure), then refreshes the kit.

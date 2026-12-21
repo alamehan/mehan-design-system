@@ -9,7 +9,8 @@
  * the dialog is closed (R16). Each function is recorded as a video.
  *
  *   pnpm studio && pnpm showcase:walk
- *   pnpm showcase:walk -- --demos      only the demo walk (R14, R16)
+ *   pnpm showcase:walk -- --demos                only the demo walk (R14, R16)
+ *   pnpm showcase:walk -- --only id1,id2         walk only the listed demo ids (implies --demos)
  */
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
@@ -161,7 +162,7 @@ const FUNCTIONS = [
   ['U12', 'See a demo’s components and open one in the catalog', 3, async ({page, click, clickCard}) => {
     await clickCard();
     await click(dialog(page).getByRole('button', {name: L.components}));
-    await click(page.getByRole('listitem').getByRole('button').first());
+    await click(page.locator('.mh-gallery-tokens').getByRole('listitem').getByRole('button').first());
     await page.waitForTimeout(600);
     return (await page.locator('dialog[open]').count()) === 0;
   }],
@@ -187,8 +188,18 @@ const FUNCTIONS = [
   }],
 ];
 
+const onlyArgIndex = process.argv.indexOf('--only');
+const onlyDemos =
+  onlyArgIndex >= 0 && process.argv[onlyArgIndex + 1]
+    ? new Set(
+        process.argv[onlyArgIndex + 1]
+          .split(/[,\s]+/)
+          .map(s => s.trim())
+          .filter(Boolean),
+      )
+    : null;
 const report = {functions: [], demos: [], failures};
-const demosOnly = process.argv.includes('--demos');
+const demosOnly = process.argv.includes('--demos') || onlyDemos !== null;
 for (const [id, name, limit, walk] of demosOnly ? [] : FUNCTIONS) {
   const run = await fresh(id);
   let reached = false;
@@ -250,6 +261,10 @@ for (;;) {
   const id = await stage.getAttribute('data-demo-id');
   if (seen.has(id)) break;
   seen.add(id);
+  if (onlyDemos && !onlyDemos.has(id)) {
+    await dialog(page).getByRole('button', {name: L.next}).click();
+    continue;
+  }
   const start = await settled();
   const issues = [];
   for (const name of MAIN_INTERACTION[id] ?? []) {
@@ -280,6 +295,11 @@ for (;;) {
 }
 await page.keyboard.press('Escape');
 await page.waitForTimeout(400);
+if (onlyDemos) {
+  for (const wanted of onlyDemos) {
+    if (!seen.has(wanted)) failures.push(`${wanted}: demo not mounted in STUDIO.html (run pnpm studio first)`);
+  }
+}
 if (await audioRunning()) failures.push('sound still playing after the dialog closed (R16)');
 if (run.errors.length) failures.push(`demo walk console errors: ${run.errors.join(' · ')}`);
 await run.context.close();

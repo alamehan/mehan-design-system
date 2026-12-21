@@ -9,6 +9,7 @@
  *
  *   pnpm studio && pnpm showcase:audit            all eight combinations
  *   pnpm showcase:audit -- --only id-light-1366   one combination
+ *   pnpm showcase:audit -- --demos id1,id2        only the listed demo ids
  */
 import {mkdirSync, rmSync, writeFileSync, existsSync} from 'node:fs';
 import path from 'node:path';
@@ -25,6 +26,14 @@ if (!existsSync(studio)) {
 }
 
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+const demosFilter = process.argv.includes('--demos')
+  ? new Set(
+      (process.argv[process.argv.indexOf('--demos') + 1] ?? '')
+        .split(/[,\s]+/)
+        .map(s => s.trim())
+        .filter(Boolean),
+    )
+  : null;
 const COMBOS = [];
 for (const lang of ['id', 'en'])
   for (const mode of ['light', 'dark'])
@@ -156,6 +165,11 @@ for (const combo of COMBOS) {
       await shoot('s6-ai');
       await page.keyboard.press('Escape');
       await page.waitForTimeout(150);
+    }
+    if (demosFilter && !demosFilter.has(id)) {
+      await dialog.getByRole('button', {name: copy.next}).click();
+      await page.waitForTimeout(80);
+      continue;
     }
     const title = (await dialog.locator('h2, [role="heading"]').first().textContent())?.trim() ?? '';
     const demoRoot = stage.locator('.mh-demo').first();

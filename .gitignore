@@ -11,4 +11,6 @@ test-results/
 playwright-report/
 .DS_Store
 Thumbs.db
+__pycache__/
 .showcase-audit/
+.showcase-byoai/

@@ -15,6 +15,7 @@
   },
   "scripts": {
     "build": "pnpm --filter @mehan/dna build && pnpm --filter @mehan/astryx build && pnpm --filter @mehan/portable build && pnpm --filter @mehan/studio build && node scripts/pack-release.mjs",
+    "build:og": "node scripts/build-og-cover.mjs",
     "pack:release": "node scripts/pack-release.mjs",
     "dev": "pnpm --filter @mehan/studio dev",
     "studio": "pnpm --filter @mehan/studio build:singlefile",
@@ -25,6 +26,8 @@
     "showcase:audit": "node scripts/showcase/audit.mjs",
     "showcase:walk": "node scripts/showcase/walk.mjs",
     "showcase:shot": "node scripts/showcase/shot.mjs",
+    "showcase:kit": "node scripts/showcase/kit.mjs",
+    "showcase:import": "node scripts/showcase/import.mjs",
     "test:e2e": "playwright test",
     "verify:astryx": "pnpm --filter @mehan/astryx verify",
     "verify:visual": "playwright test",

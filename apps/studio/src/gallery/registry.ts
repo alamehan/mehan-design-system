@@ -67,6 +67,12 @@ import {applyAMarketOffer} from './demos/applyAMarketOffer';
 import {inspectATrailProfile} from './demos/inspectATrailProfile';
 import {pickAFerryCrossing} from './demos/pickAFerryCrossing';
 import {chooseAMetroTransfer} from './demos/chooseAMetroTransfer';
+import {exploreADataObject} from './demos/exploreADataObject';
+import {lightTheBulb} from './demos/lightTheBulb';
+import {orderALifeCycle} from './demos/orderALifeCycle';
+import {resolveATextConflict} from './demos/resolveATextConflict';
+import {revealAFossil} from './demos/revealAFossil';
+import {stageARelease} from './demos/stageARelease';
 import {nightScenery, pastelScenery} from './scenery';
 import type {GalleryCollection, GalleryDemo, GalleryDemoDefinition} from './types';
 
@@ -83,8 +89,8 @@ export const GALLERY_COLLECTIONS: readonly GalleryCollection[] = [
   {id: 'dev', label: {id: 'Alat developer', en: 'Developer tools'}, icon: SquareTerminal},
 ];
 
-/** How many demos one collection holds at most. */
-export const COLLECTION_QUOTA = 10;
+/** How many demos one collection holds at most (supports expansion beyond the first 100 planned cards). */
+export const COLLECTION_QUOTA = 30;
 
 /** Every built demo module, in any order: the band arranges them. */
 export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
@@ -103,15 +109,18 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   chooseADelivery,
   chooseAMetroTransfer,
   completeAChecklist,
+  exploreADataObject,
   followADesignToken,
   inspectABuildWaterfall,
   inspectATrailProfile,
   inspectSpending,
   inviteATeammate,
   leaveApprovals,
+  lightTheBulb,
   logADailyHabit,
   mixAGradient,
   orderACoffee,
+  orderALifeCycle,
   pancakeRecipe,
   pendantLight,
   pickAFerryCrossing,
@@ -122,6 +131,8 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   programADrumLoop,
   projectSetup,
   readAnAnalogClock,
+  resolveATextConflict,
+  revealAFossil,
   reviewCloudStorage,
   runAFocusTimer,
   salesAnalytics,
@@ -134,6 +145,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   sneakerDesigner,
   splitABeamOfLight,
   splitADinnerBill,
+  stageARelease,
   starTrail,
   sunsetViewpoints,
   testATypeface,

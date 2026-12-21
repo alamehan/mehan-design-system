@@ -58,7 +58,7 @@ The gates enforce most of this; `pnpm verify` fails when you break it. **Never w
 
 ## 5 · How to work, one demo at a time
 
-Set up once (Windows: run `pnpm verify` and the full unit suite in PowerShell, not Git Bash, whose `tar` cannot read `D:` paths):
+Set up once (Windows: run `pnpm verify` and the full unit suite in PowerShell rather than Git Bash so `tar` resolves local drive paths cleanly):
 
 ```
 git switch -c feat/showcase-remaster   # or continue it if it exists
@@ -86,7 +86,7 @@ When every row is `done`:
 2. Make before and after sheets of all 18 demos and show them to the owner with a short report in Indonesian. Wait for the owner's review; iterate on it.
 3. When the owner says **"rilis"**: bump the version from 1.7.0 to 1.8.0 everywhere it is written (`git grep -n "1\.7\.0" -- . ":!release" ":!STUDIO.html"`, then rebuild so `release/` and `STUDIO.html` follow), run `pnpm verify` once more, commit `feat(v1.8.0): Showcase remaster of batches 7 to 9`, and push straight to `main` (the owner's rule: no pull request). Pushing `main` deploys the Studio to GitHub Pages; check that the run succeeded.
 4. Remove the "Active handoff" note at the top of [`AGENTS.md`](../../../../AGENTS.md) and set this file's Status line to finished.
-5. The owner's portfolio repository (`portfolio-v5`) records each Mehan DS release in `tools/console/owner-vault/session-logs/chronicle.json` (copy the shape of the newest milestone) and `docs/STATUS.md`. If you have that repository, add the entry; if not, tell the owner it is still to be recorded.
+5. Record the new Mehan DS release milestone in your separate portfolio/release log if you track releases outside this repository.
 
 ## 7 · Out of scope unless the owner asks
 

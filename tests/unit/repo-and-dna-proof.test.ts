@@ -328,6 +328,19 @@ describe('Mehan Design System v1.3 — Mathematical DNA, 2.5D Scenes, Portable P
     );
     expect(studioIndexHtml).toContain('%232563eb');
     expect(studioIndexHtml).not.toContain('%23d42a5f');
+    // Open Graph / WhatsApp social cover lock
+    expect(studioIndexHtml).toContain(
+      'https://alamehan.github.io/mehan-design-system/og-cover.png',
+    );
+    expect(studioIndexHtml).toContain('property="og:image"');
+    expect(studioIndexHtml).toContain('name="twitter:image"');
+    const ogPublicPath = path.join(repoRoot, 'apps/studio/public/og-cover.png');
+    expect(fs.existsSync(ogPublicPath)).toBe(true);
+    expect(fs.statSync(ogPublicPath).size).toBeLessThan(600 * 1024);
+    const ogDistPath = path.join(repoRoot, 'apps/studio/dist/og-cover.png');
+    if (fs.existsSync(path.join(repoRoot, 'apps/studio/dist/index.html'))) {
+      expect(fs.existsSync(ogDistPath)).toBe(true);
+    }
     const logoLight = fs.readFileSync(
       path.join(repoRoot, 'packages/astryx/assets/logo-light.svg'),
       'utf8',

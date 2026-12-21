@@ -4637,3 +4637,579 @@
 .mh-demo-metro-summary > :last-child {
   margin-left: auto;
 }
+
+/* ── Batch 10: light-the-bulb, order-a-life-cycle, reveal-a-fossil, explore-a-data-object, resolve-a-text-conflict, stage-a-release ── */
+
+/* light-the-bulb */
+.mh-demo-sheet.mh-demo-bulb {
+  display: grid;
+  grid-template-columns: 226px minmax(0, 1fr);
+  width: 388px;
+  height: 248px;
+  padding: 12px 0 26px 12px;
+  gap: 0;
+  overflow: hidden;
+  align-items: center;
+}
+
+.mh-demo-bulb-board {
+  position: relative;
+  width: 226px;
+  height: 210px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.mh-demo-bulb-pcb {
+  display: block;
+  width: 226px;
+  height: 210px;
+}
+
+.mh-demo-bulb-pcb-1 {
+  stop-color: #1f5c4a;
+}
+
+.mh-demo-bulb-pcb-2 {
+  stop-color: #123a2f;
+}
+
+[data-theme='dark'] .mh-demo-bulb-pcb-1 {
+  stop-color: #12332a;
+}
+
+[data-theme='dark'] .mh-demo-bulb-pcb-2 {
+  stop-color: #091d18;
+}
+
+.mh-demo-bulb-halo {
+  position: absolute;
+  left: 150px;
+  top: 48px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 232 140 / 0.5), rgb(245 158 11 / 0));
+  pointer-events: none;
+}
+
+.mh-demo-bulb-grid {
+  position: absolute;
+  left: 61px;
+  top: 27px;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  grid-template-columns: repeat(2, 48px);
+  grid-template-rows: repeat(2, 48px);
+  gap: 8px;
+}
+
+.mh-demo-bulb-slot {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 0 !important;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 0;
+}
+
+.mh-demo-bulb-slot > button {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  clip: auto !important;
+  clip-path: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.mh-demo-bulb-tile-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+}
+
+.mh-demo-bulb-spin {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  color: rgb(255 245 204 / 0.65);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mh-demo-bulb-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 14px;
+  height: 210px;
+  min-width: 0;
+}
+
+.mh-demo-bulb-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* order-a-life-cycle */
+.mh-demo-sheet.mh-demo-cycle {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 388px;
+  height: 248px;
+  padding: 10px 16px 26px;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.mh-demo-cycle-stepper {
+  min-width: 0;
+}
+
+.mh-demo-cycle-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mh-demo-cycle-wrap {
+  position: relative;
+  border-radius: 10px;
+  transition: transform 140ms ease;
+}
+
+.mh-demo-cycle-wrap.is-picked {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  transform: translateY(-2px);
+}
+
+.mh-demo-cycle-wrap.is-wrong {
+  outline: 2px solid var(--color-warning);
+  outline-offset: 1px;
+}
+
+.mh-demo-cycle-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 6px !important;
+  overflow: hidden;
+}
+
+.mh-demo-cycle-card > button {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  clip: auto !important;
+  clip-path: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.mh-demo-cycle-art {
+  display: block;
+  width: 100%;
+  height: 58px;
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.mh-demo-cycle-sky-1 {
+  stop-color: #d9f3e4;
+}
+
+.mh-demo-cycle-sky-2 {
+  stop-color: #fef3d2;
+}
+
+.mh-demo-cycle-sun {
+  fill: #fde68a;
+}
+
+.mh-demo-cycle-soil {
+  fill: #6b442a;
+}
+
+[data-theme='dark'] .mh-demo-cycle-sky-1 {
+  stop-color: #1f3d39;
+}
+
+[data-theme='dark'] .mh-demo-cycle-sky-2 {
+  stop-color: #363042;
+}
+
+[data-theme='dark'] .mh-demo-cycle-sun {
+  fill: #f6e05e;
+  fill-opacity: 0.25;
+}
+
+.mh-demo-cycle-name {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.mh-demo-cycle-leaf {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 0 999px;
+  background: rgb(104 211 145 / 0.85);
+  pointer-events: none;
+}
+
+.mh-demo-cycle-foot {
+  gap: 8px;
+  min-width: 0;
+}
+
+.mh-demo-cycle-foot > :first-child {
+  min-width: 0;
+}
+
+/* reveal-a-fossil */
+.mh-demo-sheet.mh-demo-fossil {
+  display: grid;
+  grid-template-columns: 186px minmax(0, 1fr);
+  width: 388px;
+  height: 248px;
+  padding: 14px 14px;
+  gap: 12px;
+  align-items: center;
+  overflow: hidden;
+}
+
+.mh-demo-fossil-tray {
+  position: relative;
+  width: 186px;
+  height: 194px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 4px rgb(48 30 14 / 0.25);
+}
+
+.mh-demo-fossil-slab {
+  display: block;
+  width: 186px;
+  height: 194px;
+}
+
+.mh-demo-fossil-rock-1 {
+  stop-color: #d9b88a;
+}
+
+.mh-demo-fossil-rock-2 {
+  stop-color: #b48453;
+}
+
+[data-theme='dark'] .mh-demo-fossil-rock-1 {
+  stop-color: #5c4631;
+}
+
+[data-theme='dark'] .mh-demo-fossil-rock-2 {
+  stop-color: #3a2b1d;
+}
+
+.mh-demo-fossil-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 2px;
+  padding: 2px;
+}
+
+.mh-demo-fossil-cell {
+  position: relative;
+  display: flex;
+  transition: opacity 220ms ease;
+}
+
+.mh-demo-fossil-cell.is-clear {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mh-demo-fossil-patch {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0 !important;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 0;
+}
+
+.mh-demo-fossil-patch > button {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  clip: auto !important;
+  clip-path: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.mh-demo-fossil-sand {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 26% 28%, rgb(255 245 214 / 0.72), transparent 36%),
+    radial-gradient(circle at 72% 72%, rgb(168 122 68 / 0.32), transparent 44%),
+    linear-gradient(155deg, #eed2a0, #cba068);
+  box-shadow: inset 0 1px 0 rgb(255 248 225 / 0.55), inset 0 -1px 2px rgb(120 82 40 / 0.25);
+  pointer-events: none;
+}
+
+[data-theme='dark'] .mh-demo-fossil-sand {
+  background:
+    radial-gradient(circle at 26% 28%, rgb(160 130 92 / 0.45), transparent 38%),
+    radial-gradient(circle at 72% 72%, rgb(36 26 16 / 0.5), transparent 46%),
+    linear-gradient(155deg, #745b3e, #4a3826);
+  box-shadow: inset 0 1px 0 rgb(255 232 190 / 0.16), inset 0 -1px 2px rgb(16 12 8 / 0.4);
+}
+
+.mh-demo-fossil-dust {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgb(255 242 200 / 0.8);
+  pointer-events: none;
+}
+
+.mh-demo-fossil-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  height: 194px;
+}
+
+.mh-demo-fossil-head {
+  gap: 6px;
+}
+
+.mh-demo-fossil-badge {
+  flex: none;
+  white-space: nowrap;
+}
+
+.mh-demo-fossil-note {
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--mehan-tray, var(--color-background-surface));
+}
+
+.mh-demo-fossil-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 4px;
+}
+
+/* explore-a-data-object */
+.mh-demo-sheet.mh-demo-tree {
+  display: flex;
+  flex-direction: column;
+  width: 388px;
+  height: 248px;
+  padding: 14px 16px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.mh-demo-tree-crumb {
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--mehan-well, var(--color-background-surface));
+  box-shadow: var(--mehan-shadow-well, none);
+  overflow: hidden;
+}
+
+.mh-demo-tree-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.mh-demo-tree-list {
+  overflow-y: auto;
+  min-width: 0;
+  padding-right: 2px;
+}
+
+.mh-demo-tree-detail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--mehan-tray, var(--color-background-surface));
+  min-width: 0;
+}
+
+.mh-demo-tree-copy {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mh-demo-tree-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  flex: none;
+}
+
+/* resolve-a-text-conflict */
+.mh-demo-sheet.mh-demo-conflict {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 388px;
+  height: 248px;
+  padding: 14px 16px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.mh-demo-conflict-title {
+  gap: 8px;
+}
+
+.mh-demo-conflict-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  flex: none;
+}
+
+.mh-demo-conflict-dot.is-warning {
+  background: var(--color-warning, #d97706);
+}
+
+.mh-demo-conflict-dot.is-info {
+  background: var(--color-accent);
+}
+
+.mh-demo-conflict-dot.is-success {
+  background: var(--color-success, #059669);
+}
+
+.mh-demo-conflict-code {
+  min-width: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.mh-demo-conflict-pick {
+  display: flex;
+  justify-content: center;
+}
+
+/* stage-a-release */
+.mh-demo-sheet.mh-demo-rollout {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 388px;
+  height: 248px;
+  padding: 10px 16px 26px;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.mh-demo-rollout-field {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 4px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: var(--mehan-well, var(--color-background-surface));
+  box-shadow: var(--mehan-shadow-well, none);
+}
+
+.mh-demo-rollout-dot {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--color-border-emphasized, rgb(148 163 184 / 0.4));
+  transition: background-color 160ms ease;
+}
+
+.mh-demo-rollout-dot.is-on {
+  background: var(--color-accent);
+}
+
+.mh-demo-rollout-dot.is-pulse {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-accent) 28%, transparent);
+}
+
+.mh-demo-rollout-foot {
+  gap: 8px;
+  min-height: 32px;
+}
+
+@media (pointer: coarse) {
+  .mh-demo-sheet.mh-demo-cycle,
+  .mh-demo-sheet.mh-demo-fossil,
+  .mh-demo-sheet.mh-demo-tree,
+  .mh-demo-sheet.mh-demo-conflict,
+  .mh-demo-sheet.mh-demo-rollout {
+    padding: 10px 14px;
+    gap: 5px;
+  }
+
+  .mh-demo-cycle-art {
+    height: 54px;
+  }
+
+  .mh-demo-rollout-field {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+}

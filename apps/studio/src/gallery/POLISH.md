@@ -104,7 +104,7 @@ The owner's terms. Retired words must not appear in the product, the code commen
 | R11 | Copy | Fictional names and data only; no real brand or company | Honest examples, no implied endorsement | unit test denylist of well-known brands | real places used as scenery |
 | R12 | Copy | Numbers, money, dates and times follow the language: Indonesian `id-ID` (Rp, decimal comma, `13.00`), English `en-US` ($, decimal point, `13:00`) | Same format as the Studio | audit probe on every live state | — |
 | R13 | Copy | Titles of one to four words; buttons are a verb, or verb + object when space allows | Short, scannable cards | contact sheet read | — |
-| R14 | UX | Every demo's main interaction changes what it shows, and Reset demo returns it to its first state | One clear interaction is the point of a demo | walkthrough over all 37 demos | — |
+| R14 | UX | Every demo's main interaction changes what it shows, and Reset demo returns it to its first state | One clear interaction is the point of a demo | walkthrough over every demo | — |
 | R15 | UX | Every function in § Functions is reached from a fresh load within its click limit | A function a new user cannot find does not exist | walkthrough | — |
 | R16 | UX | Sound and timers run only in the live dialog and stop when it closes or resets | The band must stay quiet and cheap | walkthrough asserts no running audio or timer after close | — |
 | R17 | Docs | `GUIDE.md` states every rule above that a demo author must follow, and the audit commands | The guide is how the next demo is built right | manual, at each report | — |
@@ -240,3 +240,17 @@ The full audit showed no overflow, number format issues, failed steps or console
 | F81 | R22 | pick-a-ferry-crossing | The same pre-dawn scene appeared for all departures. | Change the sky, reflections and lighthouse beam with the sailing. Add a village and railings to the harbor. |
 | F82 | R7 | pick-a-ferry-crossing | The arrival competed with the return count and the list repeated the same long phrases. | Place arrival and minimum stay on the shaded sky. Pair each return time with its stay and a concise explanation. |
 | F83 | R7 | star-trail | The Indonesian link and hide-hint labels could end in an ellipsis in the fixed-width controls. | Shorten both labels and keep the lightbulb only on the action that reveals the hint. |
+
+### Batch 10 polish round (draft for v1.9.0)
+
+Six `plate` demos (`3 play + 3 dev`), bringing the Showcase from 55 to 61 built demos (`19/61 = 31.1%` full-tile, `play 6/10`, `dev 7/10`) and unlocking 9 unused catalog components (`clickable-card`, `status-dot`, `stepper`, `collapsible`, `citation`, `tree-list`, `breadcrumbs`, `code-block`, `inline-confirm`; unused count `108 → 99`). Photographed at 2x in light and dark, before and after each main interaction, plus Indonesian spot checks for the longest labels.
+
+| # | Rule | Surface | Finding | Fix | Status |
+|---|---|---|---|---|---|
+| F84 | R14 | light-the-bulb, order-a-life-cycle, reveal-a-fossil | `ClickableCard`'s visually-hidden `<button>` sat behind SVG children, intercepting real clicks; default card padding shrank circuit tiles and sand patches. | Expanded the accessible `<button>` across each tile (`pointer-events: none` on artwork) and zeroed tile padding. | fixed |
+| F85 | R22 | light-the-bulb | Copper rails met tile bays slightly off center and the `+3V` silkscreen sat beneath the vertical return rail. | Aligned rails to `(61,51)` and `(165,51)`, added gold contact pads, moved `+3V` and `LAMP` clear of rails, and framed the PCB inside the card. | fixed |
+| F86 | R22 | order-a-life-cycle | Flat backgrounds and a floating pot weakened the greenhouse scene. | Added sunbeams, soil strata, rimmed terracotta pot with root tendrils, veined leaves, layered petals, and glossy fruit shading. | fixed |
+| F87 | R7 | reveal-a-fossil | Badge truncated (`2...` / `6...`), `<Citation>` truncated (`Coastal Mus...`), and straight lines protruded from the spiral shell. | Widened right column (`186px` slab), shortened heading/citation (`Fossil` / `Field guide`), built a closed logarithmic ammonite shell with clipped curved septa, and scaled it clear of all four slab edges. | fixed |
+| F88 | R22 | explore-a-data-object, resolve-a-text-conflict | Pulse dot sat next to `Copy path`; conflict dot stayed blue during an active conflict. | Moved the pulse dot into the breadcrumb well; matched the conflict dot semantically (`warning` → `info` → `success`). | fixed |
+| F89 | R21 | light-the-bulb, order-a-life-cycle, stage-a-release | At `1024px`, the hover label touched the lowest content inside `248px` plate cards. | Raised bottom clearance (`226 × 210` framed PCB; `padding-bottom: 26px` on `order-a-life-cycle` and `stage-a-release`). | fixed |
+| F90 | R15 | `scripts/showcase/walk.mjs` (U12) | Re-arranging 61 demos placed `review-cloud-storage` at slot `1/61`, so U12's unscoped `listitem` selector clicked a demo list row instead of the Components popover token. | Scoped U12 to `.mh-gallery-tokens`. | fixed |
