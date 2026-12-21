@@ -262,3 +262,12 @@ Ten demos (`7 plate + 3 full`: `fold-a-field-guide`, `where-readers-go`, `build-
 ### Batch 12 (Packs C & D · 10 demos)
 
 Ten demos (`7 plate + 3 full`: `find-a-studio-companion`, `track-a-chart-climb`, `set-a-cleaning-zone`, `unlock-a-production-run`, `compare-orbital-periods`, `book-a-bike-repair`, `explore-the-lunch-rush`, `shelter-the-patio`, `collect-city-memories`, `rebuild-a-sailboat`), bringing the Showcase from 71 to 81 built demos (`25/81 = 30.9%` full-tile; unused catalog specimens `92 → 90`). Verified across `20` `EN Light` and `ID Dark` renders, `8/8` `showcase:audit` combinations (`0` console errors), `10/10` `showcase:walk` interactions, and `9/9` `gallery.spec.ts` E2E checks with `0` visual or geometric findings.
+
+### Batch 13 (Packs E, F, G & H · Final 19 demos → `100/100` complete)
+
+Nineteen demos (`12 plate + 7 full`: `trade-a-shift`, `plan-a-climbing-sequence`, `set-a-guest-access-window`, `make-a-connection`, `test-a-responsive-component`, `find-the-blocker`, `sequence-a-vinyl-side`, `organize-the-fridge`, `find-a-bike-return-dock`, `align-a-tiny-icon`, `prepare-a-safe-preview`, `animate-a-paper-bird`, `fill-a-lunch-box`, `choose-a-train-carriage`, `rehearse-a-failed-save`, `find-overlap-across-cities`, `cut-shapes-from-shapes`, `exchange-a-size`, `count-foreign-change`), completing all 100 planned Showcase concepts (`10/10` across all 10 collections; `32/100 = 32.0%` full-tile; unused catalog specimens `90 → 89`). Verified across `38` `EN Light` & `ID Dark` renders, `11` post-interaction renders, `4` `375px` Indonesian mobile renders, `8/8` `showcase:audit` combinations (`100` demos, `0` console errors), `19/19` `showcase:walk` interactions, and full `pnpm verify`.
+
+| # | Rule | Surface | Finding | Fix | Status |
+|---|---|---|---|---|---|
+| F91 | R22 | fill-a-lunch-box | Two rotated rice grain ellipses slightly crossed the left edge of the rounded rice well. | Clipped the rice grain group to the rounded rice-well silhouette via a `useId()` `<clipPath>`. | fixed |
+| F92 | R7 | sequence-a-vinyl-side | Track duration (`8 min`) sat `1px` from the right pill edge when a track row was active/focused. | Added `padding-inline: 4px 8px` on `.mh-demo-groove-row`. | fixed |

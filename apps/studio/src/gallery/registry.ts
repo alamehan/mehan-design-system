@@ -93,6 +93,25 @@ import {setACleaningZone} from './demos/setACleaningZone';
 import {shelterThePatio} from './demos/shelterThePatio';
 import {trackAChartClimb} from './demos/trackAChartClimb';
 import {unlockAProductionRun} from './demos/unlockAProductionRun';
+import {alignATinyIcon} from './demos/alignATinyIcon';
+import {animateAPaperBird} from './demos/animateAPaperBird';
+import {chooseATrainCarriage} from './demos/chooseATrainCarriage';
+import {countForeignChange} from './demos/countForeignChange';
+import {cutShapesFromShapes} from './demos/cutShapesFromShapes';
+import {exchangeASize} from './demos/exchangeASize';
+import {fillALunchBox} from './demos/fillALunchBox';
+import {findABikeReturnDock} from './demos/findABikeReturnDock';
+import {findOverlapAcrossCities} from './demos/findOverlapAcrossCities';
+import {findTheBlocker} from './demos/findTheBlocker';
+import {makeAConnection} from './demos/makeAConnection';
+import {organizeTheFridge} from './demos/organizeTheFridge';
+import {planAClimbingSequence} from './demos/planAClimbingSequence';
+import {prepareASafePreview} from './demos/prepareASafePreview';
+import {rehearseAFailedSave} from './demos/rehearseAFailedSave';
+import {sequenceAVinylSide} from './demos/sequenceAVinylSide';
+import {setAGuestAccessWindow} from './demos/setAGuestAccessWindow';
+import {testAResponsiveComponent} from './demos/testAResponsiveComponent';
+import {tradeAShift} from './demos/tradeAShift';
 import {nightScenery, pastelScenery} from './scenery';
 import type {GalleryCollection, GalleryDemo, GalleryDemoDefinition} from './types';
 
@@ -115,7 +134,9 @@ export const COLLECTION_QUOTA = 30;
 /** Every built demo module, in any order: the band arranges them. */
 export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   adjustSmartBlinds,
+  alignATinyIcon,
   ambientMixer,
+  animateAPaperBird,
   applyAMarketOffer,
   assignMeetingActions,
   bakeryRewards,
@@ -131,13 +152,21 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   checkAWallet,
   chooseADelivery,
   chooseAMetroTransfer,
+  chooseATrainCarriage,
   collectCityMemories,
   compareOrbitalPeriods,
   completeAChecklist,
   completeAReflection,
+  countForeignChange,
+  cutShapesFromShapes,
+  exchangeASize,
   exploreADataObject,
   exploreTheLunchRush,
+  fillALunchBox,
+  findABikeReturnDock,
   findAStudioCompanion,
+  findOverlapAcrossCities,
+  findTheBlocker,
   foldAFieldGuide,
   followADesignToken,
   inspectABuildWaterfall,
@@ -147,23 +176,28 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   leaveApprovals,
   lightTheBulb,
   logADailyHabit,
+  makeAConnection,
   makeAFestivalPass,
   mixAGradient,
   orderACoffee,
   orderALifeCycle,
+  organizeTheFridge,
   pancakeRecipe,
   pendantLight,
   pickAFerryCrossing,
   pickAnAppAccent,
   planACarCharge,
+  planAClimbingSequence,
   playAMiniSynth,
   positionACover,
+  prepareASafePreview,
   programADrumLoop,
   projectSetup,
   readAnAnalogClock,
   readTheHarborWind,
   rebuildASailboat,
   reconcileTheShelf,
+  rehearseAFailedSave,
   resolveATextConflict,
   revealAFossil,
   reviewCloudStorage,
@@ -172,7 +206,9 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   scheduleAnAppointment,
   seeATableJoin,
   separateTheInkLayers,
+  sequenceAVinylSide,
   setACleaningZone,
+  setAGuestAccessWindow,
   setARoomTemperature,
   setNotificationChannels,
   shapeAnEasingCurve,
@@ -185,9 +221,11 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   starTrail,
   sunsetViewpoints,
   tailorAJacket,
+  testAResponsiveComponent,
   testATypeface,
   trackAChartClimb,
   trackWeeklyRuns,
+  tradeAShift,
   unlockAProductionRun,
   voteInAPoll,
   wallpaperStudio,
