@@ -73,6 +73,16 @@ import {orderALifeCycle} from './demos/orderALifeCycle';
 import {resolveATextConflict} from './demos/resolveATextConflict';
 import {revealAFossil} from './demos/revealAFossil';
 import {stageARelease} from './demos/stageARelease';
+import {buildASentence} from './demos/buildASentence';
+import {buildAnIsometricRoom} from './demos/buildAnIsometricRoom';
+import {completeAReflection} from './demos/completeAReflection';
+import {foldAFieldGuide} from './demos/foldAFieldGuide';
+import {makeAFestivalPass} from './demos/makeAFestivalPass';
+import {readTheHarborWind} from './demos/readTheHarborWind';
+import {reconcileTheShelf} from './demos/reconcileTheShelf';
+import {separateTheInkLayers} from './demos/separateTheInkLayers';
+import {tailorAJacket} from './demos/tailorAJacket';
+import {whereReadersGo} from './demos/whereReadersGo';
 import {nightScenery, pastelScenery} from './scenery';
 import type {GalleryCollection, GalleryDemo, GalleryDemoDefinition} from './types';
 
@@ -101,6 +111,8 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   bakeryRewards,
   balanceHomeEnergy,
   bookACabin,
+  buildASentence,
+  buildAnIsometricRoom,
   buildTheSameFraction,
   carryOnPacker,
   changeABoardingSeat,
@@ -109,7 +121,9 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   chooseADelivery,
   chooseAMetroTransfer,
   completeAChecklist,
+  completeAReflection,
   exploreADataObject,
+  foldAFieldGuide,
   followADesignToken,
   inspectABuildWaterfall,
   inspectATrailProfile,
@@ -118,6 +132,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   leaveApprovals,
   lightTheBulb,
   logADailyHabit,
+  makeAFestivalPass,
   mixAGradient,
   orderACoffee,
   orderALifeCycle,
@@ -131,6 +146,8 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   programADrumLoop,
   projectSetup,
   readAnAnalogClock,
+  readTheHarborWind,
+  reconcileTheShelf,
   resolveATextConflict,
   revealAFossil,
   reviewCloudStorage,
@@ -138,6 +155,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   salesAnalytics,
   scheduleAnAppointment,
   seeATableJoin,
+  separateTheInkLayers,
   setARoomTemperature,
   setNotificationChannels,
   shapeAnEasingCurve,
@@ -148,6 +166,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   stageARelease,
   starTrail,
   sunsetViewpoints,
+  tailorAJacket,
   testATypeface,
   trackWeeklyRuns,
   voteInAPoll,
@@ -155,6 +174,7 @@ export const GALLERY_DEMO_MODULES: readonly GalleryDemoDefinition[] = [
   waterAHouseplant,
   weaveATilePattern,
   weighARefill,
+  whereReadersGo,
 ];
 
 /** Resolves a demo against its concept card (backdrop, tone, lead, hue, frame). */
